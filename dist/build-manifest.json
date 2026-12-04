@@ -1,0 +1,99 @@
+{
+  "builtAt": "2026-12-04T03:54:50.650Z",
+  "version": "10.4.0",
+  "files": [
+    {
+      "file": "index.html",
+      "bytes": 2610,
+      "sha256": "36696879f38f4f49"
+    },
+    {
+      "file": "tutor/index.html",
+      "bytes": 2007993,
+      "sha256": "73739edd3d08eaa3",
+      "tailwind": {
+        "mode": "compiled",
+        "cssBytes": 35086
+      }
+    },
+    {
+      "file": "tutor/manifest.webmanifest",
+      "bytes": 648,
+      "sha256": "fe8ea4f31555b75b"
+    },
+    {
+      "file": "tutor/sw.js",
+      "bytes": 1752,
+      "sha256": "54b0dfc839aa28ba"
+    },
+    {
+      "file": "tutor/icon-192.png",
+      "bytes": 5979,
+      "sha256": "2fe116381c87bf75"
+    },
+    {
+      "file": "tutor/icon-512.png",
+      "bytes": 15327,
+      "sha256": "864d80de5e933074"
+    },
+    {
+      "file": "tutor/data/toeic-pdf-pack.json",
+      "bytes": 349193,
+      "sha256": "6e648e22ff0b3400"
+    },
+    {
+      "file": "tutor/data/corpus-tiers.json",
+      "bytes": 36158,
+      "sha256": "ee04a6cd292b511d"
+    },
+    {
+      "file": "student/index.html",
+      "bytes": 1987852,
+      "sha256": "9cd3f4c74c02c5b8",
+      "tailwind": {
+        "mode": "compiled",
+        "cssBytes": 33619
+      }
+    },
+    {
+      "file": "student/manifest.webmanifest",
+      "bytes": 652,
+      "sha256": "015b9d471efa1dfb"
+    },
+    {
+      "file": "student/sw.js",
+      "bytes": 1754,
+      "sha256": "59938a7e472fa327"
+    },
+    {
+      "file": "student/icon-192.png",
+      "bytes": 5793,
+      "sha256": "d555ae74a3a02af9"
+    },
+    {
+      "file": "student/icon-512.png",
+      "bytes": 14498,
+      "sha256": "5ce55296c853f489"
+    },
+    {
+      "file": "student/data/toeic-pdf-pack.json",
+      "bytes": 349193,
+      "sha256": "6e648e22ff0b3400"
+    },
+    {
+      "file": "student/data/corpus-tiers.json",
+      "bytes": 36158,
+      "sha256": "ee04a6cd292b511d"
+    },
+    {
+      "file": "vercel.json",
+      "bytes": 1110,
+      "sha256": "f843ef6d82988915"
+    },
+    {
+      "file": "netlify.toml",
+      "bytes": 546,
+      "sha256": "bdb4a952eb0211fe"
+    }
+  ]
+}

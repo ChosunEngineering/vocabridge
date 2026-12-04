@@ -1,0 +1,63 @@
+# Google · 카카오 로그인 설정 (v10.2)
+
+앱 코드는 이미 들어가 있습니다. 아래 키만 등록하면 바로 동작합니다. **앱(HTML)에는 비밀값을 넣지 않습니다.** 비밀값은 Supabase에만 저장됩니다.
+
+## 동작 방식
+1. 사용자가 **Google로 계속하기 / 카카오로 계속하기**를 누름
+2. 앱이 PKCE 값(code_verifier·S256 challenge)을 만들고 `https://<ref>.supabase.co/auth/v1/authorize?provider=google|kakao&code_challenge=…`로 이동
+3. Google/카카오 로그인 → Supabase 콜백(`/auth/v1/callback`) → 앱 주소로 `?code=…`와 함께 돌아옴
+4. 앱이 `/auth/v1/token?grant_type=pkce`로 코드를 세션으로 바꾸고, 주소창에서 `code`를 지움
+5. 처음 로그인이면 Supabase가 계정을 만들고 `profiles` 트리거가 **학생(student)** 역할로 프로필을 만듦
+
+토큰이 주소(#access_token)에 실리지 않으며, 이 브라우저 탭에서 시작한 로그인만 받습니다. 시작 후 10분이 지나면 다시 눌러야 합니다.
+
+## 등록해야 하는 주소 (3곳)
+| 어디 | 무엇을 | 값 |
+|---|---|---|
+| Google Cloud Console → OAuth 클라이언트 → 승인된 리디렉션 URI | Supabase 콜백 | `https://<ref>.supabase.co/auth/v1/callback` |
+| 카카오 개발자 → 카카오 로그인 → Redirect URI | Supabase 콜백 | `https://<ref>.supabase.co/auth/v1/callback` |
+| Supabase → Authentication → URL Configuration → Redirect URLs | 앱 주소 | `https://<배포주소>/**` (로컬 테스트: `http://localhost:3000/**`) |
+
+`<ref>`는 현재 앱 기본값 기준 `hvhnapepzrtnpxwvbmat`입니다. 다른 프로젝트를 쓰면 앱의 **고급 서버 설정**에서 서버 주소·키를 바꾸세요.
+
+## Google
+1. console.cloud.google.com → API 및 서비스 → **OAuth 동의 화면** 작성 (앱 이름, 지원 이메일, 범위: email·profile·openid)
+2. **사용자 인증 정보 → OAuth 클라이언트 ID 만들기**, 유형 **웹 애플리케이션**
+   - 승인된 JavaScript 원본: `https://<배포주소>`
+   - 승인된 리디렉션 URI: `https://<ref>.supabase.co/auth/v1/callback`
+3. 클라이언트 ID·보안 비밀 → Supabase → Authentication → **Sign In / Providers → Google** 켜고 입력
+4. 동의 화면이 "테스트" 상태면 등록한 테스트 사용자만 로그인됩니다. 실제 운영 전 **게시(프로덕션)** 로 바꾸세요.
+
+## 카카오
+1. developers.kakao.com → 내 애플리케이션 → 앱 추가
+2. **앱 설정 → 플랫폼 → Web**: 사이트 도메인 `https://<배포주소>` 등록
+3. **카카오 로그인 → 활성화 ON**, Redirect URI에 `https://<ref>.supabase.co/auth/v1/callback`
+4. **카카오 로그인 → 보안 → Client Secret** 생성, 활성화 상태 "사용함"
+5. **동의항목**: 닉네임(profile_nickname)·프로필 사진(profile_image) 필수/선택 동의, **카카오계정(이메일)(account_email)** 은 비즈 앱 전환 후 설정 가능
+   - 비즈 앱이 아니면 이메일 동의를 못 켭니다 → Supabase Kakao 설정의 **Allow users without an email** 를 켜세요. 그렇지 않으면 `KOE205` 오류가 납니다(앱이 안내 문구를 띄움).
+6. **앱 키 → REST API 키**를 Client ID, 4번의 Client Secret을 Secret으로 Supabase → **Providers → Kakao**에 입력
+
+## 교사 계정
+보안 정책상 회원가입(이메일·소셜 모두)은 **학생 역할**로 시작합니다. 교사 앱에서 소셜 로그인하면 "아직 교사 권한이 없습니다" 안내가 뜹니다. 관리자가 Supabase SQL Editor에서 한 번 승인하세요.
+
+```sql
+-- Authentication → Users 에서 해당 사용자의 UUID 확인 후
+begin;
+select set_config('request.jwt.claim.role', 'service_role', true);
+select public.promote_user_to_tutor('<user-uuid>', 'social login tutor');
+commit;
+```
+
+## 확인
+- `npm run build` 후 `npm run test:oauth` : 가짜 Supabase로 PKCE 왕복·로그아웃·오류 복귀를 브라우저에서 확인 (실제 키 불필요)
+  - Playwright 브라우저 경로가 다르면 `PW_CHROMIUM_PATH=/path/to/chrome npm run test:oauth`
+- 실제 키 등록 후: 배포 주소에서 로그인 → 주소창에 `?code=`가 남지 않고 "로그인됨: …"이 보이면 정상
+
+## 자주 나는 오류
+| 화면 문구 / 코드 | 원인 | 해결 |
+|---|---|---|
+| "…로그인이 아직 서버에서 켜져 있지 않습니다" | Supabase Provider 꺼짐 | Providers에서 Google/Kakao 켜기 |
+| "돌아올 주소가 등록되지 않았습니다" / KOE006 / redirect_uri_mismatch | 콜백 또는 Redirect URLs 미등록 | 위 표의 3곳 확인 (끝의 `/`, `https` 주의) |
+| KOE205 / 이메일 동의 | 카카오 이메일 동의항목 없음 | 비즈 앱 + account_email 동의, 또는 Allow users without an email |
+| "로그인 시간이 지났습니다" | 10분 초과 또는 다른 탭/브라우저에서 돌아옴 | 같은 탭에서 다시 시도 (카카오톡 인앱 브라우저 → 외부 브라우저 전환 시 발생 가능) |
+| 소셜 로그인은 배포된 주소에서만 | `file://`로 열었음 | `https://` 배포 주소 또는 `localhost` 사용 |

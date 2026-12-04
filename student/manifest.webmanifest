@@ -1,0 +1,25 @@
+{
+  "name": "VocaBridge 학생 전용 — 영단어 집중 학습",
+  "short_name": "VocaBridge 학생",
+  "description": "과외생용 오늘의 학습 플랜·토익 단어 암기·Part 5 문법 연습·맞춤 시험 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F3F5",
+  "theme_color": "#F2F3F5",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

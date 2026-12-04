@@ -1,0 +1,536 @@
+// VocaBridge V8.1 Shared Module: 단어 미리보기 창 + 뒤로가기(back) 처리 (both apps)
+// ---------------------------------------------------------------------------
+// scripts/sync-shared.mjs injects this file (minus import/export) after
+// report-ui. It uses the app globals state, esc, render, speakText,
+// highlightWordInSentence, findFamilyWords, findConfusables, stopAutoPlay, showToast.
+//
+// 1) 단어 학습 화면의 "관련 단어 / 헷갈리기 쉬운 단어"를 누르면 화면을 바꾸지 않고
+//    떠 있는 창(모바일: 아래에서 올라오는 시트, 넓은 화면: 가운데 카드)으로 보여 준다.
+//    창 안에서 다른 단어를 누르면 창 위에 쌓이고, 뒤로가기·Esc·바깥 클릭은 한 겹씩 닫는다.
+// 2) 브라우저/안드로이드 뒤로가기: history에 "가드" 한 칸을 넣어 두고 popstate에서
+//      열린 창이 있으면 → 그 창만 닫는다
+//      없으면 → "이전 화면 / 앱 종료 / 계속하기"를 묻는 안내창을 띄운다
+// ---------------------------------------------------------------------------
+
+const vbNav = {
+  stack: [],          // 지나온 화면 [{ key, role, tab, label }]
+  cur: null,
+  restoring: false,
+  armed: false,       // popstate 리스너 등록 여부
+  atGuard: false,     // 현재 history 위치가 가드 칸인지
+  exiting: false,
+  exitHint: false,    // "한 번 더 누르면 종료" 상태
+  peek: [],           // 미리보기 창 스택 [{ id, from, kind }]
+  peekReturnFocus: null,
+  dialogReturnFocus: null,
+  peekCloseTimer: null,
+  exitHintTimer: null
+};
+
+const VB_NAV_STACK_MAX = 20;
+
+export function vbNavScreenKey(s) {
+  const role = s.role === 'tutor' ? 'tutor' : 'student';
+  return `${role}:${role === 'tutor' ? s.tutorTab : s.studentTab}`;
+}
+
+/** 화면 이력에 새 화면을 넣는다 (같은 화면이 이미 있으면 그 뒤 기록은 버린다) */
+export function vbNavPushScreen(stack, entry, max = VB_NAV_STACK_MAX) {
+  const out = stack.filter((x) => x.key !== entry.key);
+  out.push(entry);
+  return out.length > max ? out.slice(out.length - max) : out;
+}
+
+/** 이 화면에서 돌아갈 수 있는 이전 화면 (같은 역할만) */
+export function vbNavPrevScreen(stack, cur) {
+  for (let i = stack.length - 1; i >= 0; i -= 1) {
+    if (!cur || (stack[i].role === cur.role && stack[i].key !== cur.key)) return stack[i];
+  }
+  return null;
+}
+
+/** render() 끝에서 호출: 화면이 바뀌었으면 이력에 남긴다 */
+function vbNavTrackScreen() {
+  const key = vbNavScreenKey(state);
+  const role = state.role === 'tutor' ? 'tutor' : 'student';
+  const tab = role === 'tutor' ? state.tutorTab : state.studentTab;
+  const titleEl = document.getElementById('page-context-title');
+  const label = (titleEl && titleEl.textContent.trim()) || '';
+  if (!vbNav.cur) { vbNav.cur = { key, role, tab, label }; return; }
+  if (vbNav.cur.key === key) { if (label) vbNav.cur.label = label; return; }
+  if (!vbNav.restoring) vbNav.stack = vbNavPushScreen(vbNav.stack, vbNav.cur);
+  vbNav.restoring = false;
+  vbNav.stack = vbNav.stack.filter((x) => x.key !== key);
+  vbNav.cur = { key, role, tab, label };
+  if (vbNav.exitHint) { vbNav.exitHint = false; if (vbNav.exitHintTimer) { clearTimeout(vbNav.exitHintTimer); vbNav.exitHintTimer = null; } }
+  if (vbNav.peek.length) vbPeekClose(true);
+}
+
+// ---------------------------------------------------------------- history 가드
+function vbNavArm() {
+  if (vbNav.atGuard || vbNav.exiting) return;
+  try {
+    if (!history.state || history.state.vbNav !== 'base') history.replaceState(Object.assign({}, history.state || {}, { vbNav: 'base' }), '');
+    history.pushState({ vbNav: 'guard' }, '');
+    vbNav.atGuard = true;
+  } catch (err) { /* sandboxed iframe 등: 뒤로가기 처리 없이 동작 */ }
+}
+
+function vbNavInit() {
+  if (vbNav.armed || typeof window === 'undefined' || !window.history || typeof history.pushState !== 'function') return;
+  vbNav.armed = true;
+  // Chrome은 사용자 조작 없이 넣은 history 칸을 뒤로가기에서 건너뛸 수 있어서, 첫 조작 때 가드를 건다.
+  const armOnUse = () => {
+    if (vbNav.exitHint) return;
+    vbNavArm();
+  };
+  window.addEventListener('pointerdown', armOnUse, true);
+  window.addEventListener('keydown', armOnUse, true);
+  window.addEventListener('popstate', vbNavOnPop);
+  window.addEventListener('keydown', vbNavOnKey, true);
+  document.addEventListener('click', vbNavOnClick);
+  vbApplyViewportProfile(false);
+  let resizeTimer = null;
+  const onResize = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => vbApplyViewportProfile(true), 120);
+  };
+  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('orientationchange', onResize, { passive: true });
+}
+
+function vbNavOnPop(e) {
+  if (vbNav.exiting) return;
+  const st = e && e.state;
+  if (st && st.vbNav === 'guard') { vbNav.atGuard = true; return; } // 앞으로 가기로 가드에 다시 들어옴
+  vbNav.atGuard = false;
+  if (vbNav.exitHint) return; // base 칸에 머문다 → 다음 뒤로가기는 브라우저가 처리(앱 종료)
+  vbNavArm();
+  if (vbNavCloseTop()) return;
+  vbNavOpenExitDialog();
+}
+
+/** 가장 위에 열린 창 하나를 닫는다. 닫았으면 true */
+function vbNavCloseTop() {
+  if (document.getElementById('vb-exit')) { vbNavCloseExitDialog(); return true; }
+  if (vbNav.peek.length) { vbPeekBack(); return true; }
+  const gm = Array.from(document.querySelectorAll('.vb-g-modal')).pop();
+  if (gm) {
+    const btn = gm.querySelector('[data-g-close],[id$="-close"],[aria-label="닫기"]');
+    if (btn) btn.click(); else gm.remove();
+    return true;
+  }
+  const open = Array.from(document.querySelectorAll('div.fixed[id$="-modal"]')).filter((m) => {
+    if (m.classList.contains('hidden')) return false;
+    return m.classList.contains('flex') || getComputedStyle(m).display !== 'none';
+  });
+  const top = open.pop();
+  if (top) {
+    const btn = top.querySelector('[id^="close-"],[id$="-cancel-btn"],[id^="cancel-"]');
+    if (btn) btn.click();
+    else { top.classList.add('hidden'); top.classList.remove('flex'); }
+    return true;
+  }
+  return false;
+}
+
+function vbNavOnKey(e) {
+  const layer = document.getElementById('vb-exit') || (vbNav.peek.length ? document.getElementById('vb-peek') : null) || Array.from(document.querySelectorAll('.vb-g-modal')).pop() || null;
+  if (!layer) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    vbNavCloseTop();
+    return;
+  }
+  if (e.key === 'Tab') { vbNavTrapFocus(layer, e); return; }
+  // 창이 떠 있는 동안 학습 화면 단축키(Space, 1~4, 화살표)가 뒤에서 실행되지 않게 막는다
+  e.stopPropagation();
+}
+
+function vbNavTrapFocus(layer, e) {
+  const items = Array.from(layer.querySelectorAll('button:not([disabled]),[href],input,[tabindex]:not([tabindex="-1"])')).filter((x) => x.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  e.stopPropagation();
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+function vbNavOnClick(e) {
+  const t = e.target && e.target.closest ? e.target : null;
+  if (!t) return;
+  const peekBtn = t.closest('[data-peek-word]');
+  if (peekBtn) {
+    e.preventDefault();
+    vbPeekOpen(peekBtn.getAttribute('data-peek-word'), {
+      from: peekBtn.getAttribute('data-peek-from') || '',
+      kind: peekBtn.getAttribute('data-peek-kind') || 'family'
+    });
+    return;
+  }
+  const speakBtn = t.closest('[data-peek-speak]');
+  if (speakBtn) { if (typeof speakText === 'function') speakText(speakBtn.getAttribute('data-peek-speak'), 'en-US', 0.9); return; }
+  if (t.closest('[data-peek-close]')) { vbPeekClose(); return; }
+  if (t.closest('[data-peek-back]')) { vbPeekBack(); return; }
+  const studyBtn = t.closest('[data-peek-study]');
+  if (studyBtn) { vbPeekStudy(studyBtn.getAttribute('data-peek-study')); return; }
+  const exitAct = t.closest('[data-exit-act]');
+  if (exitAct) { vbNavExitAction(exitAct.getAttribute('data-exit-act')); return; }
+  if (t.id === 'vb-peek' || t.id === 'vb-exit') { vbNavCloseTop(); }
+}
+
+// ---------------------------------------------------------------- 단어 미리보기 창
+function vbPeekWord(id) {
+  return (state.words || []).find((w) => w && w.id === id) || null;
+}
+
+function vbPeekOpen(id, opts = {}) {
+  const w = vbPeekWord(id);
+  if (!w) return;
+  if (state.autoPlayActive && typeof stopAutoPlay === 'function') stopAutoPlay();
+  const top = vbNav.peek[vbNav.peek.length - 1];
+  if (top && top.id === id) return;
+  if (!vbNav.peek.length) vbNav.peekReturnFocus = document.activeElement;
+  if (vbNav.exitHint) { vbNav.exitHint = false; if (vbNav.exitHintTimer) { clearTimeout(vbNav.exitHintTimer); vbNav.exitHintTimer = null; } }
+  vbNav.peek.push({ id, from: opts.from || '', kind: opts.kind || 'family' });
+  vbNavArm();
+  vbPeekRender(true);
+}
+
+function vbPeekBack() {
+  vbNav.peek.pop();
+  if (!vbNav.peek.length) { vbPeekClose(); return; }
+  vbPeekRender(false);
+}
+
+function vbPeekClose(silent) {
+  vbNav.peek = [];
+  if (vbNav.peekCloseTimer) { clearTimeout(vbNav.peekCloseTimer); vbNav.peekCloseTimer = null; }
+  const el = document.getElementById('vb-peek');
+  if (el) {
+    if (silent) el.remove();
+    else {
+      el.classList.remove('on');
+      vbNav.peekCloseTimer = setTimeout(() => {
+        vbNav.peekCloseTimer = null;
+        if (!vbNav.peek.length && el.parentNode) el.remove();
+      }, 200);
+    }
+  }
+  if (!document.getElementById('vb-exit')) document.documentElement.classList.remove('vb-layer-open');
+  const back = vbNav.peekReturnFocus;
+  vbNav.peekReturnFocus = null;
+  if (!silent && back && document.contains(back) && typeof back.focus === 'function') back.focus({ preventScroll: true });
+}
+
+/** "이 단어 학습하기": 지금 학습 덱을 유지한 채 바로 다음 칸에 끼워 넣는다 */
+function vbPeekStudy(id) {
+  vbPeekClose(true);
+  if (typeof stopAutoPlay === 'function') stopAutoPlay();
+  if (!Array.isArray(state.studyListIds)) state.studyListIds = [];
+  const idx = state.studyListIds.indexOf(id);
+  if (idx >= 0) state.studyIndex = idx;
+  else {
+    const at = Math.min(Math.max(0, (state.studyIndex || 0) + 1), state.studyListIds.length);
+    state.studyListIds.splice(at, 0, id);
+    state.studyIndex = at;
+  }
+  if (state.role === 'tutor') state.tutorTab = 'study';
+  else state.studentTab = 'study';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const VB_PEEK_KIND = { conf: '헷갈리기 쉬운 단어', family: '같은 어원 · 관련 단어' };
+
+function vbPeekHtml() {
+  const entry = vbNav.peek[vbNav.peek.length - 1];
+  const w = vbPeekWord(entry.id);
+  if (!w) return '';
+  const from = entry.from ? vbPeekWord(entry.from) : null;
+  const family = typeof findFamilyWords === 'function' ? findFamilyWords(w, 4) : [];
+  const confs = typeof findConfusables === 'function' ? findConfusables(w, 4) : [];
+  const ex = w.exampleEn
+    ? (typeof highlightWordInSentence === 'function' ? highlightWordInSentence(w.exampleEn, w.word) : esc(w.exampleEn))
+    : '';
+  const depth = vbNav.peek.length;
+  const chip = (x, kind) => `<button type="button" class="vb-peek-chip" data-peek-word="${esc(x.id)}" data-peek-from="${esc(w.id)}" data-peek-kind="${kind}"><strong>${esc(x.word)}</strong><span>${esc(x.meaning || '')}</span></button>`;
+  return `
+    <div class="vb-peek-card" role="dialog" aria-modal="true" aria-labelledby="vb-peek-word">
+      <div class="vb-peek-grab" aria-hidden="true"></div>
+      <div class="vb-peek-head">
+        ${depth > 1
+          ? `<button type="button" class="vb-peek-icon" data-peek-back aria-label="이전 단어로"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>`
+          : ''}
+        <p class="vb-peek-kind">${esc(VB_PEEK_KIND[entry.kind] || VB_PEEK_KIND.family)}${depth > 1 ? ` · ${depth}단계` : ''}</p>
+        <button type="button" class="vb-peek-icon" data-peek-close aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="vb-peek-body">
+        <div class="vb-peek-title">
+          <div>
+            <h2 id="vb-peek-word">${esc(w.word)}</h2>
+            <p class="vb-peek-ipa">${esc(w.ipa || '')}${w.pos ? `<span>${esc(w.pos)}</span>` : ''}</p>
+          </div>
+          <button type="button" class="vb-peek-speak" data-peek-speak="${esc(w.word)}" aria-label="${esc(w.word)} 발음 듣기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a10 10 0 010 14"/></svg></button>
+        </div>
+        <p class="vb-peek-meaning">${esc(w.meaning || '')}</p>
+        ${from && entry.kind === 'conf' ? `
+          <div class="vb-peek-compare">
+            <div><strong>${esc(from.word)}</strong><span>${esc(from.meaning || '')}</span></div>
+            <em>vs</em>
+            <div class="on"><strong>${esc(w.word)}</strong><span>${esc(w.meaning || '')}</span></div>
+          </div>` : ''}
+        ${ex ? `
+          <div class="vb-peek-ex">
+            <p class="vb-peek-ex-en">${ex}</p>
+            ${w.exampleKo ? `<p class="vb-peek-ex-ko">${esc(w.exampleKo)}</p>` : ''}
+          </div>` : ''}
+        ${(w.prepositions && w.prepositions.length) ? `
+          <section><h3>함께 쓰는 표현</h3><div class="vb-peek-tags">${w.prepositions.slice(0, 4).map((p) => `<span>${esc(p)}</span>`).join('')}</div></section>` : ''}
+        ${w.grammar ? `<section><h3>출제 포인트</h3><p class="vb-peek-text">${esc(w.grammar)}</p></section>` : ''}
+        ${confs.length ? `<section><h3>헷갈리기 쉬운 단어</h3><div class="vb-peek-chips">${confs.map((x) => chip(x, 'conf')).join('')}</div></section>` : ''}
+        ${family.length ? `<section><h3>관련 단어</h3><div class="vb-peek-chips">${family.map((x) => chip(x, 'family')).join('')}</div></section>` : ''}
+      </div>
+      <div class="vb-peek-foot">
+        <button type="button" class="vb-peek-btn" data-peek-close>닫기</button>
+        <button type="button" class="vb-peek-btn vb-peek-btn-main" data-peek-study="${esc(w.id)}">이 단어 학습하기</button>
+      </div>
+    </div>`;
+}
+
+function vbPeekRender(isOpen) {
+  if (vbNav.peekCloseTimer) { clearTimeout(vbNav.peekCloseTimer); vbNav.peekCloseTimer = null; }
+  let el = document.getElementById('vb-peek');
+  const fresh = !el;
+  if (fresh) {
+    el = document.createElement('div');
+    el.id = 'vb-peek';
+    el.className = 'vb-layer';
+    document.body.appendChild(el);
+  }
+  el.innerHTML = vbPeekHtml();
+  document.documentElement.classList.add('vb-layer-open');
+  const body = el.querySelector('.vb-peek-body');
+  if (body) body.scrollTop = 0;
+  if (fresh) requestAnimationFrame(() => el.classList.add('on'));
+  else el.classList.add('on');
+  const focusEl = el.querySelector(isOpen && vbNav.peek.length > 1 ? '[data-peek-back]' : '[data-peek-close]');
+  if (focusEl) focusEl.focus({ preventScroll: true });
+  vbPeekBindSwipe(el);
+}
+
+function vbPeekBindSwipe(layerEl) {
+  const card = layerEl.querySelector('.vb-peek-card');
+  const handle = layerEl.querySelector('.vb-peek-head');
+  const grab = layerEl.querySelector('.vb-peek-grab');
+  if (!card) return;
+  let startY = 0;
+  let deltaY = 0;
+  let dragging = false;
+  const onStart = (ev) => {
+    if (!ev.touches || ev.touches.length !== 1) return;
+    startY = ev.touches[0].clientY;
+    deltaY = 0;
+    dragging = true;
+    card.style.transition = 'none';
+  };
+  const onMove = (ev) => {
+    if (!dragging || !ev.touches || ev.touches.length !== 1) return;
+    deltaY = Math.max(0, ev.touches[0].clientY - startY);
+    if (deltaY > 4) card.style.transform = `translateY(${Math.min(deltaY, 240)}px)`;
+  };
+  const onEnd = () => {
+    if (!dragging) return;
+    dragging = false;
+    card.style.transition = '';
+    if (deltaY >= 64) {
+      card.style.transform = '';
+      vbPeekBack();
+    } else {
+      card.style.transform = '';
+    }
+  };
+  [grab, handle].forEach((zone) => {
+    if (!zone) return;
+    zone.addEventListener('touchstart', onStart, { passive: true });
+    zone.addEventListener('touchmove', onMove, { passive: true });
+    zone.addEventListener('touchend', onEnd, { passive: true });
+  });
+}
+
+// ---------------------------------------------------------------- 뒤로가기 안내창
+function vbNavOpenExitDialog() {
+  if (document.getElementById('vb-exit')) return;
+  const prev = vbNavPrevScreen(vbNav.stack, vbNav.cur);
+  const inExam = state.role !== 'tutor' && state.studentTab === 'exam' && state.activeExam && !state.activeExam.finished;
+  const inGrammarMock = typeof grammarMockTimer !== 'undefined' && Boolean(grammarMockTimer);
+  const warnActive = inExam || inGrammarMock;
+  const title = prev ? '어디로 돌아갈까요?' : '앱을 종료할까요?';
+  const sub = inExam
+    ? '시험을 보는 중이에요. 이전 화면으로 나가면 현재 답안이 자동 임시저장돼 나중에 이어 풀 수 있어요.'
+    : inGrammarMock
+      ? '문법 실전 모의고사를 푸는 중이에요. 화면을 나가면 진행 중인 모의고사가 중단돼요.'
+      : (prev ? '이전 화면으로 돌아가거나 앱을 닫을 수 있어요.' : '학습 기록은 이 기기에 저장돼 있어요.');
+  const el = document.createElement('div');
+  el.id = 'vb-exit';
+  el.className = 'vb-layer vb-exit';
+  el.innerHTML = `
+    <div class="vb-exit-card" role="alertdialog" aria-modal="true" aria-labelledby="vb-exit-title" aria-describedby="vb-exit-sub">
+      <h2 id="vb-exit-title">${title}</h2>
+      <p id="vb-exit-sub" class="${warnActive ? 'warn' : ''}">${sub}</p>
+      <div class="vb-exit-list">
+        ${prev ? `
+        <button type="button" class="vb-exit-row" data-exit-act="screen">
+          <span class="vb-exit-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></span>
+          <span class="vb-exit-txt"><strong>이전 화면으로</strong><small>${esc(prev.label || '이전 화면')}</small></span>
+        </button>` : ''}
+        <button type="button" class="vb-exit-row danger" data-exit-act="app">
+          <span class="vb-exit-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M6.3 7.5a8 8 0 1011.4 0"/></svg></span>
+          <span class="vb-exit-txt"><strong>앱 종료</strong><small>VocaBridge를 닫아요</small></span>
+        </button>
+      </div>
+      <button type="button" class="vb-peek-btn vb-peek-btn-main vb-exit-stay" data-exit-act="stay">계속하기</button>
+    </div>`;
+  vbNav.dialogReturnFocus = document.activeElement;
+  document.body.appendChild(el);
+  document.documentElement.classList.add('vb-layer-open');
+  requestAnimationFrame(() => el.classList.add('on'));
+  const stay = el.querySelector('[data-exit-act="stay"]');
+  if (stay) stay.focus({ preventScroll: true });
+}
+
+function vbNavCloseExitDialog() {
+  const el = document.getElementById('vb-exit');
+  if (!el) return;
+  el.remove();
+  if (!vbNav.peek.length) document.documentElement.classList.remove('vb-layer-open');
+  const back = vbNav.dialogReturnFocus;
+  vbNav.dialogReturnFocus = null;
+  if (back && document.contains(back) && typeof back.focus === 'function') back.focus({ preventScroll: true });
+}
+
+function vbNavExitAction(act) {
+  if (act === 'stay') { vbNavCloseExitDialog(); return; }
+  if (act === 'screen') {
+    vbNavCloseExitDialog();
+    const prev = vbNavPrevScreen(vbNav.stack, vbNav.cur);
+    if (!prev) return;
+    vbNav.stack = vbNav.stack.filter((x) => x !== prev);
+    vbNav.restoring = true;
+    if (state.role !== 'tutor' && state.studentTab === 'exam' && state.activeExam && !state.activeExam.finished && typeof saveExamDraft === 'function') {
+      saveExamDraft();
+      if (typeof showToast === 'function') showToast('풀던 시험 답안을 임시저장했습니다.', 'info');
+    }
+    if (typeof stopExamTimer === 'function') stopExamTimer();
+    if (typeof stopGrammarMockTimer === 'function') stopGrammarMockTimer();
+    if (state.role !== 'tutor' && state.studentTab === 'exam') state.activeExam = null;
+    if (prev.role === 'tutor') state.tutorTab = prev.tab;
+    else state.studentTab = prev.tab;
+    render();
+    return;
+  }
+  if (act === 'app') {
+    vbNavCloseExitDialog();
+    vbNavExitApp();
+  }
+}
+
+function vbNavExitApp() {
+  vbNav.exiting = true;
+  try { window.close(); } catch (err) { /* 스크립트로 연 창이 아니면 무시됨 */ }
+  // 지금 위치: [..., base, guard] → 두 칸 뒤로 가면 앱 밖(이전 페이지)으로 나간다. 설치형(PWA)에서는 앱이 닫힌다.
+  try { history.go(-2); } catch (err) { /* noop */ }
+  setTimeout(() => {
+    if (document.visibilityState === 'hidden') return;
+    // 나갈 곳이 없는 첫 페이지(브라우저 새 탭 등) → base 칸에 머물고, 한 번 더 누르면 종료되게 둔다
+    vbNav.exiting = false;
+    vbNav.exitHint = true;
+    if (vbNav.exitHintTimer) { clearTimeout(vbNav.exitHintTimer); vbNav.exitHintTimer = null; }
+    try { if (vbNav.atGuard) { vbNav.atGuard = false; history.back(); } } catch (err) { /* noop */ }
+    if (typeof showToast === 'function') showToast('한 번 더 뒤로 가기를 누르면 종료돼요.', 'info');
+    vbNav.exitHintTimer = setTimeout(() => {
+      vbNav.exitHintTimer = null;
+      vbNav.exitHint = false;
+      vbNavArm();
+    }, 2500);
+  }, 450);
+}
+
+
+// ---------------------------------------------------------------- 자동 사용환경 감지 & 폰 크기별 탭 배치
+export function vbDetectViewportProfile(width, height, isCoarse) {
+  const w = Number(width) || 1280;
+  const h = Number(height) || 800;
+  if (w >= 1280) return { env: 'desktop', tabSlots: 5, compact: false, landscapePhone: false };
+  if (w >= 1024) return { env: 'laptop', tabSlots: 5, compact: false, landscapePhone: false };
+  const landscapePhone = Boolean(h <= 500 && w < 1024 && (isCoarse || w > h));
+  if (landscapePhone) return { env: 'phone-land', tabSlots: w >= 600 ? 5 : 4, compact: true, landscapePhone: true };
+  if (w >= 640) return { env: 'tablet', tabSlots: 5, compact: false, landscapePhone: false };
+  if (w >= 430) return { env: 'phone-lg', tabSlots: 5, compact: false, landscapePhone: false };
+  if (w >= 375) return { env: 'phone-sm', tabSlots: 4, compact: false, landscapePhone: false };
+  return { env: 'phone-xs', tabSlots: 3, compact: true, landscapePhone: false };
+}
+
+export function vbGetAdaptiveMobileTabs(isTutor, flatItems, pendingCount, starredCount, profile) {
+  const p = profile || vbDetectViewportProfile(
+    typeof window !== 'undefined' ? window.innerWidth : 1280,
+    typeof window !== 'undefined' ? window.innerHeight : 800,
+    typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false
+  );
+  if (isTutor) {
+    return (flatItems || []).map((t) => ({
+      id: t.id,
+      label: t.shortLabel || t.label,
+      icon: t.icon,
+      count: t.id !== 'bank' ? t.count : null,
+      members: [t.id]
+    }));
+  }
+  // Student adaptive tabs by detected phone/tablet width:
+  // <=374px (phone-xs): 3 core tabs (오늘 / 시험 / 학습)
+  // 375..429px (phone-sm): 4 tabs (오늘 / 단어 / 문법 / 시험)
+  // >=430px (phone-lg, tablet, landscape>=600): all 5 tabs (오늘 / 단어 / 문법 / 시험 / 오답)
+  if (p.tabSlots <= 3) {
+    return [
+      { id: 'inbox', label: '오늘', icon: 'sun', count: pendingCount, members: ['inbox', 'wrong'] },
+      { id: 'exam', label: '시험', icon: 'pen-tool', count: null, members: ['exam'] },
+      { id: 'study', label: '학습', icon: 'layers', count: null, members: ['study', 'grammar'] }
+    ];
+  }
+  if (p.tabSlots === 4) {
+    return [
+      { id: 'inbox', label: '오늘', icon: 'sun', count: pendingCount, members: ['inbox', 'wrong'] },
+      { id: 'study', label: '단어', icon: 'layers', count: null, members: ['study'] },
+      { id: 'grammar', label: '문법', icon: 'book-marked', count: null, members: ['grammar'] },
+      { id: 'exam', label: '시험', icon: 'pen-tool', count: null, members: ['exam'] }
+    ];
+  }
+  return [
+    { id: 'inbox', label: '오늘', icon: 'sun', count: pendingCount, members: ['inbox'] },
+    { id: 'study', label: '단어', icon: 'layers', count: null, members: ['study'] },
+    { id: 'grammar', label: '문법', icon: 'book-marked', count: null, members: ['grammar'] },
+    { id: 'exam', label: '시험', icon: 'pen-tool', count: null, members: ['exam'] },
+    { id: 'wrong', label: '오답', icon: 'bookmark-check', count: starredCount || null, members: ['wrong'] }
+  ];
+}
+
+function vbApplyViewportProfile(shouldRerender) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+  const isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const prof = vbDetectViewportProfile(window.innerWidth, window.innerHeight, isCoarse);
+  const rootEl = document.documentElement;
+  const prevEnv = rootEl.getAttribute('data-vb-env');
+  const prevSlots = rootEl.getAttribute('data-vb-slots');
+  rootEl.setAttribute('data-vb-env', prof.env);
+  rootEl.setAttribute('data-vb-slots', String(prof.tabSlots));
+  vbNav.viewport = prof;
+  if (shouldRerender && (prevEnv !== prof.env || prevSlots !== String(prof.tabSlots))) {
+    if (typeof renderHeader === 'function') {
+      renderHeader();
+      if (typeof lucide !== 'undefined' && lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+  }
+  return prof;
+}

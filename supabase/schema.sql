@@ -1,0 +1,929 @@
+-- VocaBridge V2/V3 Production Schema (Zero Anon Policies — Strict Auth + RLS)
+-- Consolidated from migrations 001..006. For existing databases, run supabase/migrations/001..006 in order via `supabase db push`.
+
+-- >>> BEGIN 001_v2_auth_profiles_and_ownership.sql >>>
+-- Migration 001: V2 Auth Profiles, Student Ownership, State Machine & Idempotency Constraints
+-- Idempotent: safe to run on both fresh and existing V1 Supabase projects.
+
+create extension if not exists "pgcrypto";
+
+-- 1) Protected User Profiles (Role cannot be escalated by client)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  role text not null check (role in ('tutor', 'student')),
+  display_name text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Trigger to auto-create profile on signup (defaults safely to 'student' unless explicitly set at signup metadata within allowed roles)
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  requested_role text;
+begin
+  requested_role := coalesce(new.raw_user_meta_data->>'role', 'student');
+  if requested_role not in ('tutor', 'student') then
+    requested_role := 'student';
+  end if;
+  insert into public.profiles (id, role, display_name)
+  values (new.id, requested_role, coalesce(new.raw_user_meta_data->>'display_name', ''))
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
+-- 2) Students table upgrades (link student auth account)
+create table if not exists public.students (
+  id uuid primary key default gen_random_uuid(),
+  tutor_id uuid not null references auth.users(id) on delete cascade,
+  auth_user_id uuid references auth.users(id) on delete set null,
+  name text not null,
+  target text default '',
+  memo text default '',
+  invite_code text unique not null default upper(substr(md5(random()::text), 1, 6)),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.students add column if not exists auth_user_id uuid references auth.users(id) on delete set null;
+alter table public.students add column if not exists updated_at timestamptz not null default now();
+create index if not exists idx_students_tutor_id on public.students(tutor_id);
+create index if not exists idx_students_auth_user_id on public.students(auth_user_id);
+
+-- 3) Custom Words table
+create table if not exists public.custom_words (
+  id uuid primary key default gen_random_uuid(),
+  tutor_id uuid not null references auth.users(id) on delete cascade,
+  word text not null,
+  ipa text default '',
+  syllables jsonb default '[]'::jsonb,
+  stress_idx int default 0,
+  accent_tip text default '',
+  pos text not null,
+  category text not null,
+  difficulty text default '빈출',
+  meaning text not null,
+  prepositions jsonb default '[]'::jsonb,
+  grammar text default '',
+  example_en text default '',
+  example_ko text default '',
+  synonyms jsonb default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists idx_custom_words_tutor_id on public.custom_words(tutor_id);
+
+-- 4) Assignments table upgrades (State Machine + Idempotency + Due Date)
+create table if not exists public.assignments (
+  id uuid primary key default gen_random_uuid(),
+  tutor_id uuid not null references auth.users(id) on delete cascade,
+  student_id uuid references public.students(id) on delete set null,
+  student_name text not null,
+  title text not null,
+  mode text not null default 'mixed',
+  time_limit_min int not null default 10,
+  pass_score int not null default 80,
+  note text default '',
+  due_date date,
+  words_snapshot jsonb not null default '[]'::jsonb,
+  status text not null default 'assigned',
+  idempotency_key text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.assignments add column if not exists due_date date;
+alter table public.assignments add column if not exists idempotency_key text;
+alter table public.assignments add column if not exists updated_at timestamptz not null default now();
+
+-- Migrate legacy V1 statuses ('pending' -> 'assigned', 'completed' -> 'submitted') safely
+update public.assignments set status = 'assigned' where status = 'pending';
+update public.assignments set status = 'submitted' where status = 'completed';
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'assignments_status_check'
+  ) then
+    alter table public.assignments
+      add constraint assignments_status_check
+      check (status in ('draft', 'assigned', 'in_progress', 'submitted', 'expired', 'cancelled'));
+  end if;
+end $$;
+
+create unique index if not exists uq_assignments_tutor_idempotency
+  on public.assignments(tutor_id, idempotency_key)
+  where idempotency_key is not null;
+create index if not exists idx_assignments_student_id on public.assignments(student_id);
+create index if not exists idx_assignments_tutor_id on public.assignments(tutor_id);
+
+-- 5) Exam Results table upgrades (Foreign Key assignment_id + Student ID + Anti-Duplicate)
+create table if not exists public.exam_results (
+  id uuid primary key default gen_random_uuid(),
+  assignment_id uuid references public.assignments(id) on delete cascade,
+  student_id uuid references public.students(id) on delete set null,
+  student_auth_id uuid references auth.users(id) on delete set null,
+  student_name text not null,
+  title text not null,
+  total int not null check (total > 0),
+  correct_count int not null check (correct_count >= 0),
+  score int not null check (score >= 0 and score <= 100),
+  passed boolean not null default false,
+  tab_leave_count int not null default 0,
+  avg_latency_sec numeric(6,2),
+  hesitant_word_ids jsonb default '[]'::jsonb,
+  wrong_word_ids jsonb default '[]'::jsonb,
+  details jsonb default '[]'::jsonb,
+  idempotency_key text,
+  submitted_at timestamptz not null default now()
+);
+
+alter table public.exam_results add column if not exists student_id uuid references public.students(id) on delete set null;
+alter table public.exam_results add column if not exists student_auth_id uuid references auth.users(id) on delete set null;
+alter table public.exam_results add column if not exists avg_latency_sec numeric(6,2);
+alter table public.exam_results add column if not exists hesitant_word_ids jsonb default '[]'::jsonb;
+alter table public.exam_results add column if not exists idempotency_key text;
+
+create unique index if not exists uq_exam_results_assignment_student
+  on public.exam_results(assignment_id, student_auth_id)
+  where assignment_id is not null and student_auth_id is not null;
+create unique index if not exists uq_exam_results_idempotency
+  on public.exam_results(idempotency_key)
+  where idempotency_key is not null;
+create index if not exists idx_exam_results_assignment_id on public.exam_results(assignment_id);
+-- <<< END 001_v2_auth_profiles_and_ownership.sql <<<
+
+-- >>> BEGIN 002_v2_strict_rls_and_rpcs.sql >>>
+-- Migration 002: Remove Insecure Anon Policies & Enforce Strict Owner-Scoped RLS + Verified RPCs
+
+-- 1) Enable RLS on all tables
+alter table public.profiles enable row level security;
+alter table public.students enable row level security;
+alter table public.custom_words enable row level security;
+alter table public.assignments enable row level security;
+alter table public.exam_results enable row level security;
+
+-- 2) Drop ALL legacy insecure V1 anon policies
+drop policy if exists "Allow anon read assignments" on public.assignments;
+drop policy if exists "Allow anon insert assignments" on public.assignments;
+drop policy if exists "Allow anon read results" on public.exam_results;
+drop policy if exists "Allow anon insert results" on public.exam_results;
+
+-- 3) Profiles RLS (Users can read own profile; role cannot be changed by client)
+drop policy if exists "profiles_select_own" on public.profiles;
+create policy "profiles_select_own" on public.profiles
+  for select to authenticated
+  using (auth.uid() = id);
+
+drop policy if exists "profiles_update_display_name" on public.profiles;
+create policy "profiles_update_display_name" on public.profiles
+  for update to authenticated
+  using (auth.uid() = id)
+  with check (
+    auth.uid() = id
+    and role = (select p.role from public.profiles p where p.id = auth.uid())
+  );
+
+-- 4) Students RLS (Tutor owns CRUD; linked Student can read own profile only)
+drop policy if exists "students_tutor_all" on public.students;
+create policy "students_tutor_all" on public.students
+  for all to authenticated
+  using (tutor_id = auth.uid())
+  with check (tutor_id = auth.uid());
+
+drop policy if exists "students_self_select" on public.students;
+create policy "students_self_select" on public.students
+  for select to authenticated
+  using (auth_user_id = auth.uid());
+
+-- 5) Custom Words RLS (Tutor owns CRUD)
+drop policy if exists "custom_words_tutor_all" on public.custom_words;
+create policy "custom_words_tutor_all" on public.custom_words
+  for all to authenticated
+  using (tutor_id = auth.uid())
+  with check (tutor_id = auth.uid());
+
+-- 6) Assignments RLS (Tutor owns CRUD; linked Student reads only assigned to them)
+drop policy if exists "assignments_tutor_all" on public.assignments;
+create policy "assignments_tutor_all" on public.assignments
+  for all to authenticated
+  using (tutor_id = auth.uid())
+  with check (tutor_id = auth.uid());
+
+drop policy if exists "assignments_student_select" on public.assignments;
+create policy "assignments_student_select" on public.assignments
+  for select to authenticated
+  using (
+    exists (
+      select 1 from public.students s
+      where s.id = assignments.student_id
+        and s.auth_user_id = auth.uid()
+    )
+  );
+
+-- 7) Exam Results RLS (Tutor reads results for own assignments; Student reads/inserts own linked results only)
+drop policy if exists "exam_results_tutor_select" on public.exam_results;
+create policy "exam_results_tutor_select" on public.exam_results
+  for select to authenticated
+  using (
+    exists (
+      select 1 from public.assignments a
+      where a.id = exam_results.assignment_id
+        and a.tutor_id = auth.uid()
+    )
+  );
+
+drop policy if exists "exam_results_student_select" on public.exam_results;
+create policy "exam_results_student_select" on public.exam_results
+  for select to authenticated
+  using (student_auth_id = auth.uid());
+
+drop policy if exists "exam_results_student_insert" on public.exam_results;
+create policy "exam_results_student_insert" on public.exam_results
+  for insert to authenticated
+  with check (
+    student_auth_id = auth.uid()
+    and assignment_id is not null
+    and exists (
+      select 1 from public.assignments a
+      join public.students s on s.id = a.student_id
+      where a.id = exam_results.assignment_id
+        and s.auth_user_id = auth.uid()
+        and a.status in ('assigned', 'in_progress')
+    )
+  );
+
+-- 8) Server-verified Invite Code Linking RPC (prevents anon/broad student table reads)
+create or replace function public.link_student_by_invite_code(p_invite_code text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_student_id uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+  update public.students
+  set auth_user_id = auth.uid(), updated_at = now()
+  where invite_code = upper(trim(p_invite_code))
+    and (auth_user_id is null or auth_user_id = auth.uid())
+  returning id into v_student_id;
+
+  if v_student_id is null then
+    raise exception 'Invalid or already claimed invite code';
+  end if;
+  return v_student_id;
+end;
+$$;
+
+grant execute on function public.link_student_by_invite_code(text) to authenticated;
+
+-- 9) Realtime Publication (idempotent)
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and tablename = 'assignments'
+  ) then
+    alter publication supabase_realtime add table public.assignments;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and tablename = 'exam_results'
+  ) then
+    alter publication supabase_realtime add table public.exam_results;
+  end if;
+end $$;
+-- <<< END 002_v2_strict_rls_and_rpcs.sql <<<
+
+-- >>> BEGIN 003_v2_subscriptions_and_quotas.sql >>>
+-- Migration 003: Subscriptions, Plan Quotas & Idempotent Billing Webhook Events (Phase 5)
+create table if not exists public.subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  tutor_id uuid unique not null references auth.users(id) on delete cascade,
+  plan_code text not null default 'free' check (plan_code in ('free', 'tutor_basic', 'tutor_pro', 'academy')),
+  status text not null default 'active' check (status in ('active', 'past_due', 'cancelled', 'expired')),
+  student_limit int not null default 3,
+  current_period_end timestamptz,
+  provider text default '',
+  provider_subscription_id text unique,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.billing_webhook_events (
+  event_id text primary key,
+  provider text not null,
+  event_type text not null,
+  processed_at timestamptz not null default now()
+);
+
+alter table public.subscriptions enable row level security;
+alter table public.billing_webhook_events enable row level security;
+
+-- Tutors can ONLY read their own subscription; updates occur strictly via server-verified webhook (service role)
+drop policy if exists "subscriptions_tutor_select_own" on public.subscriptions;
+create policy "subscriptions_tutor_select_own" on public.subscriptions
+  for select to authenticated
+  using (tutor_id = auth.uid());
+
+-- Enforce student limit quota at DB level on student insert
+create or replace function public.enforce_tutor_student_quota()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_limit int;
+  v_current int;
+begin
+  select coalesce(s.student_limit, 3) into v_limit
+  from public.subscriptions s
+  where s.tutor_id = new.tutor_id and s.status = 'active';
+  if v_limit is null then v_limit := 3; end if;
+
+  select count(*) into v_current from public.students where tutor_id = new.tutor_id;
+  if v_current >= v_limit then
+    raise exception 'Student quota exceeded for current plan (limit: %)', v_limit;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_enforce_student_quota on public.students;
+create trigger trg_enforce_student_quota
+  before insert on public.students
+  for each row execute procedure public.enforce_tutor_student_quota();
+-- <<< END 003_v2_subscriptions_and_quotas.sql <<<
+
+-- >>> BEGIN 004_v2_gate0_security_hardening.sql >>>
+-- Migration 004: Gate 0 Security Hardening (P0-1..P0-6) + Webhook Tx (P1-5) + Quota Lock (P1-6)
+-- Strictly additive migration preserving 001, 002, 003 history.
+
+create extension if not exists "pgcrypto";
+
+-- =========================================================================
+-- P0-4: Block self-assigned 'tutor' role on signup + Role Change Audit
+-- =========================================================================
+create table if not exists public.role_change_audit (
+  id uuid primary key default gen_random_uuid(),
+  target_user_id uuid not null references auth.users(id) on delete cascade,
+  old_role text,
+  new_role text not null,
+  changed_by uuid references auth.users(id) on delete set null,
+  reason text not null default '',
+  changed_at timestamptz not null default now()
+);
+alter table public.role_change_audit enable row level security;
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  -- P0-4: NEVER trust raw_user_meta_data->>'role'. All self-signups start strictly as 'student'.
+  insert into public.profiles (id, role, display_name)
+  values (new.id, 'student', coalesce(new.raw_user_meta_data->>'display_name', ''))
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+-- Admin/service-role only tutor promotion RPC with audit trail
+create or replace function public.promote_user_to_tutor(p_target_user_id uuid, p_reason text default 'admin_approved')
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_old_role text;
+begin
+  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+    raise exception 'Only service_role/admin may promote users to tutor';
+  end if;
+  select role into v_old_role from public.profiles where id = p_target_user_id;
+  update public.profiles set role = 'tutor', updated_at = now() where id = p_target_user_id;
+  insert into public.role_change_audit(target_user_id, old_role, new_role, reason)
+  values (p_target_user_id, v_old_role, 'tutor', coalesce(p_reason, 'admin_approved'));
+end;
+$$;
+revoke all on function public.promote_user_to_tutor(uuid, text) from public, anon, authenticated;
+
+-- =========================================================================
+-- P0-6: Eliminate self-referencing RLS on public.profiles -> Trigger immutability
+-- =========================================================================
+drop policy if exists "profiles_update_display_name" on public.profiles;
+drop policy if exists "profiles_update_own" on public.profiles;
+create policy "profiles_update_own" on public.profiles
+  for update to authenticated
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+create or replace function public.prevent_profile_role_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.role is distinct from old.role
+     and current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+    raise exception 'Role modification is prohibited for authenticated clients';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_prevent_profile_role_change on public.profiles;
+create trigger trg_prevent_profile_role_change
+  before update on public.profiles
+  for each row execute procedure public.prevent_profile_role_change();
+
+-- =========================================================================
+-- P0-3: Role-Enforced SECURITY DEFINER Helpers (is_tutor / is_student)
+-- =========================================================================
+create or replace function public.is_tutor()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'tutor'
+  );
+$$;
+
+create or replace function public.is_student()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'student'
+  );
+$$;
+
+revoke all on function public.is_tutor() from public, anon;
+revoke all on function public.is_student() from public, anon;
+grant execute on function public.is_tutor() to authenticated;
+grant execute on function public.is_student() to authenticated;
+
+-- Re-bind ALL core policies with explicit role checks
+drop policy if exists "students_tutor_all" on public.students;
+create policy "students_tutor_all" on public.students
+  for all to authenticated
+  using (public.is_tutor() and tutor_id = auth.uid())
+  with check (public.is_tutor() and tutor_id = auth.uid());
+
+drop policy if exists "students_self_select" on public.students;
+create policy "students_self_select" on public.students
+  for select to authenticated
+  using (public.is_student() and auth_user_id = auth.uid());
+
+drop policy if exists "custom_words_tutor_all" on public.custom_words;
+create policy "custom_words_tutor_all" on public.custom_words
+  for all to authenticated
+  using (public.is_tutor() and tutor_id = auth.uid())
+  with check (public.is_tutor() and tutor_id = auth.uid());
+
+drop policy if exists "assignments_tutor_all" on public.assignments;
+create policy "assignments_tutor_all" on public.assignments
+  for all to authenticated
+  using (public.is_tutor() and tutor_id = auth.uid())
+  with check (public.is_tutor() and tutor_id = auth.uid());
+
+drop policy if exists "assignments_student_select" on public.assignments;
+create policy "assignments_student_select" on public.assignments
+  for select to authenticated
+  using (
+    public.is_student()
+    and exists (
+      select 1 from public.students s
+      where s.id = assignments.student_id
+        and s.auth_user_id = auth.uid()
+    )
+  );
+
+drop policy if exists "exam_results_tutor_select" on public.exam_results;
+create policy "exam_results_tutor_select" on public.exam_results
+  for select to authenticated
+  using (
+    public.is_tutor()
+    and exists (
+      select 1 from public.assignments a
+      where a.id = exam_results.assignment_id
+        and a.tutor_id = auth.uid()
+    )
+  );
+
+drop policy if exists "exam_results_student_select" on public.exam_results;
+create policy "exam_results_student_select" on public.exam_results
+  for select to authenticated
+  using (public.is_student() and student_auth_id = auth.uid());
+
+-- =========================================================================
+-- P0-2: REMOVE direct student INSERT on exam_results (Server-Verified Edge Function ONLY)
+-- =========================================================================
+drop policy if exists "exam_results_student_insert" on public.exam_results;
+
+-- =========================================================================
+-- P0-1: Server-authoritative exam_items_snapshot column on assignments
+-- =========================================================================
+alter table public.assignments
+  add column if not exists exam_items_snapshot jsonb not null default '[]'::jsonb;
+
+-- =========================================================================
+-- P0-5: High-entropy 12-char cryptographic invite code + Expiry + Rate Limit
+-- =========================================================================
+alter table public.students
+  alter column invite_code set default upper(encode(gen_random_bytes(6), 'hex'));
+alter table public.students
+  add column if not exists invite_expires_at timestamptz not null default (now() + interval '7 days');
+alter table public.students
+  add column if not exists invite_claimed_at timestamptz;
+
+create table if not exists public.invite_claim_attempts (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  attempted_at timestamptz not null default now(),
+  succeeded boolean not null default false
+);
+alter table public.invite_claim_attempts enable row level security;
+create index if not exists idx_invite_attempts_user_time
+  on public.invite_claim_attempts(user_id, attempted_at desc);
+
+create or replace function public.link_student_by_invite_code(p_invite_code text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_recent_fails int;
+  v_student_id uuid;
+begin
+  if v_uid is null or not public.is_student() then
+    raise exception 'Authenticated student account required';
+  end if;
+
+  -- Rate limit: max 5 failed attempts per 15 minutes
+  select count(*) into v_recent_fails
+  from public.invite_claim_attempts
+  where user_id = v_uid
+    and succeeded = false
+    and attempted_at > now() - interval '15 minutes';
+  if v_recent_fails >= 5 then
+    raise exception 'Too many failed invite attempts. Try again in 15 minutes.';
+  end if;
+
+  update public.students
+  set auth_user_id = v_uid,
+      invite_claimed_at = now(),
+      updated_at = now()
+  where invite_code = upper(trim(coalesce(p_invite_code, '')))
+    and auth_user_id is null
+    and invite_expires_at > now()
+  returning id into v_student_id;
+
+  insert into public.invite_claim_attempts(user_id, succeeded)
+  values (v_uid, v_student_id is not null);
+
+  if v_student_id is null then
+    raise exception 'Invalid, expired, or already claimed invite code';
+  end if;
+  return v_student_id;
+end;
+$$;
+revoke all on function public.link_student_by_invite_code(text) from public, anon;
+grant execute on function public.link_student_by_invite_code(text) to authenticated;
+
+-- =========================================================================
+-- P1-5: Atomic Billing Webhook Transaction RPC (Dedup + Upsert in 1 Transaction)
+-- =========================================================================
+create or replace function public.process_billing_webhook_tx(
+  p_event_id text,
+  p_provider text,
+  p_event_type text,
+  p_tutor_id uuid,
+  p_plan_code text,
+  p_status text,
+  p_student_limit int,
+  p_period_end timestamptz,
+  p_provider_sub_id text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+    raise exception 'Service role required';
+  end if;
+
+  if exists (select 1 from public.billing_webhook_events where event_id = p_event_id) then
+    return jsonb_build_object('ok', true, 'duplicate', true);
+  end if;
+
+  insert into public.billing_webhook_events(event_id, provider, event_type)
+  values (p_event_id, p_provider, p_event_type);
+
+  insert into public.subscriptions(
+    tutor_id, plan_code, status, student_limit, current_period_end, provider, provider_subscription_id, updated_at
+  )
+  values (
+    p_tutor_id, p_plan_code, p_status, p_student_limit, p_period_end, p_provider, p_provider_sub_id, now()
+  )
+  on conflict (tutor_id) do update set
+    plan_code = excluded.plan_code,
+    status = excluded.status,
+    student_limit = excluded.student_limit,
+    current_period_end = excluded.current_period_end,
+    provider = excluded.provider,
+    provider_subscription_id = excluded.provider_subscription_id,
+    updated_at = now();
+
+  return jsonb_build_object('ok', true, 'duplicate', false);
+end;
+$$;
+revoke all on function public.process_billing_webhook_tx(text, text, text, uuid, text, text, int, timestamptz, text) from public, anon, authenticated;
+
+-- =========================================================================
+-- P1-6: Concurrency-Safe Student Quota Trigger (Advisory Xact Lock per Tutor)
+-- =========================================================================
+create or replace function public.enforce_tutor_student_quota()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_limit int;
+  v_current int;
+begin
+  perform pg_advisory_xact_lock(hashtext(new.tutor_id::text));
+
+  select coalesce(s.student_limit, 3) into v_limit
+  from public.subscriptions s
+  where s.tutor_id = new.tutor_id and s.status = 'active';
+  if v_limit is null then v_limit := 3; end if;
+
+  select count(*) into v_current from public.students where tutor_id = new.tutor_id;
+  if v_current >= v_limit then
+    raise exception 'Student quota exceeded for current plan (limit: %)', v_limit;
+  end if;
+  return new;
+end;
+$$;
+-- <<< END 004_v2_gate0_security_hardening.sql <<<
+
+-- >>> BEGIN 005_v2_gate0_integrity_and_grants.sql >>>
+-- Migration 005: Gate-0 Data Integrity, Invite Rate-Limit Commit Fix, Service Role Grants & Atomic Exam Submit RPC
+-- Strictly additive migration. Does NOT modify 001..004.
+
+-- 1) P0-A: Enforce tutor owns referenced student_id on assignments INSERT/UPDATE
+drop policy if exists "assignments_tutor_all" on public.assignments;
+create policy "assignments_tutor_all" on public.assignments
+  for all to authenticated
+  using (public.is_tutor() and tutor_id = auth.uid())
+  with check (
+    public.is_tutor()
+    and tutor_id = auth.uid()
+    and student_id is not null
+    and exists (
+      select 1 from public.students s
+      where s.id = assignments.student_id
+        and s.tutor_id = auth.uid()
+    )
+  );
+
+-- 2) P0-B: Prevent modifying exam_items_snapshot once exam is in_progress or submitted
+create or replace function public.guard_assignment_snapshot_immutability()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if old.status in ('in_progress', 'submitted')
+     and new.exam_items_snapshot is distinct from old.exam_items_snapshot then
+    raise exception 'Cannot modify exam_items_snapshot after exam has started or been submitted';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_assignment_snapshot on public.assignments;
+create trigger trg_guard_assignment_snapshot
+  before update on public.assignments
+  for each row execute procedure public.guard_assignment_snapshot_immutability();
+
+-- 3) P0-D: Rotate all unlinked legacy short (<12 char) invite codes & expire already-claimed codes
+update public.students
+set invite_code = upper(encode(gen_random_bytes(6), 'hex')),
+    invite_expires_at = now() + interval '7 days',
+    updated_at = now()
+where auth_user_id is null
+  and length(coalesce(invite_code, '')) < 12;
+
+update public.students
+set invite_expires_at = least(invite_expires_at, now())
+where auth_user_id is not null;
+
+-- 4) P0-C: Non-throwing Invite Code Claim RPC (commits failed attempts so 5-try rate limit actually persists!)
+drop function if exists public.link_student_by_invite_code(text);
+create or replace function public.link_student_by_invite_code(p_invite_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_recent_fails int;
+  v_student_id uuid;
+begin
+  if v_uid is null or not public.is_student() then
+    return jsonb_build_object('ok', false, 'error', 'auth_student_required');
+  end if;
+
+  -- Serialize per user to prevent concurrent rate-limit bypass
+  perform pg_advisory_xact_lock(hashtext('invite_claim:' || v_uid::text));
+
+  select count(*) into v_recent_fails
+  from public.invite_claim_attempts
+  where user_id = v_uid
+    and succeeded = false
+    and attempted_at > now() - interval '15 minutes';
+
+  if v_recent_fails >= 5 then
+    return jsonb_build_object('ok', false, 'error', 'rate_limited', 'retry_after_minutes', 15);
+  end if;
+
+  update public.students
+  set auth_user_id = v_uid,
+      invite_claimed_at = now(),
+      invite_expires_at = now(),
+      updated_at = now()
+  where invite_code = upper(trim(coalesce(p_invite_code, '')))
+    and auth_user_id is null
+    and invite_expires_at > now()
+  returning id into v_student_id;
+
+  -- Committed even on failure because we return jsonb instead of raising an exception
+  insert into public.invite_claim_attempts(user_id, succeeded)
+  values (v_uid, v_student_id is not null);
+
+  if v_student_id is null then
+    return jsonb_build_object('ok', false, 'error', 'invalid_or_expired', 'attempts_used', v_recent_fails + 1);
+  end if;
+
+  return jsonb_build_object('ok', true, 'student_id', v_student_id);
+end;
+$$;
+revoke all on function public.link_student_by_invite_code(text) from public, anon;
+grant execute on function public.link_student_by_invite_code(text) to authenticated;
+
+-- 5) Gate-1 Atomic Exam Result Persistence + Assignment Status Transition RPC (called by submit-exam Edge Function)
+create or replace function public.submit_exam_result_tx(
+  p_assignment_id uuid,
+  p_student_id uuid,
+  p_student_auth_id uuid,
+  p_student_name text,
+  p_title text,
+  p_total int,
+  p_correct_count int,
+  p_score int,
+  p_passed boolean,
+  p_tab_leave_count int,
+  p_avg_latency_sec numeric,
+  p_hesitant_word_ids jsonb,
+  p_wrong_word_ids jsonb,
+  p_details jsonb,
+  p_idempotency_key text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_existing record;
+  v_inserted record;
+begin
+  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+    raise exception 'service_role required';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext('submit_exam:' || p_assignment_id::text || ':' || p_student_auth_id::text));
+
+  select id, score, passed, correct_count, total into v_existing
+  from public.exam_results
+  where assignment_id = p_assignment_id and student_auth_id = p_student_auth_id
+  limit 1;
+
+  if v_existing.id is not null then
+    return jsonb_build_object(
+      'ok', true,
+      'duplicate', true,
+      'result_id', v_existing.id,
+      'score', v_existing.score,
+      'passed', v_existing.passed
+    );
+  end if;
+
+  insert into public.exam_results(
+    assignment_id, student_id, student_auth_id, student_name, title,
+    total, correct_count, score, passed, tab_leave_count,
+    avg_latency_sec, hesitant_word_ids, wrong_word_ids, details, idempotency_key
+  )
+  values (
+    p_assignment_id, p_student_id, p_student_auth_id, p_student_name, p_title,
+    p_total, p_correct_count, p_score, p_passed, p_tab_leave_count,
+    p_avg_latency_sec, p_hesitant_word_ids, p_wrong_word_ids, p_details, p_idempotency_key
+  )
+  returning * into v_inserted;
+
+  update public.assignments
+  set status = 'submitted', updated_at = now()
+  where id = p_assignment_id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'duplicate', false,
+    'result_id', v_inserted.id,
+    'score', v_inserted.score,
+    'passed', v_inserted.passed
+  );
+end;
+$$;
+
+-- 6) Section 4 Fix: Explicit service_role EXECUTE grants on ALL server-only RPCs
+revoke all on function public.submit_exam_result_tx(uuid, uuid, uuid, text, text, int, int, int, boolean, int, numeric, jsonb, jsonb, jsonb, text) from public, anon, authenticated;
+grant execute on function public.submit_exam_result_tx(uuid, uuid, uuid, text, text, int, int, int, boolean, int, numeric, jsonb, jsonb, jsonb, text) to service_role;
+grant execute on function public.promote_user_to_tutor(uuid, text) to service_role;
+grant execute on function public.process_billing_webhook_tx(text, text, text, uuid, text, text, int, timestamptz, text) to service_role;
+-- <<< END 005_v2_gate0_integrity_and_grants.sql <<<
+
+-- >>> BEGIN 006_v3_students_target_score.sql >>>
+-- Migration 006: Align public.students schema with V2/V3 tutor cloud auto-sync payload
+-- Strictly additive migration. Does NOT modify 001..005.
+
+alter table public.students
+  add column if not exists target_score text not null default '';
+-- <<< END 006_v3_students_target_score.sql <<<
+
+-- >>> BEGIN 007_v8_grammar_progress.sql >>>
+-- Migration 007 (v8): 학습 리포트 저장 칸 + 토익 Part 5 문법 문항 지원
+-- Strictly additive migration. Does NOT modify 001..006.
+--  - exam_results.progress_report: 학생 기기가 보낸 학습 리포트(어휘 복습 현황 · 문법 단원별 정답률).
+--    submit-exam Edge Function이 숫자·단원 코드만 남겨(sanitize) service_role로 기록한다.
+--  - 문법 문항(qType 'grammar')은 Edge Function 채점 목록(ALLOWED_QTYPES)에서 허용한다. DB 변경 없음.
+
+alter table public.exam_results
+  add column if not exists progress_report jsonb;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'exam_results_progress_report_shape'
+      and conrelid = 'public.exam_results'::regclass
+  ) then
+    alter table public.exam_results
+      add constraint exam_results_progress_report_shape
+      check (
+        progress_report is null
+        or (jsonb_typeof(progress_report) = 'object' and pg_column_size(progress_report) <= 16384)
+      );
+  end if;
+end;
+$$;
+
+comment on column public.exam_results.progress_report is
+  'v8 learning report: {v, at, vocab{studied,due,solid,leeches}, grammar{units[{u,n,c,m,s,t}],wrong,due,at}, today{newWords,reviews,grammar}} — written only by submit-exam (service_role)';
+-- <<< END 007_v8_grammar_progress.sql <<<

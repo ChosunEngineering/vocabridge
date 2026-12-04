@@ -1,0 +1,53 @@
+/* VocaBridge v10.2 — 소셜 로그인 버튼 (Google · 카카오 브랜드 가이드 색상) */
+.vb-oauth-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .vb-oauth-grid { grid-template-columns: 1fr 1fr; } }
+.vb-oauth-btn {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 46px; padding: 0 16px; border-radius: 12px;
+  font-size: 14px; font-weight: 700; letter-spacing: -0.01em; line-height: 1;
+  cursor: pointer; transition: transform .12s ease, box-shadow .15s ease, filter .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.vb-oauth-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.vb-oauth-btn:active { transform: scale(.985); }
+.vb-oauth-btn:disabled { cursor: wait; opacity: .65; }
+.vb-oauth-btn svg { width: 18px; height: 18px; flex: none; }
+.vb-oauth-google { background: #fff; color: #1f1f1f; border: 1px solid #dadce0; box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
+.vb-oauth-google:hover { background: #f8fafd; box-shadow: 0 2px 6px rgba(15, 23, 42, .10); }
+.vb-oauth-kakao { background: #FEE500; color: rgba(0, 0, 0, .85); border: 1px solid #FEE500; }
+.vb-oauth-kakao:hover { filter: brightness(.97); }
+.vb-oauth-btn[aria-busy="true"] .vb-oauth-label::after {
+  content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 8px; vertical-align: -1px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: vb-oauth-spin .7s linear infinite;
+}
+@keyframes vb-oauth-spin { to { transform: rotate(360deg); } }
+.vb-oauth-note { font-size: 11px; color: #64748b; text-align: center; line-height: 1.5; }
+html.dark .vb-oauth-google, .dark .vb-oauth-google { background: #131314; color: #e3e3e3; border-color: #8e918f; }
+html.dark .vb-oauth-note, .dark .vb-oauth-note { color: #94a3b8; }
+@media (prefers-reduced-motion: reduce) { .vb-oauth-btn { transition: none; } .vb-oauth-btn[aria-busy="true"] .vb-oauth-label::after { animation: none; } }
+
+/* v10.3: 로그인된 상태 카드 (로그인 버튼·이메일 입력 대신 표시) */
+.vb-account-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 1px solid #e4e7ec; background: #fff; }
+.vb-account-card[hidden] { display: none; }
+.vb-account-avatar { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: #17191e; color: #fff; }
+.vb-account-card[data-p="kakao"] .vb-account-avatar { background: #FEE500; color: #191919; }
+.vb-account-card[data-p="google"] .vb-account-avatar { background: #e8f0fe; color: #1a56db; }
+.vb-account-name { font-size: 14px; font-weight: 800; color: #17191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vb-account-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+.vb-account-logout { margin-left: auto; flex: none; min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #e4e7ec; background: #fff; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
+.vb-account-logout:hover { background: #f8fafc; color: #0f172a; }
+.vb-account-logout:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
+html.dark .vb-account-card, .dark .vb-account-card { background: #171a20; border-color: #2a2f38; }
+html.dark .vb-account-name, .dark .vb-account-name { color: #f2f4f7; }
+html.dark .vb-account-logout, .dark .vb-account-logout { background: #1f232b; border-color: #2a2f38; color: #cbd5e1; }
+[data-vb-authed="1"] [data-vb-guest-only] { display: none !important; }
+
+/* v10.3: 손가락 터치 영역 보강 (휴대폰·태블릿) */
+@media (pointer: coarse) {
+  #btn-open-guide-modal, #btn-toggle-dark, #btn-toggle-font, #btn-toggle-sidebar, #btn-open-peer-modal { min-width: 36px; min-height: 36px; }
+  #btn-open-sync-modal { min-height: 36px; }
+  .vb-link { padding-top: 10px; padding-bottom: 10px; margin-top: -10px; margin-bottom: -10px; }
+  [data-speak-word] { min-width: 32px; min-height: 32px; }
+}
+:where(a[href], summary, [role="button"]):focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }

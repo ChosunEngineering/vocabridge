@@ -1,0 +1,21 @@
+# VocaBridge v10.2 — Supabase CLI(로컬/셀프 호스팅)용 소셜 로그인 설정 조각.
+# 호스팅 Supabase(supabase.co)를 쓰면 이 파일 대신 대시보드에서 같은 값을 넣는다 (docs/social-login-setup.md).
+# `supabase init` 으로 만든 supabase/config.toml 의 [auth] 구역에 아래 내용을 합친다. 값은 .env 에서 읽는다.
+
+[auth]
+site_url = "env(VB_SITE_URL)"
+# 앱은 로그인 후 현재 앱 경로(/tutor/ 또는 /student/)로 돌아온다. 경로 전체를 허용한다.
+additional_redirect_urls = ["env(VB_SITE_URL)/**", "http://localhost:3000/**"]
+
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+redirect_uri = ""
+skip_nonce_check = false
+
+[auth.external.kakao]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_KAKAO_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_KAKAO_SECRET)"
+redirect_uri = ""
