@@ -1286,6 +1286,10 @@
       [data-speak-word] { min-width: 32px; min-height: 32px; }
     }
     :where(a[href], summary, [role="button"]):focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
+
+    /* v10.5: Google 로그인 하나만 — 버튼을 가운데 한 줄로 */
+    .vb-oauth-grid.vb-oauth-single { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; width: 100%; }
+    [data-vb-auth-off][hidden] { display: none !important; }
     /* @vb-shared-css:social-auth:end */
     /* @vb-shared-css:responsive-ui:begin */
     /* VocaBridge v10.4 — 기기별 사용성 (휴대폰 세로·가로, 태블릿, 노트북, 큰 모니터) */
@@ -1800,7 +1804,7 @@
           </div>
         </div>
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-200/70">
-          <button type="button" data-hub-tab="account" class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm">① 로그인·가입</button>
+          <button type="button" data-hub-tab="account" class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm">① 로그인</button>
           <button type="button" data-hub-tab="link" class="py-1.5 px-2 rounded-lg text-xs font-extrabold text-slate-600">② 학생 초대</button>
           <button type="button" data-hub-tab="group" class="py-1.5 px-2 rounded-lg text-xs font-extrabold text-slate-600">③ 학습 그룹</button>
         </div>
@@ -1824,31 +1828,31 @@
           </div>
           <div class="space-y-2">
             <div id="hub-pending-invite-banner" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-900">
-              선생님 초대가 도착했습니다! 아래 <b>Google 또는 카카오</b>로 로그인하면 선생님 반에 자동 연결됩니다.
+              선생님 초대가 도착했습니다! 아래 <b>Google</b>로 로그인하면 선생님 반에 자동 연결됩니다.
             </div>
-            <div data-vb-guest-only class="vb-oauth-grid" role="group" aria-label="소셜 계정으로 로그인">
+            <div data-vb-guest-only class="vb-oauth-grid vb-oauth-single" role="group" aria-label="Google 계정으로 로그인">
               <button id="btn-oauth-google" type="button" data-oauth-provider="google" class="vb-oauth-btn vb-oauth-google">
                 <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
                 <span class="vb-oauth-label">Google로 계속하기</span>
               </button>
-              <button id="btn-oauth-kakao" type="button" data-oauth-provider="kakao" class="vb-oauth-btn vb-oauth-kakao">
+              <button id="btn-oauth-kakao" type="button" data-oauth-provider="kakao" class="vb-oauth-btn vb-oauth-kakao" hidden data-vb-auth-off>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.77 1.86 5.2 4.66 6.58-.15.53-.98 3.4-1.01 3.62 0 0-.02.17.09.23.11.07.24.02.24.02.32-.04 3.7-2.43 4.28-2.84.57.08 1.15.12 1.74.12 5.52 0 10-3.48 10-7.78S17.52 3 12 3z"/></svg>
                 <span class="vb-oauth-label">카카오로 계속하기</span>
               </button>
             </div>
-            <p data-vb-guest-only class="vb-oauth-note">처음 로그인하면 계정이 자동으로 만들어집니다. 비밀번호는 저장하지 않습니다.</p>
-            <div data-vb-guest-only class="flex items-center gap-2 py-0.5 text-[10px] font-bold text-slate-400">
+            <p data-vb-guest-only class="vb-oauth-note">Google 계정으로 바로 시작합니다. 처음이면 계정이 자동으로 만들어지고, 비밀번호는 따로 만들 필요가 없습니다.</p>
+            <div data-vb-guest-only data-vb-auth-off hidden class="flex items-center gap-2 py-0.5 text-[10px] font-bold text-slate-400">
               <span class="flex-1 h-px bg-slate-200"></span><span>또는 이메일로 로그인 · 가입</span><span class="flex-1 h-px bg-slate-200"></span>
             </div>
           </div>
 
           <div class="space-y-2">
-            <label data-vb-guest-only class="block text-xs font-extrabold text-slate-800" for="sync-email">교사 계정 로그인 또는 새 계정 만들기</label>
-            <div data-vb-guest-only class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label data-vb-guest-only data-vb-auth-off hidden class="block text-xs font-extrabold text-slate-800" for="sync-email">교사 계정 로그인 또는 새 계정 만들기</label>
+            <div data-vb-guest-only data-vb-auth-off hidden class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="sync-email" aria-label="이메일" type="email" autocomplete="email" placeholder="교사 이메일 주소" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white" />
               <input id="sync-password" aria-label="비밀번호" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white" />
             </div>
-            <div data-vb-guest-only class="flex flex-wrap items-center gap-2 pt-1">
+            <div data-vb-guest-only data-vb-auth-off hidden class="flex flex-wrap items-center gap-2 pt-1">
               <button id="btn-auth-login" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#17191E] text-white hover:opacity-90">로그인</button>
               <button id="btn-auth-signup" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#059669] text-white hover:opacity-90">회원가입</button>
               <button id="btn-auth-logout" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50">로그아웃</button>
@@ -7081,7 +7085,7 @@
       if (isGroup) {
         return `[VocaBridge 학습그룹 초대]\n"${targetName}" 실시간 스터디 방에 초대합니다.\n• 6자리 코드: ${code}\n• 원클릭 입장: ${link}`;
       }
-      return `[VocaBridge 선생님 초대]\n${targetName} 학생, 아래 링크를 눌러 Google 또는 카카오로 로그인하면 선생님 반에 자동 연결됩니다.\n• 초대 코드: ${code}\n• 원클릭 연결: ${link}`;
+      return `[VocaBridge 선생님 초대]\n${targetName} 학생, 아래 링크를 눌러 Google로 로그인하면 선생님 반에 자동 연결됩니다.\n• 초대 코드: ${code}\n• 원클릭 연결: ${link}`;
     }
 
     async function vbSendInviteViaChannel(channel, targetName, code, link, isGroup = false) {

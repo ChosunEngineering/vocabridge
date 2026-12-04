@@ -1,3 +1,24 @@
+# 로그인 설정 (v10.5: Google 로그인만 사용)
+
+v10.5부터 앱의 로그인 창에는 **Google로 계속하기** 버튼 하나만 보입니다. 카카오 버튼과 이메일·비밀번호 입력칸은 숨겨 두었습니다. 코드는 남아 있어서 필요하면 다시 켤 수 있습니다(아래 "다시 켜기" 참고).
+
+## Google 로그인 켜기 (약 5분, 2곳)
+**① Google Cloud Console** → API 및 서비스 → 사용자 인증 정보 → OAuth 클라이언트 ID 만들기 (유형: 웹 애플리케이션)
+- 승인된 JavaScript 원본: `https://vocabridge.vercel.app`
+- 승인된 리디렉션 URI: `https://hvhnapepzrtnpxwvbmat.supabase.co/auth/v1/callback`
+- (처음이면 OAuth 동의 화면을 먼저 만들라고 나옵니다: 앱 이름·지원 이메일만 넣고 "외부" 선택 → 게시)
+
+**② Supabase 대시보드** (프로젝트 hvhnapepzrtnpxwvbmat)
+- Authentication → Sign In / Providers → **Google** 켜기 → ①의 클라이언트 ID·보안 비밀 붙여넣기 → Save
+- Authentication → URL Configuration → Redirect URLs 에 `https://vocabridge.vercel.app/**` 추가
+
+끝. 앱에서 Google로 계속하기 → 로그인 → "로그인됨" 카드가 보이면 성공입니다.
+
+## 다시 켜기 (카카오·이메일)
+`tutor/index.html`, `student/index.html`에서 `data-vb-auth-off hidden` 이 붙은 요소의 `hidden`을 지우고 `npm run build` 하면 됩니다. 카카오 설정은 아래 기존 안내를 따르세요.
+
+---
+
 # Google · 카카오 로그인 설정 (v10.2)
 
 앱 코드는 이미 들어가 있습니다. 아래 키만 등록하면 바로 동작합니다. **앱(HTML)에는 비밀값을 넣지 않습니다.** 비밀값은 Supabase에만 저장됩니다.

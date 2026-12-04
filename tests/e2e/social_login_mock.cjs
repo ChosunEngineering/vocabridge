@@ -8,7 +8,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json'
 (async () => {
   const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
   const results = [];
-  for (const [app, provider, viewport] of [['student', 'kakao', { width: 390, height: 844 }], ['tutor', 'google', { width: 1280, height: 860 }]]) {
+  for (const [app, provider, viewport] of [['student', 'google', { width: 390, height: 844 }], ['tutor', 'google', { width: 1280, height: 860 }]]) {
     const ctx = await browser.newContext({ viewport, serviceWorkers: 'block' });
     const page = await ctx.newPage();
     const errors = [];
