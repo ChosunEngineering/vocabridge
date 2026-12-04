@@ -1,17 +1,16 @@
-[[redirects]]
-  from = "/"
-  to = "/index.html"
-  status = 200
+[build]
+  command = "npm run build"
+  publish = "dist"
 
 [[redirects]]
   from = "/tutor"
-  to = "/tutor/index.html"
-  status = 200
+  to = "/tutor/"
+  status = 301
 
 [[redirects]]
   from = "/student"
-  to = "/student/index.html"
-  status = 200
+  to = "/student/"
+  status = 301
 
 [[headers]]
   for = "/*"

@@ -1,25 +1,19 @@
 {
-  "cleanUrls": true,
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/index.html"
-    },
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "redirects": [
     {
       "source": "/tutor",
-      "destination": "/tutor/index.html"
-    },
-    {
-      "source": "/tutor/",
-      "destination": "/tutor/index.html"
+      "destination": "/tutor/",
+      "permanent": true
     },
     {
       "source": "/student",
-      "destination": "/student/index.html"
-    },
-    {
-      "source": "/student/",
-      "destination": "/student/index.html"
+      "destination": "/student/",
+      "permanent": true
     }
   ],
   "headers": [
