@@ -41,3 +41,10 @@ html[data-vb-env="phone-land"] [aria-label="선택한 단어"] button { min-heig
   #app-main .text-center p, #app-main p.text-center { margin-left: auto; margin-right: auto; }
   html:not(.large-text) body { font-size: 15px; }
 }
+
+/* v10.4.1: 휴대폰 알림(토스트)은 화면 위쪽에 띄워 아래쪽 학습 버튼(모름·알·쉬움, 뜻 확인)을 가리지 않게 하고,
+   알림이 떠 있어도 뒤의 버튼을 누를 수 있게 한다. */
+@media (max-width: 767px) {
+  #toast-container { top: calc(env(safe-area-inset-top, 0px) + 4.25rem) !important; bottom: auto !important; }
+}
+#toast-container > * { pointer-events: none !important; }

@@ -16,6 +16,18 @@ export function vbIsTypingTarget(el) {
 /** "/" 를 눌렀을 때 초점을 줄 검색창 id (화면에 보이는 것 중 첫 번째). */
 export const VB_SEARCH_TARGET_IDS = ['bank-search-input', 'study-quick-search'];
 
+/** Esc 로 닫을 수 있는 창 (뒤쪽일수록 위에 뜨는 창: 확인 창이 가장 위). */
+export const VB_ESC_MODAL_IDS = ['guide-modal', 'passage-modal', 'peer-modal', 'sync-modal', 'print-modal', 'day-range-modal', 'bulk-paste-modal', 'student-modal', 'word-modal', 'assign-modal', 'confirm-modal'];
+
+/** 창 안의 닫기 버튼: id 가 close-/cancel- 로 시작하거나, 글자·이름이 닫기/취소인 버튼. */
+export function vbFindModalCloseButton(modal) {
+  if (!modal || typeof modal.querySelectorAll !== 'function') return null;
+  const btns = Array.from(modal.querySelectorAll('button'));
+  return btns.find((b) => /^(close|cancel)-/.test(b.id || ''))
+    || btns.find((b) => /^(닫기|취소)$/.test(String(b.textContent || '').trim()) || /닫기|취소/.test(b.getAttribute('aria-label') || ''))
+    || null;
+}
+
 export function vbShortcutAction(e, typing) {
   if (!e || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return null;
   if (e.key === '/' && !typing) return 'focus-search';
@@ -34,11 +46,12 @@ export function vbInitResponsiveKeys(doc) {
       el.focus();
       if (typeof el.select === 'function') el.select();
     } else if (action === 'escape') {
-      const m = d.getElementById('sync-modal');
-      if (m && !m.classList.contains('hidden')) {
-        const close = d.getElementById('close-sync-modal');
-        if (close) { e.preventDefault(); close.click(); }
-      }
+      // v10.4.1: 열려 있는 창(시험 만들기·단어 편집·인쇄·가이드 등) 중 맨 위 것을 닫는다.
+      const open = VB_ESC_MODAL_IDS.map((id) => d.getElementById(id)).filter((m) => m && !m.classList.contains('hidden'));
+      const top = open[open.length - 1];
+      if (!top) return;
+      const btn = vbFindModalCloseButton(top);
+      if (btn) { e.preventDefault(); btn.click(); }
     }
   });
 }
