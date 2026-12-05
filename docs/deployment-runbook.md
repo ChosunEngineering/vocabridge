@@ -9,6 +9,7 @@
    - `supabase/migrations/005_v2_gate0_integrity_and_grants.sql`
    - `supabase/migrations/006_v3_students_target_score.sql`
    - `supabase/migrations/007_v8_grammar_progress.sql` (v8: `exam_results.progress_report`)
+   - `supabase/migrations/008_v11_tutor_roster.sql` (v11: 선생님 학생 관리 RPC + 연결 위조 방지 트리거)
 3. **보안 검증**: `tests/security/rls_verification.sql` 실행 (0 errors 확인).
 4. **Edge Functions 배포**:
    - `supabase functions deploy submit-exam`

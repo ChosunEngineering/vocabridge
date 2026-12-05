@@ -1354,6 +1354,75 @@
     }
     #toast-container > * { pointer-events: none !important; }
     /* @vb-shared-css:responsive-ui:end */
+    /* v11: 선생님 학생 관리 */
+    .vb-ro{display:flex;flex-direction:column;gap:12px;max-width:1040px}
+    .vb-ro-card{display:flex;flex-direction:column;gap:16px;padding:20px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(23,25,30,.04),0 0 0 1px rgba(23,25,30,.05)}
+    @media (min-width:640px){.vb-ro-card{padding:24px 28px}}
+    .vb-ro-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+    .vb-ro-head h3{font-size:19px;font-weight:900;color:#17191E;letter-spacing:-.01em}
+    .vb-ro-head h3 span{margin-left:4px;font-size:14px;font-weight:700;color:#8A909B}
+    .vb-ro-head p{margin-top:2px;font-size:13px;color:#6F7581;word-break:keep-all}
+    .vb-ro-head-acts{display:flex;gap:8px}
+    .vb-ro button{transition:background .15s,color .15s,box-shadow .15s}
+    .vb-ro button:disabled{opacity:.5;cursor:default}
+    .vb-ro-head-acts button{height:38px;padding:0 14px;border-radius:12px;font-size:13px;font-weight:800}
+    .vb-ro-head-acts .pri{background:#17191E;color:#fff}
+    .vb-ro-head-acts .pri:hover{background:#2B2F37}
+    .vb-ro-head-acts .ghost{background:#fff;color:#3E434D;box-shadow:inset 0 0 0 1px #E1E4E8}
+    .vb-ro-head-acts .ghost:hover{background:#F7F8F9}
+    .vb-ro-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .vb-ro-kpis > div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:#F7F8F9}
+    .vb-ro-kpis small{font-size:12px;font-weight:700;color:#6F7581}
+    .vb-ro-kpis b{font-size:22px;font-weight:900;color:#17191E;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+    .vb-ro-note{padding:12px 14px;border-radius:14px;background:#F4F6FC;color:#33415F;font-size:13px;line-height:1.5;word-break:keep-all}
+    .vb-ro-note.warn{background:#FDF3F2;color:#8E2C24}
+    .vb-ro-note button{margin-left:6px;font-weight:800;color:#3258C4;text-decoration:underline}
+    .vb-ro-note code{font-size:12px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.05)}
+    .vb-ro-search{height:40px;padding:0 14px;border-radius:12px;border:1px solid #E1E4E8;font-size:14px;background:#fff;color:#17191E}
+    .vb-ro-search:focus{outline:none;border-color:#3258C4;box-shadow:0 0 0 3px rgba(50,88,196,.15)}
+    .vb-ro-list{display:flex;flex-direction:column;border-top:1px solid rgba(23,25,30,.07)}
+    .vb-ro-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"av main stats" "av acts acts";align-items:center;gap:8px 14px;padding:14px 4px;border-bottom:1px solid rgba(23,25,30,.07)}
+    @media (min-width:1024px){.vb-ro-row{grid-template-columns:40px minmax(0,1fr) 190px 340px;grid-template-areas:"av main stats acts"}}
+    .vb-ro-av{grid-area:av;align-self:start;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#EEF1FA;color:#3258C4;font-size:16px;font-weight:900}
+    .vb-ro-main{grid-area:main;min-width:0}
+    .vb-ro-name{display:flex;align-items:center;gap:8px;min-width:0}
+    .vb-ro-name b{font-size:15px;font-weight:800;color:#17191E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vb-ro-pill{flex-shrink:0;height:22px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;font-size:11px;font-weight:800}
+    .vb-ro-pill.on{background:#E6F4EC;color:#227A54}
+    .vb-ro-pill.wait{background:#EEF1FA;color:#3258C4}
+    .vb-ro-pill.exp{background:#FDF3F2;color:#C23D32}
+    .vb-ro-pill.local{background:#F0F1F3;color:#6F7581}
+    .vb-ro-sub{margin-top:2px;font-size:13px;color:#6F7581;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vb-ro-sub .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;color:#17191E;letter-spacing:.02em}
+    .vb-ro-meta{margin-top:2px;font-size:12px;color:#9CA2AC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vb-ro-stats{grid-area:stats;display:flex;gap:14px}
+    .vb-ro-stats span{display:flex;flex-direction:column;align-items:flex-end;min-width:44px}
+    .vb-ro-stats small{font-size:11px;font-weight:700;color:#9CA2AC}
+    .vb-ro-stats b{font-size:15px;font-weight:800;color:#17191E;font-variant-numeric:tabular-nums}
+    .vb-ro-acts{grid-area:acts;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px}
+    @media (min-width:1024px){.vb-ro-acts{justify-content:flex-end;max-width:330px}}
+    .vb-ro-acts button{height:32px;padding:0 11px;border-radius:10px;font-size:12px;font-weight:700;background:#fff;color:#3E434D;box-shadow:inset 0 0 0 1px #E1E4E8}
+    .vb-ro-acts button:hover{background:#F7F8F9}
+    .vb-ro-acts .pri{background:#3258C4;color:#fff;box-shadow:none}
+    .vb-ro-acts .pri:hover{background:#2A4BA8}
+    .vb-ro-acts .del{color:#C23D32}
+    .vb-ro-acts .del:hover{background:#FDF3F2}
+    @media (max-width:639px){.vb-ro-stats{display:none}.vb-ro-row{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"av main" "av acts"}.vb-ro-acts button{height:36px}}
+    .vb-ro-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:32px 12px;text-align:center;font-size:13px;color:#8A909B}
+    .vb-ro-empty b{font-size:15px;color:#17191E}
+    .vb-ro-foot{padding:0 4px;font-size:12px;color:#9CA2AC;word-break:keep-all}
+    html.dark .vb-ro-card{background:#17191E;box-shadow:0 0 0 1px #2A2E36}
+    html.dark .vb-ro-head h3,html.dark .vb-ro-name b,html.dark .vb-ro-kpis b,html.dark .vb-ro-stats b,html.dark .vb-ro-empty b,html.dark .vb-ro-sub .mono{color:#F0F1F3}
+    html.dark .vb-ro-kpis > div{background:#20232A}
+    html.dark .vb-ro-list,html.dark .vb-ro-row{border-color:#2A2E36}
+    html.dark .vb-ro-av{background:#1E2740;color:#8FA8EC}
+    html.dark .vb-ro-acts button,html.dark .vb-ro-head-acts .ghost{background:#20232A;color:#D5D8DD;box-shadow:inset 0 0 0 1px #343842}
+    html.dark .vb-ro-acts .pri{background:#3258C4;color:#fff;box-shadow:none}
+    html.dark .vb-ro-acts .del{color:#F08A80}
+    html.dark .vb-ro-head-acts .pri{background:#F0F1F3;color:#17191E}
+    html.dark .vb-ro-note{background:#1B2236;color:#C9D3EE}
+    html.dark .vb-ro-note.warn{background:#2E1A19;color:#F3B7B1}
+    html.dark .vb-ro-search{background:#20232A;border-color:#343842;color:#F0F1F3}
 </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900">
@@ -1760,12 +1829,13 @@
   <div id="student-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">새 학생 등록</h2>
+        <h2 id="student-modal-title" class="text-base font-bold text-slate-900">새 학생 등록</h2>
         <button id="close-student-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="student-form" class="p-5 space-y-3.5">
+        <input id="sf-edit-id" type="hidden" value="" />
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1" for="sf-name">학생 이름 *</label>
           <input id="sf-name" type="text" required placeholder="예: 박지훈 학생" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
@@ -1780,7 +1850,7 @@
         </div>
         <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
           <button id="cancel-student-modal" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">취소</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">등록하기</button>
+          <button id="student-modal-submit" type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">등록하기</button>
         </div>
       </form>
     </div>
@@ -4349,7 +4419,8 @@
               title: '수업',
               items: [
                 { id: 'bank', label: '단어장 · 시험 출제', shortLabel: '단어장', sub: '토익 단어를 골라 학생에게 시험을 보냅니다', icon: 'library', count: state.words.length },
-                { id: 'requests', label: '시험 결과', shortLabel: '결과', sub: '보낸 시험의 진행 상태와 학생별 점수·오답을 봅니다', icon: 'clipboard-check', count: state.assignments.length }
+                { id: 'requests', label: '시험 결과', shortLabel: '결과', sub: '보낸 시험의 진행 상태와 학생별 점수·오답을 봅니다', icon: 'clipboard-check', count: state.assignments.length },
+                { id: 'students', label: '학생 관리', shortLabel: '학생', sub: '학생 추가·초대 링크·연결 해제·삭제를 한곳에서 합니다', icon: 'users', count: (state.students || []).length }
               ]
             },
             {
@@ -5402,6 +5473,365 @@
     }
 
     // =========================================================================
+    // v11: 선생님 학생 관리 (추가 · 수정 · 초대코드 · 연결 해제 · 삭제)
+    //  - 서버: supabase/migrations/008_v11_tutor_roster.sql (tutor_list_students / tutor_reissue_invite / tutor_unlink_student)
+    //  - 삭제는 선생님의 학생 카드만 지운다. 학생의 Google 계정은 그대로다.
+    // =========================================================================
+    const vbRoster = { loading: false, loadedAt: 0, error: '', needsMigration: false, query: '' };
+
+    function vbRosterInviteLink(code) {
+      const base = location.href.replace(/\/tutor\/.*$/, '/student/').replace(/[?#].*$/, '');
+      return code ? `${base}?invite=${encodeURIComponent(code)}` : '';
+    }
+
+    function vbRosterFmtDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function vbRosterLocalStats(name) {
+      const res = (state.results || []).filter(r => r.studentName === name);
+      const asg = (state.assignments || []).filter(a => a.studentName === name);
+      const avg = res.length ? Math.round(res.reduce((a, b) => a + (Number(b.score) || 0), 0) / res.length) : null;
+      return { sent: asg.length, done: res.length, avg };
+    }
+
+    async function vbRosterRpc(fn, body) {
+      const cfg = state.cloudSync || {};
+      if (!isCloudAuthenticated()) return { ok: false, status: 0, data: null };
+      await ensureValidSession();
+      const res = await fetch(`${cfg.url}/rest/v1/rpc/${fn}`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(body || {})
+      });
+      const data = await res.json().catch(() => null);
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    async function vbRosterRefresh(silent) {
+      if (!isCloudAuthenticated() || vbRoster.loading) return;
+      vbRoster.loading = true;
+      vbRoster.error = '';
+      if (!silent) render();
+      try {
+        const r = await vbRosterRpc('tutor_list_students', {});
+        if (r.status === 404 || (r.data && /tutor_list_students/.test(JSON.stringify(r.data)) && !r.ok)) {
+          vbRoster.needsMigration = true;
+        } else if (!r.ok || !Array.isArray(r.data)) {
+          vbRoster.error = r.status === 401 || r.status === 403 ? '로그인이 만료됐어요. 다시 로그인해 주세요.' : '학생 목록을 불러오지 못했어요.';
+        } else {
+          vbRoster.needsMigration = false;
+          vbRosterMerge(r.data);
+          vbRoster.loadedAt = Date.now();
+          saveState();
+        }
+      } catch (e) {
+        vbRoster.error = '네트워크 오류로 학생 목록을 불러오지 못했어요.';
+      }
+      vbRoster.loading = false;
+      render();
+    }
+
+    function vbRosterMerge(rows) {
+      const list = state.students || (state.students = []);
+      const seen = new Set();
+      rows.forEach(row => {
+        let stu = list.find(s => s.cloudId === row.id);
+        if (!stu) stu = list.find(s => !s.cloudId && s.name === row.name);
+        if (!stu) {
+          stu = { id: 'stu-' + row.id.slice(0, 8), name: row.name };
+          list.push(stu);
+        }
+        if (stu.name !== row.name) vbRosterRenameRefs(stu.name, row.name);
+        Object.assign(stu, {
+          cloudId: row.id,
+          name: row.name,
+          target: row.target || stu.target || '',
+          memo: row.memo || '',
+          targetScore: row.target_score || '',
+          inviteCode: row.invite_code || '',
+          inviteExpiresAt: row.invite_expires_at || '',
+          linked: !!row.linked,
+          linkedName: row.linked_name || '',
+          linkedEmail: row.linked_email || '',
+          linkedAt: row.linked_at || '',
+          cloudStats: {
+            sent: row.assignment_count || 0,
+            done: row.submitted_count || 0,
+            avg: row.avg_score == null ? null : row.avg_score,
+            last: row.last_submitted_at || ''
+          }
+        });
+        seen.add(row.id);
+      });
+      // 다른 기기에서 삭제된 학생: 클라우드 연결 정보만 지우고 이 기기 기록은 남긴다
+      list.forEach(s => {
+        if (s.cloudId && !seen.has(s.cloudId)) {
+          delete s.cloudId; delete s.inviteCode; delete s.inviteExpiresAt;
+          s.linked = false; s.linkedName = ''; s.linkedEmail = ''; delete s.cloudStats;
+        }
+      });
+    }
+
+    function vbRosterRenameRefs(oldName, newName) {
+      if (!oldName || oldName === newName) return;
+      (state.assignments || []).forEach(a => { if (a.studentName === oldName) a.studentName = newName; });
+      (state.results || []).forEach(r => { if (r.studentName === oldName) r.studentName = newName; });
+      if (state.reportStudentFilter === oldName) state.reportStudentFilter = newName;
+      if (state.activeStudentName === oldName) state.activeStudentName = newName;
+    }
+
+    function vbRosterStatus(s) {
+      if (s.linked) return { cls: 'on', label: '연결됨' };
+      if (s.cloudId && s.inviteCode) {
+        const exp = s.inviteExpiresAt ? new Date(s.inviteExpiresAt) : null;
+        if (exp && exp < new Date()) return { cls: 'exp', label: '코드 만료' };
+        return { cls: 'wait', label: '초대 대기' };
+      }
+      return { cls: 'local', label: '이 기기만' };
+    }
+
+    function renderTutorRoster() {
+      const authed = isCloudAuthenticated();
+      if (authed && !vbRoster.loadedAt && !vbRoster.loading && !vbRoster.needsMigration && !vbRoster.error) {
+        setTimeout(() => vbRosterRefresh(true), 0);
+      }
+      const all = state.students || [];
+      const q = (vbRoster.query || '').trim().toLowerCase();
+      const list = q ? all.filter(s => [s.name, s.target, s.memo, s.linkedName, s.linkedEmail].join(' ').toLowerCase().includes(q)) : all;
+      const nLinked = all.filter(s => s.linked).length;
+      const nWait = all.filter(s => !s.linked && s.cloudId).length;
+      const nLocal = all.filter(s => !s.cloudId).length;
+
+      const banner = !authed
+        ? `<div class="vb-ro-note">교사 계정으로 로그인하면 학생에게 초대코드를 보내고 연결·해제할 수 있어요. 지금은 이 기기에만 저장됩니다. <button type="button" data-roster-act="login">로그인</button></div>`
+        : vbRoster.needsMigration
+          ? `<div class="vb-ro-note warn">서버 업데이트(마이그레이션 008)가 아직 적용되지 않아 연결 상태를 불러올 수 없어요. 관리자에게 <code>008_v11_tutor_roster.sql</code> 실행을 요청해 주세요.</div>`
+          : vbRoster.error ? `<div class="vb-ro-note warn">${esc(vbRoster.error)} <button type="button" data-roster-act="refresh">다시 시도</button></div>` : '';
+
+      const rows = list.map(s => {
+        const st = vbRosterStatus(s);
+        const stats = s.cloudStats || vbRosterLocalStats(s.name);
+        const sub = s.linked
+          ? esc([s.linkedName, s.linkedEmail].filter(Boolean).join(' · ') || '학생 계정 연결됨')
+          : (s.cloudId && s.inviteCode)
+            ? `초대코드 <b class="mono">${esc(s.inviteCode)}</b>${s.inviteExpiresAt ? ` · ${esc(vbRosterFmtDate(s.inviteExpiresAt))}까지` : ''}`
+            : (authed ? '초대코드를 만들면 학생이 Google 계정으로 연결해요' : '로그인 후 초대코드 발급 가능');
+        const acts = [];
+        if (!s.linked && s.cloudId && s.inviteCode) {
+          acts.push(`<button type="button" data-roster-act="copy" data-sid="${esc(s.id)}">링크 복사</button>`);
+          acts.push(`<button type="button" data-roster-act="reissue" data-sid="${esc(s.id)}">코드 재발급</button>`);
+        }
+        if (!s.cloudId && authed && !vbRoster.needsMigration) acts.push(`<button type="button" class="pri" data-roster-act="issue" data-sid="${esc(s.id)}">초대코드 만들기</button>`);
+        if (s.linked) acts.push(`<button type="button" data-roster-act="unlink" data-sid="${esc(s.id)}">연결 해제</button>`);
+        acts.push(`<button type="button" data-roster-act="report" data-sid="${esc(s.id)}">결과</button>`);
+        acts.push(`<button type="button" data-roster-act="edit" data-sid="${esc(s.id)}">수정</button>`);
+        acts.push(`<button type="button" class="del" data-roster-act="delete" data-sid="${esc(s.id)}" aria-label="${esc(s.name)} 삭제">삭제</button>`);
+        return `
+          <li class="vb-ro-row">
+            <div class="vb-ro-av" aria-hidden="true">${esc((s.name || '?').trim().charAt(0))}</div>
+            <div class="vb-ro-main">
+              <div class="vb-ro-name"><b>${esc(s.name)}</b><span class="vb-ro-pill ${st.cls}">${st.label}</span></div>
+              <div class="vb-ro-sub">${sub}</div>
+              ${(s.target || s.memo) ? `<div class="vb-ro-meta">${esc([s.target && s.target !== '목표 미설정' ? s.target : '', s.memo].filter(Boolean).join(' · '))}</div>` : ''}
+            </div>
+            <div class="vb-ro-stats">
+              <span><small>보낸 시험</small><b>${stats.sent}</b></span>
+              <span><small>제출</small><b>${stats.done}</b></span>
+              <span><small>평균</small><b>${stats.avg == null ? '–' : stats.avg + '점'}</b></span>
+            </div>
+            <div class="vb-ro-acts">${acts.join('')}</div>
+          </li>`;
+      }).join('');
+
+      return `
+        <div class="vb-ro">
+          <section class="vb-ro-card">
+            <div class="vb-ro-head">
+              <div>
+                <h3>내 학생 <span>${all.length}명</span></h3>
+                <p>학생을 추가하고 초대 링크를 보내면, 학생이 Google 계정으로 로그인해 바로 연결돼요.</p>
+              </div>
+              <div class="vb-ro-head-acts">
+                ${authed ? `<button type="button" class="ghost" data-roster-act="refresh" ${vbRoster.loading ? 'disabled' : ''}>${vbRoster.loading ? '불러오는 중…' : '새로고침'}</button>` : ''}
+                <button type="button" class="pri" data-roster-act="add">+ 학생 추가</button>
+              </div>
+            </div>
+            <div class="vb-ro-kpis">
+              <div><small>연결됨</small><b>${nLinked}</b></div>
+              <div><small>초대 대기</small><b>${nWait}</b></div>
+              <div><small>이 기기만</small><b>${nLocal}</b></div>
+            </div>
+            ${banner}
+            ${all.length > 5 ? `<input id="vb-ro-search" type="search" class="vb-ro-search" placeholder="이름·목표·이메일로 찾기" value="${esc(vbRoster.query)}" aria-label="학생 검색">` : ''}
+            ${all.length
+              ? (list.length ? `<ul class="vb-ro-list">${rows}</ul>` : `<p class="vb-ro-empty">'${esc(vbRoster.query)}'에 맞는 학생이 없어요.</p>`)
+              : `<div class="vb-ro-empty"><b>아직 등록된 학생이 없어요</b><span>‘학생 추가’로 첫 학생을 등록해 보세요.</span></div>`}
+          </section>
+          <p class="vb-ro-foot">삭제해도 학생의 Google 계정과 지난 시험 결과는 지워지지 않아요. ‘연결 해제’는 학생 계정과의 연결만 끊고 새 초대코드를 만들어요.</p>
+        </div>`;
+    }
+
+    function vbRosterFind(sid) {
+      return (state.students || []).find(s => s.id === sid);
+    }
+
+    function vbRosterOpenModal(stu) {
+      const m = document.getElementById('student-modal');
+      const editId = document.getElementById('sf-edit-id');
+      document.getElementById('sf-name').value = stu ? stu.name || '' : '';
+      document.getElementById('sf-target').value = stu && stu.target !== '목표 미설정' ? stu.target || '' : '';
+      document.getElementById('sf-memo').value = stu ? stu.memo || '' : '';
+      if (editId) editId.value = stu ? stu.id : '';
+      const t = document.getElementById('student-modal-title');
+      if (t) t.textContent = stu ? '학생 정보 수정' : '새 학생 등록';
+      const b = document.getElementById('student-modal-submit');
+      if (b) b.textContent = stu ? '저장' : '등록하기';
+      m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => { try { document.getElementById('sf-name').focus(); } catch (e) {} }, 30);
+    }
+
+    async function vbRosterPatchCloud(stu, patch) {
+      if (!stu.cloudId || !isCloudAuthenticated()) return true;
+      const cfg = state.cloudSync || {};
+      await ensureValidSession();
+      const res = await fetch(`${cfg.url}/rest/v1/students?id=eq.${encodeURIComponent(stu.cloudId)}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders({ Prefer: 'return=minimal' }),
+        body: JSON.stringify(patch)
+      });
+      return res.ok;
+    }
+
+    async function vbRosterSave(editId, name, target, memo) {
+      if (editId) {
+        const stu = vbRosterFind(editId);
+        if (!stu) return false;
+        if (name !== stu.name && (state.students || []).some(s => s !== stu && s.name === name)) {
+          showToast('같은 이름의 학생이 이미 있어요.', 'error');
+          return false;
+        }
+        const ok = await vbRosterPatchCloud(stu, { name, target, memo });
+        if (!ok) { showToast('서버 저장에 실패했어요. 다시 시도해 주세요.', 'error'); return false; }
+        vbRosterRenameRefs(stu.name, name);
+        Object.assign(stu, { name, target, memo });
+        saveState();
+        showToast(`${name} 학생 정보를 저장했어요.`, 'success');
+        return true;
+      }
+      if ((state.students || []).some(s => s.name === name)) {
+        showToast('이미 등록된 학생 이름입니다.', 'error');
+        return false;
+      }
+      state.students.push({ id: 'stu-' + Date.now(), name, target: target || '목표 미설정', memo });
+      state.activeStudentName = name;
+      saveState();
+      if (isCloudAuthenticated() && !vbRoster.needsMigration) {
+        const res = await ensureCloudStudentId({ studentName: name }, state.cloudSync || {});
+        if (res && res.ok) {
+          showToast(`${name} 학생을 추가했어요. 초대 링크를 보내 주세요.`, 'success');
+          vbRosterRefresh(true);
+          return true;
+        }
+      }
+      showToast(`${name} 학생을 추가했어요.`, 'success');
+      return true;
+    }
+
+    async function vbRosterAction(act, sid, btn) {
+      if (act === 'add') { vbRosterOpenModal(null); return; }
+      if (act === 'refresh') { vbRoster.loadedAt = 0; vbRosterRefresh(); return; }
+      if (act === 'login') { const b = document.getElementById('btn-open-sync-modal'); if (b) b.click(); return; }
+      const stu = vbRosterFind(sid);
+      if (!stu) return;
+      if (act === 'edit') { vbRosterOpenModal(stu); return; }
+      if (act === 'report') {
+        state.tutorTab = 'requests';
+        state.reportStudentFilter = stu.name;
+        state.reportShowAll = false;
+        render();
+        return;
+      }
+      if (act === 'copy') {
+        const link = vbRosterInviteLink(stu.inviteCode);
+        copyText(`[VocaBridge] ${stu.name} 학생 초대\n링크: ${link}\n초대코드: ${stu.inviteCode}`, `${stu.name} 학생 초대 링크를 복사했어요.`);
+        return;
+      }
+      if (btn) btn.disabled = true;
+      try {
+        if (act === 'issue') {
+          const res = await ensureCloudStudentId({ studentName: stu.name }, state.cloudSync || {});
+          if (res && res.ok) { showToast(`${stu.name} 학생 초대코드를 만들었어요.`, 'success'); await vbRosterRefresh(true); }
+          return;
+        }
+        if (act === 'reissue') {
+          const r = await vbRosterRpc('tutor_reissue_invite', { p_student_id: stu.cloudId });
+          if (r.ok && r.data && r.data.ok) {
+            stu.inviteCode = r.data.invite_code; stu.inviteExpiresAt = r.data.invite_expires_at;
+            saveState(); render();
+            showToast('새 초대코드를 만들었어요. 이전 코드는 더 이상 쓸 수 없어요.', 'success');
+          } else showToast(r.status === 404 ? '서버 업데이트(마이그레이션 008)가 필요해요.' : '재발급에 실패했어요.', 'error');
+          return;
+        }
+      } finally { if (btn) btn.disabled = false; }
+
+      if (act === 'unlink') {
+        openConfirmModal(`${stu.name} 학생 연결을 해제할까요?`,
+          '학생 계정과의 연결만 끊어요. 학생의 Google 계정과 지난 결과는 그대로이고, 새 초대코드로 다시 연결할 수 있어요. 연결이 끊기면 학생은 새 시험을 받지 못해요.',
+          async () => {
+            const r = await vbRosterRpc('tutor_unlink_student', { p_student_id: stu.cloudId });
+            if (r.ok && r.data && r.data.ok) {
+              Object.assign(stu, { linked: false, linkedName: '', linkedEmail: '', linkedAt: '', inviteCode: r.data.invite_code, inviteExpiresAt: r.data.invite_expires_at });
+              saveState(); render();
+              showToast(`${stu.name} 학생 연결을 해제했어요.`, 'success');
+            } else showToast(r.status === 404 ? '서버 업데이트(마이그레이션 008)가 필요해요.' : '연결 해제에 실패했어요.', 'error');
+          });
+        return;
+      }
+      if (act === 'delete') {
+        openConfirmModal(`${stu.name} 학생을 삭제할까요?`,
+          '학생 목록에서 빠지고 학생 계정과의 연결도 끊어져요. 학생의 Google 계정과 지난 시험 결과는 지워지지 않아요.',
+          async () => {
+            if (stu.cloudId && isCloudAuthenticated()) {
+              const cfg = state.cloudSync || {};
+              await ensureValidSession();
+              const res = await fetch(`${cfg.url}/rest/v1/students?id=eq.${encodeURIComponent(stu.cloudId)}`, {
+                method: 'DELETE', headers: getAuthHeaders({ Prefer: 'return=minimal' })
+              }).catch(() => null);
+              if (!res || !res.ok) { showToast('서버에서 삭제하지 못했어요. 다시 시도해 주세요.', 'error'); return; }
+            } else if (stu.cloudId) {
+              showToast('서버에 등록된 학생이라 로그인 후 삭제할 수 있어요.', 'error');
+              return;
+            }
+            state.students = (state.students || []).filter(s => s !== stu);
+            (state.assignments || []).forEach(a => { if (a.studentCloudId === stu.cloudId) delete a.studentCloudId; });
+            if (state.reportStudentFilter === stu.name) state.reportStudentFilter = '전체';
+            if (state.activeStudentName === stu.name) state.activeStudentName = (state.students[0] || {}).name || '';
+            saveState(); render();
+            showToast(`${stu.name} 학생을 삭제했어요.`, 'success');
+          });
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest && e.target.closest('[data-roster-act]');
+      if (!btn) return;
+      e.preventDefault();
+      vbRosterAction(btn.getAttribute('data-roster-act'), btn.getAttribute('data-sid'), btn);
+    });
+    document.addEventListener('input', (e) => {
+      if (!e.target || e.target.id !== 'vb-ro-search') return;
+      vbRoster.query = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const inp = document.getElementById('vb-ro-search');
+      if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (err) {} }
+    });
+
+    // =========================================================================
     // 12. MAIN RENDER & EVENT BINDING
     // =========================================================================
     let headerIconsInitialized = false;
@@ -5426,6 +5856,7 @@
           if (state.tutorTab === 'bank') main.innerHTML = renderTutorBank();
           else if (state.tutorTab === 'study') main.innerHTML = renderSingleWordScreen();
           else if (state.tutorTab === 'grammar') main.innerHTML = renderGrammarLab();
+          else if (state.tutorTab === 'students') main.innerHTML = renderTutorRoster();
           else main.innerHTML = renderTutorRequests();
         } else {
           if (state.studentTab === 'inbox') main.innerHTML = renderStudentSegment() + renderStudentInbox();
@@ -6202,10 +6633,7 @@
       });
 
       const addStuBtn = document.getElementById('btn-add-student');
-      if (addStuBtn) addStuBtn.addEventListener('click', () => {
-        const m = document.getElementById('student-modal');
-        m.classList.remove('hidden'); m.classList.add('flex');
-      });
+      if (addStuBtn) addStuBtn.addEventListener('click', () => vbRosterOpenModal(null));
 
       const btnCopyInv = document.getElementById('btn-copy-student-invite');
       if (btnCopyInv) {
@@ -6851,27 +7279,22 @@
     }
     document.getElementById('close-student-modal').addEventListener('click', closeStudentModal);
     document.getElementById('cancel-student-modal').addEventListener('click', closeStudentModal);
-    document.getElementById('student-form').addEventListener('submit', (e) => {
+    document.getElementById('student-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('sf-name').value.trim();
       if (!name) return;
-      if (state.students.some(s => s.name === name)) {
-        showToast('이미 등록된 학생 이름입니다.', 'error');
-        return;
-      }
-      state.students.push({
-        id: 'stu-' + Date.now(),
-        name,
-        target: document.getElementById('sf-target').value.trim() || '목표 미설정',
-        memo: document.getElementById('sf-memo').value.trim()
-      });
-      state.activeStudentName = name;
-      saveState();
+      const editId = (document.getElementById('sf-edit-id') || {}).value || '';
+      const btn = document.getElementById('student-modal-submit');
+      if (btn) btn.disabled = true;
+      let ok = false;
+      try {
+        ok = await vbRosterSave(editId, name, document.getElementById('sf-target').value.trim(), document.getElementById('sf-memo').value.trim());
+      } finally { if (btn) btn.disabled = false; }
+      if (!ok) return;
       document.getElementById('sf-name').value = '';
       document.getElementById('sf-target').value = '';
       document.getElementById('sf-memo').value = '';
       closeStudentModal();
-      showToast(`${name} 프로필을 등록했습니다.`, 'success');
       render();
     });
 
@@ -7913,6 +8336,12 @@
         })
       });
       if (!sRes.ok) {
+        const errTxt = await sRes.text().catch(() => '');
+        if (/quota/i.test(errTxt)) {
+          const lim = (errTxt.match(/limit:\s*(\d+)/) || [])[1];
+          showToast(`요금제 학생 수 한도${lim ? `(${lim}명)` : ''}에 도달해 서버에 학생을 더 등록할 수 없어요.`, 'error');
+          return { ok: false, quotaExceeded: true };
+        }
         showToast('클라우드 학생 동기화에 실패해 온라인 배정을 중단했습니다. 다시 시도해 주세요.', 'error');
         return { ok: false, missingStudentId: true };
       }
