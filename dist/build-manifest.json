@@ -1,6 +1,6 @@
 {
-  "builtAt": "2026-12-05T13:21:51.183Z",
-  "version": "10.6.0",
+  "builtAt": "2026-12-05T13:32:15.491Z",
+  "version": "11.0.0",
   "files": [
     {
       "file": "index.html",
@@ -9,8 +9,8 @@
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2015142,
-      "sha256": "eb0a6f0fc3bba10b",
+      "bytes": 2041315,
+      "sha256": "d169afb0c11b6e39",
       "tailwind": {
         "mode": "compiled",
         "cssBytes": 35538
