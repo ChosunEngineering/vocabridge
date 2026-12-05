@@ -1,6 +1,6 @@
 {
-  "builtAt": "2026-12-05T13:17:23.088Z",
-  "version": "10.5.0",
+  "builtAt": "2026-12-05T13:21:51.183Z",
+  "version": "10.6.0",
   "files": [
     {
       "file": "index.html",
@@ -9,8 +9,8 @@
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2014959,
-      "sha256": "7756c3b1b39ebace",
+      "bytes": 2015142,
+      "sha256": "eb0a6f0fc3bba10b",
       "tailwind": {
         "mode": "compiled",
         "cssBytes": 35538
@@ -24,7 +24,7 @@
     {
       "file": "tutor/sw.js",
       "bytes": 1752,
-      "sha256": "710b539c1154c608"
+      "sha256": "c808383b94583209"
     },
     {
       "file": "tutor/icon-192.png",
@@ -38,8 +38,8 @@
     },
     {
       "file": "tutor/data/toeic-pdf-pack.json",
-      "bytes": 349193,
-      "sha256": "6e648e22ff0b3400"
+      "bytes": 360028,
+      "sha256": "8ce57363a370176d"
     },
     {
       "file": "tutor/data/corpus-tiers.json",
@@ -48,8 +48,8 @@
     },
     {
       "file": "student/index.html",
-      "bytes": 1994792,
-      "sha256": "f7cb1558889bc67a",
+      "bytes": 1994944,
+      "sha256": "8c6ff5e0b5f9b7a4",
       "tailwind": {
         "mode": "compiled",
         "cssBytes": 34045
@@ -63,7 +63,7 @@
     {
       "file": "student/sw.js",
       "bytes": 1754,
-      "sha256": "79c154fbac30d588"
+      "sha256": "514a21e1a5df1275"
     },
     {
       "file": "student/icon-192.png",
@@ -77,8 +77,8 @@
     },
     {
       "file": "student/data/toeic-pdf-pack.json",
-      "bytes": 349193,
-      "sha256": "6e648e22ff0b3400"
+      "bytes": 360028,
+      "sha256": "8ce57363a370176d"
     },
     {
       "file": "student/data/corpus-tiers.json",
