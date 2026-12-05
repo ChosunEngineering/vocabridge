@@ -384,3 +384,26 @@ export function vbBuildClozeItem(target, pool, opts = {}) {
   }
   return { answer, options, type };
 }
+
+// =========================================================================
+// v10.6 · 객관식 5번째 선지 '모름' (오답 처리)
+//  - 4지선다 뒤에 항상 '모름'을 붙인다. 고르면 응답한 것으로 치되 오답으로 채점·기록한다.
+//  - 값은 문자열 '모름' 그대로 저장한다 → 기존 채점(정답 문자열 비교)·서버 채점에서 자동으로 오답.
+// =========================================================================
+export const VB_DONT_KNOW = '모름';
+
+export function vbIsDontKnow(v) {
+  return v === VB_DONT_KNOW;
+}
+
+// 시험 화면(Tailwind) 용 '모름' 버튼. n = 표시 번호(보통 5)
+export function vbExamDontKnowBtn(currentAns, n = 5) {
+  const on = currentAns === VB_DONT_KNOW;
+  return `
+    <button type="button" data-exam-choice="${VB_DONT_KNOW}" aria-label="${n}번 모름 (오답 처리)" class="sm:col-span-2 w-full text-left px-4 py-3 rounded-2xl border border-dashed text-sm font-semibold transition-all flex items-center gap-3 ${on ? 'border-slate-700 bg-slate-100 text-slate-900 ring-2 ring-slate-200' : 'border-slate-300 hover:border-slate-400 text-slate-500'}">
+      <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${on ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-500'}">${n}</span>
+      <span>모름</span>
+      <span class="ml-auto text-[11px] font-medium text-slate-400">오답 처리</span>
+    </button>
+  `;
+}
