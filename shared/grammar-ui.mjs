@@ -7,6 +7,7 @@
 //           → 틀린 문제는 복습(FSRS) → 실전 Part 5 모의(30문항 10분, 유형별 결과)
 // ---------------------------------------------------------------------------
 import { GRAMMAR_GROUPS, GRAMMAR_UNITS, GRAMMAR_UNIT_MAP } from './grammar-engine.mjs';
+import { VB_DONT_KNOW, vbIsDontKnow } from './vocab-forms.mjs';
 
 const GRAMMAR_LEVEL_LABEL = { new: '시작 전', few: '기록 적음', weak: '약함', ok: '보통', strong: '탄탄함' };
 const GRAMMAR_KIND_LABEL = { practice: '단원 연습', retry: '틀린 문제 다시 풀기', review: '문법 복습', mock: '실전 Part 5 모의' };
@@ -830,10 +831,11 @@ function renderStep0View() {
                     if (hasPicked) cls = oi === ck.ans ? 'is-ans' : (oi === picked ? 'is-wrong' : 'is-dim');
                     return `<button type="button" class="vb-g-opt ${cls}" data-s0-ans="${key}" data-s0-opt="${oi}"><kbd>${oi + 1}</kbd><span>${esc(opt)}</span></button>`;
                   }).join('')}
+                  ${grammarDontKnowBtn(`data-s0-ans="${key}" data-s0-opt="-1"`, ck.opts.length + 1, hasPicked ? (picked === -1 ? 'is-wrong' : 'is-dim') : '', false)}
                 </div>
                 ${hasPicked ? `
                   <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite" style="margin-top:10px;">
-                    <strong>${ok ? '원리를 정확히 잡으셨습니다' : `오답 · 정답은 ${ck.ans + 1}번 (${esc(ck.opts[ck.ans])})`}</strong>
+                    <strong>${ok ? '원리를 정확히 잡으셨습니다' : `${picked === -1 ? '모름 · ' : ''}오답 · 정답은 ${ck.ans + 1}번 (${esc(ck.opts[ck.ans])})`}</strong>
                     <p>${esc(ck.why)}</p>
                   </div>
                 ` : ''}
@@ -1009,7 +1011,7 @@ function grammarAnswer(i, opt) {
   const ss = state.grammarSession;
   if (!ss || ss.finishedAt || i !== ss.pos) return;
   const item = getGrammarItem(ss.keys[i]);
-  if (!item || !item.drill.opts.includes(opt)) return;
+  if (!item || !(item.drill.opts.includes(opt) || vbIsDontKnow(opt))) return;
   if (ss.kind === 'mock') {
     ss.answers[i] = opt;
   } else {
@@ -1115,6 +1117,11 @@ function renderGrammarSessionHead(ss) {
   `;
 }
 
+// v10.6: 4지선다 뒤 5번째 선지 '모름' (오답 처리). attrs = 기존 보기와 같은 data-* 속성
+function grammarDontKnowBtn(attrs, n, cls, disabled) {
+  return `<button type="button" class="vb-g-opt vb-g-opt-dk ${cls || ''}" ${attrs} ${disabled ? 'disabled' : ''} aria-label="${n}번 모름 (오답 처리)"><kbd>${n}</kbd><span>모름</span><em>오답 처리</em></button>`;
+}
+
 function renderGrammarSessionQuestion(ss) {
   const item = getGrammarItem(ss.keys[ss.pos]);
   const d = item.drill;
@@ -1135,7 +1142,7 @@ function renderGrammarSessionQuestion(ss) {
         <span class="vb-g-score">${side}</span>
       </div>
       <div class="vb-study-progress"><div style="width:${Math.round(((isMock ? answeredIdx.length : answeredIdx.length) / total) * 100)}%"></div></div>
-      <p class="vb-g-sentence">${grammarSentenceHtml(d.q, reveal ? d.ans : (isMock && chosen != null ? chosen : ''))}</p>
+      <p class="vb-g-sentence">${grammarSentenceHtml(d.q, reveal ? d.ans : (isMock && chosen != null && !vbIsDontKnow(chosen) ? chosen : ''))}</p>
       <div class="vb-g-opts">
         ${opts.map((opt, i) => {
           let cls = '';
@@ -1143,11 +1150,12 @@ function renderGrammarSessionQuestion(ss) {
           else if (isMock && opt === chosen) cls = 'is-sel';
           return `<button type="button" class="vb-g-opt ${cls}" data-gs-opt="${ss.pos}" data-gopt="${esc(opt)}" ${reveal ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${esc(opt)}</span></button>`;
         }).join('')}
+        ${grammarDontKnowBtn(`data-gs-opt="${ss.pos}" data-gopt="${VB_DONT_KNOW}"`, opts.length + 1, reveal ? (vbIsDontKnow(chosen) ? 'is-wrong' : 'is-dim') : (isMock && vbIsDontKnow(chosen) ? 'is-sel' : ''), reveal)}
       </div>
       ${reveal ? `
         <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <strong>${ok ? '정답입니다' : `오답 · 정답은 ${esc(d.ans)}`}</strong>
+            <strong>${ok ? '정답입니다' : `${vbIsDontKnow(chosen) ? '모름 · ' : ''}오답 · 정답은 ${esc(d.ans)}`}</strong>
             <div style="display:inline-flex;align-items:center;gap:6px;">
               <button type="button" class="vb-g-walk-speak" style="width:auto;padding:0 9px;gap:4px;font-size:11.5px;font-weight:700;" data-speak-word="${esc(String(d.q || '').replace(/_{2,}/g, d.ans))}" data-speak-lang="en-US" data-speak-rate="0.95" data-speak-marker="g-sent"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>문장 듣기</span></button>
               <button type="button" class="vb-g-walk-speak" style="width:auto;padding:0 9px;font-size:11.5px;font-weight:700;" data-g-autospeak-toggle>${(typeof localStorage !== 'undefined' && localStorage.getItem('vb_g_autospeak') === '0') ? '자동낭독 OFF' : '자동낭독 ON'}</button>
@@ -1163,8 +1171,8 @@ function renderGrammarSessionQuestion(ss) {
           <button type="button" class="vb-g-btn" data-gs-prev ${ss.pos === 0 ? 'disabled' : ''}>이전</button>
           <button type="button" class="vb-study-reveal vb-g-next" data-gs-next>${last ? '제출하고 채점' : (chosen != null ? '다음 문제' : '건너뛰기')} <kbd>Enter</kbd></button>
         </div>
-        <p class="vb-study-dock-hint">해설은 채점 후에 보여 드려요 · 숫자 키 1~4로 고르기</p>
-      ` : '<p class="vb-study-dock-hint">숫자 키 1~4로도 고를 수 있어요</p>'}
+        <p class="vb-study-dock-hint">해설은 채점 후에 보여 드려요 · 숫자 키 1~5로 고르기 (5 = 모름)</p>
+      ` : '<p class="vb-study-dock-hint">숫자 키 1~5로도 고를 수 있어요 (5 = 모름, 오답 처리)</p>'}
     </div>
   `;
 }
@@ -1395,10 +1403,11 @@ function renderPart6View() {
                   if (picked) cls = opt === q.ans ? 'is-ans' : (opt === picked ? 'is-wrong' : 'is-dim');
                   return `<button type="button" class="vb-g-opt ${cls}" data-p6-ans="${key}" data-p6-opt="${esc(opt)}" ${picked ? 'disabled' : ''}><kbd>${oi + 1}</kbd><span>${esc(opt)}</span></button>`;
                 }).join('')}
+                ${grammarDontKnowBtn(`data-p6-ans="${key}" data-p6-opt="${VB_DONT_KNOW}"`, q.opts.length + 1, picked ? (vbIsDontKnow(picked) ? 'is-wrong' : 'is-dim') : '', Boolean(picked))}
               </div>
               ${picked ? `
                 <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite" style="margin-top:10px;">
-                  <strong>${ok ? '정답입니다' : `오답 · 정답은 ${esc(q.ans)}`}</strong>
+                  <strong>${ok ? '정답입니다' : `${vbIsDontKnow(picked) ? '모름 · ' : ''}오답 · 정답은 ${esc(q.ans)}`}</strong>
                   <p>${esc(q.exp)}</p>
                 </div>
               ` : ''}

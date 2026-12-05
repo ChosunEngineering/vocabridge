@@ -238,3 +238,14 @@ html.dark .vb-g-x{color:#C4C8CF}html.dark .vb-g-x:hover{background:#23262D}
 .vb-g-chip span{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#C23D32;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 html.dark .vb-g-chip{background:#3B110E;color:#F0F1F3}html.dark .vb-g-chip:hover{background:#4A1713}html.dark .vb-g-chip b{color:#F09C94}
 .vb-exam-sentence{margin:10px 0 4px}
+/* v10.6 · 5번째 선지 '모름' (오답 처리) */
+.vb-g-opt.vb-g-opt-dk{grid-column:1/-1;min-height:46px;background:transparent;color:#6B7280;font-weight:600;box-shadow:inset 0 0 0 1.5px #D5D8DE;border:0}
+.vb-g-opt.vb-g-opt-dk em{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:#9CA2AC}
+.vb-g-opt.vb-g-opt-dk:hover:not(:disabled){background:#F5F6F8}
+.vb-g-opt.vb-g-opt-dk.is-sel{background:#E9EEFB;color:#2947A3;box-shadow:inset 0 0 0 1.5px #3258C4}
+.vb-g-opt.vb-g-opt-dk.is-wrong{background:#FDF2F1;color:#A23229;box-shadow:inset 0 0 0 1.5px #C23D32}
+.vb-g-opt.vb-g-opt-dk.is-dim{color:#B4B9C2}
+html.dark .vb-g-opt.vb-g-opt-dk{background:transparent;color:#9CA2AC;box-shadow:inset 0 0 0 1.5px #343842}
+html.dark .vb-g-opt.vb-g-opt-dk:hover:not(:disabled){background:#1C1F25}
+html.dark .vb-g-opt.vb-g-opt-dk.is-sel{background:#1E2740;color:#C7D3F8;box-shadow:inset 0 0 0 1.5px #4C70DA}
+html.dark .vb-g-opt.vb-g-opt-dk.is-wrong{background:#3B110E;color:#F09C94;box-shadow:inset 0 0 0 1.5px #D94F43}
