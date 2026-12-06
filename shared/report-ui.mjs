@@ -6,6 +6,7 @@
 // 선생님 기기의 자기 학습 기록은 학생 분석에 쓰지 않는다.
 // ---------------------------------------------------------------------------
 import { getGrammarItem, GRAMMAR_UNIT_MAP, buildGrammarExamItems } from './grammar-engine.mjs';
+import { VB_DONT_KNOW, vbIsDontKnow } from './vocab-forms.mjs';
 
 export function isGrammarResult(r) {
   if (!r) return false;
@@ -41,6 +42,24 @@ export function weakestGrammarUnits(acc, limit = 3, minN = 3) {
     .slice(0, limit);
 }
 
+export function summarizeWrongAnswers(details) {
+  const wrong = (Array.isArray(details) ? details : []).filter((d) => d && !d.isCorrect);
+  const dontKnow = wrong.filter((d) => vbIsDontKnow(String(d.userAns || '').trim()));
+  const blank = wrong.filter((d) => {
+    const a = String(d.userAns || '').trim();
+    return !a || a === '(미응답)';
+  });
+  const mispicked = Math.max(0, wrong.length - dontKnow.length - blank.length);
+  return {
+    totalWrong: wrong.length,
+    dontKnowCount: dontKnow.length,
+    blankCount: blank.length,
+    mispickedCount: mispicked,
+    wrong,
+    dontKnow
+  };
+}
+
 export function frequentWrongWords(results, limit = 8) {
   const cnt = new Map();
   (results || []).forEach((r) => {
@@ -48,8 +67,9 @@ export function frequentWrongWords(results, limit = 8) {
     (r.details || []).forEach((d) => {
       if (d.isCorrect || !d.word) return;
       const k = d.wordId || d.word;
-      const x = cnt.get(k) || { wordId: d.wordId, word: d.word, meaning: d.meaning, n: 0 };
+      const x = cnt.get(k) || { wordId: d.wordId, word: d.word, meaning: d.meaning, n: 0, dontKnow: 0 };
       x.n += 1;
+      if (vbIsDontKnow(String(d.userAns || '').trim())) x.dontKnow += 1;
       cnt.set(k, x);
     });
   });
@@ -156,7 +176,7 @@ function renderStudentReportPanel(s, scopeResults) {
             <div><span class="d">${esc(String(r.submittedAt || '').slice(5, 10))}</span><span class="t">${esc(r.title)}</span><span class="k">${isGrammarResult(r) ? '문법' : '단어'}</span><i class="bar"><i style="width:${Math.max(2, Number(r.score) || 0)}%" class="${r.passed ? 'ok' : 'bad'}"></i></i><b>${Number(r.score) || 0}</b></div>
           `).join('')}</div>` : '<p class="vb-g-muted">아직 제출한 시험이 없어요.</p>'}
           <h4>자주 틀린 단어</h4>
-          ${words.length ? `<div class="vb-rp-words">${words.map((w) => `<span><b>${esc(w.word)}</b>${w.n > 1 ? `<em>${w.n}회</em>` : ''}</span>`).join('')}</div>` : '<p class="vb-g-muted">틀린 단어가 없어요.</p>'}
+          ${words.length ? `<div class="vb-rp-words">${words.map((w) => `<span><b>${esc(w.word)}</b>${w.n > 1 ? `<em>${w.n}회</em>` : ''}${w.dontKnow ? `<i class="vb-rp-dk-tag">모름${w.dontKnow > 1 ? ` ${w.dontKnow}` : ''}</i>` : ''}</span>`).join('')}</div>` : '<p class="vb-g-muted">틀린 단어가 없어요.</p>'}
         </div>
         <div>
           <h4>문법 유형별 정답률 <small>시험 + 연습 기록</small></h4>
@@ -176,7 +196,7 @@ function renderStudentReportPanel(s, scopeResults) {
               <div><span>제출한 날 학습</span><b>${rep.today ? `${rep.today.newWords + rep.today.reviews}단어 · ${rep.today.grammar}문항` : '-'}</b></div>
             </div>
             <p class="vb-g-muted">시험을 제출할 때 학생 앱이 함께 보낸 요약입니다.</p>
-          ` : '<p class="vb-g-muted">v8 학생 앱에서 시험을 제출하면 학습 요약이 함께 옵니다.</p>'}
+          ` : '<p class="vb-g-muted">학생 앱에서 시험을 제출하면 학습 요약이 함께 옵니다.</p>'}
         </div>
       </div>
     </section>
@@ -233,19 +253,28 @@ function reportMoreButton() {
   return !state.reportShowAll && n > 0 ? `<button type="button" class="vb-g-btn vb-rp-more" data-report-more>이전 결과 ${n}개 더 보기</button>` : '';
 }
 
-/** 결과 카드의 오답 요약 (단어 시험: 단어 / 문법 시험: 유형) */
+/** 결과 카드의 오답 요약 (단어 시험: 단어 / 문법 시험: 유형, '모름' 선택과 오답 보기 선택을 구분) */
 function renderResultWrongBlock(r) {
-  const wrong = (r.details || []).filter((d) => !d.isCorrect);
+  const sum = summarizeWrongAnswers(r && r.details);
+  const wrong = sum.wrong;
   if (!wrong.length) return `<p class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">모두 맞혔습니다.</p>`;
+  const dkSummary = sum.dontKnowCount ? `<span class="vb-rp-dk-pill">모름 ${sum.dontKnowCount}</span>` : '';
   if (isGrammarResult(r)) {
     const cnt = {};
-    wrong.forEach((d) => { const it = getGrammarItem(d.wordId); if (it) cnt[it.unit.id] = (cnt[it.unit.id] || 0) + 1; });
+    const dkByUnit = {};
+    wrong.forEach((d) => {
+      const it = getGrammarItem(d.wordId);
+      if (!it) return;
+      cnt[it.unit.id] = (cnt[it.unit.id] || 0) + 1;
+      if (vbIsDontKnow(String(d.userAns || '').trim())) dkByUnit[it.unit.id] = (dkByUnit[it.unit.id] || 0) + 1;
+    });
     const ids = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
     return `
       <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-rose-700">틀린 유형:</span>
-          ${ids.map((u) => `<span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-xs font-bold text-rose-800">${esc(GRAMMAR_UNIT_MAP[u].code.slice(-2))} ${esc(GRAMMAR_UNIT_MAP[u].title)}${cnt[u] > 1 ? ` ×${cnt[u]}` : ''}</span>`).join('')}
+          <span class="text-xs font-bold text-rose-700">틀린 유형 (${wrong.length}):</span>
+          ${dkSummary}
+          ${ids.map((u) => `<span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-xs font-bold text-rose-800">${esc(GRAMMAR_UNIT_MAP[u].code.slice(-2))} ${esc(GRAMMAR_UNIT_MAP[u].title)}${cnt[u] > 1 ? ` ×${cnt[u]}` : ''}${dkByUnit[u] ? ` <i class="vb-rp-dk-tag">모름 ${dkByUnit[u]}</i>` : ''}</span>`).join('')}
         </div>
         <button type="button" data-retest-result="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">틀린 ${wrong.length}문항으로 재시험</button>
       </div>`;
@@ -253,8 +282,12 @@ function renderResultWrongBlock(r) {
   return `
     <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">
-        <span class="text-xs font-bold text-rose-700">오답 단어:</span>
-        ${wrong.map((d) => `<span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-xs font-bold text-rose-800">${esc(d.word)}</span>`).join('')}
+        <span class="text-xs font-bold text-rose-700">오답 ${wrong.length}:</span>
+        ${dkSummary}
+        ${wrong.map((d) => {
+          const isDk = vbIsDontKnow(String(d.userAns || '').trim());
+          return `<span class="px-2 py-0.5 rounded-md bg-white border ${isDk ? 'border-slate-300 text-slate-700' : 'border-rose-200 text-rose-800'} text-xs font-bold">${esc(d.word)}${isDk ? ' <i class="vb-rp-dk-tag">모름</i>' : ''}</span>`;
+        }).join('')}
       </div>
       <button type="button" data-retest-result="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">오답 단어로 재시험 요청</button>
     </div>`;

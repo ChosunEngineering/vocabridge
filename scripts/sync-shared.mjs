@@ -3,6 +3,7 @@
 //       node scripts/sync-shared.mjs --check (불일치 시 exit 1)
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 // 순서 = 주입 순서. 뒤 모듈은 앞 모듈의 함수를 그대로 쓴다 (import 줄은 지워짐).
@@ -33,7 +34,7 @@ function inject(html, rel, begin, end, inline) {
 }
 
 let drift = 0;
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
   for (const rel of TARGETS) {
     const file = path.join(root, rel);

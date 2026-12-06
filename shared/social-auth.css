@@ -8,7 +8,7 @@
   cursor: pointer; transition: transform .12s ease, box-shadow .15s ease, filter .15s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.vb-oauth-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.vb-oauth-btn:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
 .vb-oauth-btn:active { transform: scale(.985); }
 .vb-oauth-btn:disabled { cursor: wait; opacity: .65; }
 .vb-oauth-btn svg { width: 18px; height: 18px; flex: none; }
@@ -55,3 +55,26 @@ html.dark .vb-account-logout, .dark .vb-account-logout { background: #1f232b; bo
 /* v10.5: Google 로그인 하나만 — 버튼을 가운데 한 줄로 */
 .vb-oauth-grid.vb-oauth-single { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; width: 100%; }
 [data-vb-auth-off][hidden] { display: none !important; }
+
+/* v11.1: 인앱 브라우저(카카오톡·네이버·인스타 등) Google 로그인 차단 안내 배너 */
+.vb-inapp-banner {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 14px; border-radius: 14px;
+  background: #F3F6FC; border: 1px solid #C9D6F5; color: #17191E;
+  font-size: 12.5px; line-height: 1.55; word-break: keep-all;
+}
+.vb-inapp-banner[hidden] { display: none !important; }
+.vb-inapp-banner b { color: #3258C4; font-weight: 800; }
+.vb-inapp-banner-title { font-size: 13px; font-weight: 800; color: #17191E; }
+.vb-inapp-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 2px; }
+.vb-inapp-copy-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 34px; padding: 0 12px; border-radius: 9px;
+  background: #3258C4; color: #fff; border: 1px solid #3258C4;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.vb-inapp-copy-btn:hover { filter: brightness(0.95); }
+.vb-inapp-copy-btn:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
+html.dark .vb-inapp-banner, .dark .vb-inapp-banner { background: #1A2030; border-color: #324673; color: #E4E7EC; }
+html.dark .vb-inapp-banner-title, .dark .vb-inapp-banner-title { color: #F2F4F7; }
+html.dark .vb-inapp-banner b, .dark .vb-inapp-banner b { color: #8BA7F0; }

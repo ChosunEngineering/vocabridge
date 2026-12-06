@@ -61,7 +61,7 @@ assert.ok(mig005.includes('length(coalesce(invite_code'), 'P0-D: legacy short in
 assert.ok(rlsSql.includes('v_blocked := false') && rlsSql.includes('v_role_after is distinct from'), 'Sec5: non-false-positive RLS escalation check required');
 assert.ok(webhookEf.includes('Missing or expired webhook timestamp'), 'Sec7: mandatory webhook timestamp required');
 
-assert.ok(!studentHtml.includes('id="sync-invite-code" type="text" maxlength="8"') && studentHtml.includes('id="sync-invite-code" type="text" maxlength="16"'), 'P0-D UI: student invite-code input must accept 12-char codes');
+assert.ok(!studentHtml.includes('id="sync-invite-code" type="text" maxlength="8"') && /id="sync-invite-code" type="text" maxlength="(?:16|200)"/.test(studentHtml), 'P0-D UI: student invite-code input must accept 12-char codes and full invite paste');
 assert.ok(tutorHtml.includes('async function ensureCloudStudentId') && tutorHtml.includes('duplicateStudentName: true') && tutorHtml.includes('missingStudentId: true'), 'P0-A UI: tutor must block missing/duplicate student_id & auto-sync cloud UUID');
 assert.ok(mig005.includes('and student_id is not null'), 'P0-A DB: migration 005 must enforce student_id is not null');
 assert.ok(webhookEf.includes('eventId.length > 128') && webhookEf.includes('provider.length > 64') && webhookEf.includes('Date.parse(periodEndRaw)'), 'Sec7: billing webhook must validate metadata lengths & ISO period_end');

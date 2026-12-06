@@ -31,8 +31,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       --vb-border-strong: rgba(15, 23, 42, 0.14);
       --vb-text: #0f172a;
       --vb-text-muted: #475569;
-      --vb-accent: #059669;
-      --vb-accent-soft: rgba(5, 150, 105, 0.16);
+      --vb-accent: #3258C4;
+      --vb-accent-soft: rgba(50, 88, 196, 0.14);
       --vb-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02);
       --vb-shadow-md: 0 4px 14px -4px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
       --vb-shadow-lg: 0 20px 44px -16px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
@@ -864,6 +864,10 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     .vb-rp-words{display:flex;flex-wrap:wrap;gap:6px}
     .vb-rp-words span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;background:#F7F8F9;box-shadow:inset 0 0 0 1px #E4E6EA;font-size:13px;color:#17191E}
     .vb-rp-words em{font-style:normal;font-size:11px;font-weight:800;color:#C23D32}
+    .vb-rp-dk-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#EEF2FB;border:1px solid #C9D6F5;color:#3258C4;font-size:11px;font-weight:800}
+    .vb-rp-dk-tag{display:inline-block;margin-left:3px;padding:1px 5px;border-radius:4px;background:#F0F2F5;color:#535965;font-style:normal;font-size:10px;font-weight:800;vertical-align:1px}
+    html.dark .vb-rp-dk-pill{background:#1E2942;border-color:#324673;color:#8BA7F0}
+    html.dark .vb-rp-dk-tag{background:#2A2E37;color:#CED2D8}
     .vb-rp-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     @media (min-width:640px){.vb-rp-kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
     .vb-rp-kv > div{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:#F7F8F9}
@@ -1017,7 +1021,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     .vb-study-qdrop button strong{color:#17191E;font-weight:800}
     .vb-study-qdrop button span{color:#6F7581;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%}
     .vb-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .vb-note-saved{font-size:11px;font-weight:700;color:#059669;opacity:0;transition:opacity .2s ease}
+    .vb-note-saved{font-size:11px;font-weight:700;color:#227A54;opacity:0;transition:opacity .2s ease}
     .vb-note-saved.show{opacity:1}
     .vb-invite-bar{margin-top:10px;padding:10px 12px;border-radius:14px;background:#F4F6FC;border:1px solid #DCE3F8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
     .vb-invite-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800;letter-spacing:.08em;color:#213468;background:#fff;padding:3px 9px;border-radius:8px;border:1px solid #C7D3F8}
@@ -1062,21 +1066,21 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     html[data-vb-env="tablet"] #mobile-bottom-nav button{min-height:52px;max-width:118px;font-size:11.5px}
     html[data-vb-env="laptop"] .vb-sidebar{width:224px}
 
-    /* VocaBridge v9.3: Unified Charcoal (#17191E) + Emerald (#059669) Editorial Design System */
+    /* VocaBridge v11.1: Design C — Unified Charcoal (#17191E) + Cobalt (#3258C4) Editorial System */
     .vb-keep-all,.vb-g-card,.vb-g-fb,.vb-study-meaning,.vb-peek-body{word-break:keep-all;overflow-wrap:break-word}
     .vb-g-ltabs{display:flex;gap:4px;border-bottom:1px solid rgba(23,25,30,.08);margin-bottom:20px;padding:0}
     .vb-g-ltab{position:relative;flex:1;border:none;background:transparent;color:#828996;font-size:13px;font-weight:700;padding:10px 6px 12px;cursor:pointer;transition:color .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-    .vb-g-ltab em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(5,150,105,.10);color:#047857}
+    .vb-g-ltab em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(50,88,196,.10);color:#3258C4}
     .vb-g-ltab.is-on{color:#17191E}
-    .vb-g-ltab.is-on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:#059669;border-radius:2px}
+    .vb-g-ltab.is-on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:#3258C4;border-radius:2px}
     .vb-g-lecture{background:transparent;border:none;padding:2px 0 18px;margin-bottom:4px;border-bottom:1px solid rgba(23,25,30,.08)}
-    .vb-g-lecture-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;color:#047857;background:rgba(5,150,105,.10);padding:3px 9px;border-radius:999px;margin-bottom:10px}
+    .vb-g-lecture-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;color:#3258C4;background:rgba(50,88,196,.10);padding:3px 9px;border-radius:999px;margin-bottom:10px}
     .vb-g-lecture-lead{margin:0 0 10px!important;font-size:16px!important;font-weight:800!important;line-height:1.55!important;color:#17191E!important;letter-spacing:-0.02em}
     .vb-g-lecture-lines{margin:0;padding:0;list-style:none;display:grid;gap:7px}
     .vb-g-lecture-lines li{position:relative;padding-left:14px;font-size:14px;line-height:1.7;color:#4B525E}
-    .vb-g-lecture-lines li::before{content:'';position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:99px;background:#059669}
+    .vb-g-lecture-lines li::before{content:'';position:absolute;left:0;top:10px;width:4px;height:4px;border-radius:99px;background:#3258C4}
     .vb-g-legend{font-weight:500;font-size:11.5px;margin-left:8px;display:inline-flex;align-items:center;gap:5px;color:#828996}
-    .vb-g-hl{background:rgba(5,150,105,.11);color:#047857;padding:1px 6px;border-radius:6px;font-weight:800}
+    .vb-g-hl{background:rgba(50,88,196,.11);color:#244293;padding:1px 6px;border-radius:6px;font-weight:800}
     .vb-g-mod{color:#828996;font-weight:500;font-size:.94em}
     .vb-g-walk{display:grid;gap:0;margin:8px 0 22px}
     .vb-g-walk-item{background:transparent;border:none;border-top:1px solid rgba(23,25,30,.08);border-radius:0;padding:14px 2px}
@@ -1084,7 +1088,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     .vb-g-walk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
     .vb-g-walk-en{margin:0;font-size:15px;font-weight:700;color:#17191E;line-height:1.55}
     .vb-g-walk-speak{flex-shrink:0;width:32px;height:32px;border-radius:9px;border:1px solid rgba(23,25,30,.09);background:#F5F6F8;color:#4B525E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
-    .vb-g-walk-speak:hover{background:rgba(5,150,105,.10);border-color:rgba(5,150,105,.25);color:#047857}
+    .vb-g-walk-speak:hover{background:rgba(50,88,196,.10);border-color:rgba(50,88,196,.25);color:#3258C4}
     .vb-g-walk-ko{margin:4px 0 6px;font-size:13.5px;color:#4B525E}
     .vb-g-walk-note{margin:0;font-size:13px;line-height:1.6;color:#4B525E;background:transparent;padding:0}
     .vb-g-walk-note b{color:#17191E;font-weight:700;margin-right:4px}
@@ -1095,13 +1099,13 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     .vb-g-concept p{margin:0;font-size:13.5px;line-height:1.68;color:#4B525E}
     .vb-g-pair-why{grid-column:1/-1;margin:4px 0 0;padding:10px 12px;border-radius:10px;background:#F5F6F8;border:none;font-size:13px;line-height:1.6;color:#4B525E}
     .vb-g-pair-why b{color:#17191E;margin-right:4px}
-    .vb-g-step-next{width:100%;margin:14px 0 6px;padding:11px 14px;border-radius:12px;border:1px solid rgba(5,150,105,.22);background:rgba(5,150,105,.08);color:#047857;font-size:13px;font-weight:700;cursor:pointer;text-align:center;transition:background .15s}
-    .vb-g-step-next:hover{background:rgba(5,150,105,.14)}
+    .vb-g-step-next{width:100%;margin:14px 0 6px;padding:11px 14px;border-radius:12px;border:1px solid rgba(50,88,196,.22);background:rgba(50,88,196,.08);color:#3258C4;font-size:13px;font-weight:700;cursor:pointer;text-align:center;transition:background .15s}
+    .vb-g-step-next:hover{background:rgba(50,88,196,.14)}
     .vb-g-coach-cmp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;font-size:12.5px;font-weight:700}
-    .vb-g-coach-cmp .mine{background:rgba(185,28,28,.09);color:#B91C1C;padding:3px 9px;border-radius:7px}
-    .vb-g-coach-cmp .ans{background:rgba(5,150,105,.12);color:#047857;padding:3px 9px;border-radius:7px}
+    .vb-g-coach-cmp .mine{background:rgba(194,61,50,.09);color:#C23D32;padding:3px 9px;border-radius:7px}
+    .vb-g-coach-cmp .ans{background:rgba(34,122,84,.12);color:#227A54;padding:3px 9px;border-radius:7px}
     .vb-g-coach-tip{margin:8px 0 0;padding:9px 12px;border-radius:10px;background:#F5F6F8;border:none;font-size:12.8px;line-height:1.55;color:#4B525E}
-    .vb-g-coach-tip b{color:#047857;margin-right:5px}
+    .vb-g-coach-tip b{color:#3258C4;margin-right:5px}
     .vb-m-pairs{display:grid;gap:7px;margin:4px 0}
     .vb-m-pair{display:block;padding:10px 14px;border-radius:12px;background:#F5F6F8;border:none;font-size:14.5px;line-height:1.55;font-weight:700;color:#17191E;text-align:left}
 
@@ -1142,10 +1146,10 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     .vb-p6-passage{background:#F5F6F8;border-radius:14px;padding:16px 18px;font-size:14.5px;line-height:1.85;color:#17191E;white-space:normal}
     .vb-p6-qs{display:grid;gap:18px}
     .vb-p6-q{padding-top:14px;border-top:1px solid rgba(23,25,30,.08)}
-    .vb-p6-qnum{font-size:12.5px;font-weight:800;color:#047857}
+    .vb-p6-qnum{font-size:12.5px;font-weight:800;color:#3258C4}
     html.dark .vb-p6-passage{background:#1E222A;color:#F3F4F6}
     html.dark .vb-p6-q{border-top-color:rgba(255,255,255,.08)}
-    html.dark .vb-p6-qnum{color:#34D399}
+    html.dark .vb-p6-qnum{color:#8BA7F0}
 
 
     /* === VocaBridge v9.8: Step 0 기본기 마스터 (지식의 적층·연계·확산) === */
@@ -1153,13 +1157,13 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     .vb-s0-hero-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
     .vb-s0-sub{font-size:13px;color:#64748B;margin-top:4px;line-height:1.5}
     .vb-s0-prog{height:6px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin:14px 0 12px}
-    .vb-s0-prog>div{height:100%;background:#059669;border-radius:999px;transition:width .25s ease}
+    .vb-s0-prog>div{height:100%;background:#3258C4;border-radius:999px;transition:width .25s ease}
     .vb-s0-nav-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
     @media(max-width:640px){.vb-s0-nav-pills{grid-template-columns:repeat(2,minmax(0,1fr))}}
     .vb-s0-pill{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;border:1px solid rgba(23,25,30,.08);background:#F8FAFC;color:#334155;font-size:12px;text-align:left;cursor:pointer;transition:all .15s}
     .vb-s0-pill span{font-weight:900;font-size:11px;color:#64748B;font-variant-numeric:tabular-nums}
     .vb-s0-pill b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-    .vb-s0-pill i{font-style:normal;color:#059669;font-weight:900}
+    .vb-s0-pill i{font-style:normal;color:#227A54;font-weight:900}
     .vb-s0-pill.is-on{background:#17191E;color:#fff;border-color:#17191E}
     .vb-s0-pill.is-on span,.vb-s0-pill.is-on i{color:#10B981}
     .vb-s0-pill.is-done:not(.is-on){background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
@@ -1196,11 +1200,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     .vb-s0-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;font-size:12px}
     .vb-s0-chip b{font-weight:800}
     .vb-s0-chip i{font-style:normal;font-size:10px;opacity:.85}
-    .vb-s0-stage-note{padding:10px 12px;border-radius:10px;background:#fff;border-left:3px solid #059669;font-size:13px;color:#1E293B;line-height:1.6}
+    .vb-s0-stage-note{padding:10px 12px;border-radius:10px;background:#fff;border-left:3px solid #3258C4;font-size:13px;color:#1E293B;line-height:1.6}
     .vb-s0-stage-nav,.vb-s0-footer-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
     .vb-s0-rules{display:flex;flex-direction:column;gap:10px}
     .vb-s0-rule{display:flex;gap:12px;padding:13px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0}
-    .vb-s0-rule-num{font-size:12px;font-weight:900;color:#059669;font-variant-numeric:tabular-nums;padding-top:2px}
+    .vb-s0-rule-num{font-size:12px;font-weight:900;color:#3258C4;font-variant-numeric:tabular-nums;padding-top:2px}
     .vb-s0-rule h4{font-size:13px;font-weight:800;color:#17191E;margin-bottom:4px}
     .vb-s0-rule p{font-size:13px;color:#475569;line-height:1.65}
     .vb-s0-gloss-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -1208,16 +1212,20 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     .vb-s0-gloss-item{padding:12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;display:flex;flex-direction:column;gap:4px}
     .vb-s0-gloss-item b{font-size:13px;color:#17191E}
     .vb-s0-gloss-item p{font-size:12px;color:#475569;line-height:1.55}
-    .vb-s0-gloss-item code{font-size:11px;color:#065F46;background:#ECFDF5;padding:3px 7px;border-radius:6px;align-self:flex-start}
+    .vb-s0-gloss-item code{font-size:11px;color:#244293;background:#EEF2FB;padding:3px 7px;border-radius:6px;align-self:flex-start}
     .vb-g-btn.is-on{background:#17191E;color:#fff;border-color:#17191E}
     html.dark .vb-s0-pill{background:#1E232C;border-color:#2D3542;color:#CBD5E1}
-    html.dark .vb-s0-pill.is-on{background:#059669;border-color:#059669;color:#fff}
+    html.dark .vb-s0-pill.is-on{background:#3258C4;border-color:#3258C4;color:#fff}
     html.dark .vb-s0-sec-head h3,html.dark .vb-s0-stage-en,html.dark .vb-s0-rule h4,html.dark .vb-s0-gloss-item b{color:#F8FAFC}
     html.dark .vb-s0-stage,html.dark .vb-s0-rule,html.dark .vb-s0-gloss-item,html.dark .vb-s0-cmp-box.ko{background:#1A1F27;border-color:#2D3542;color:#E2E8F0}
     html.dark .vb-s0-stage-note{background:#12161C;color:#E2E8F0}
-    html.dark .vb-s0-cmp-box.en{background:#0B2920;border-color:#065F46;color:#D1FAE5}
+    html.dark .vb-s0-cmp-box.en{background:#1A243B;border-color:#324673;color:#DCE6FC}
     html.dark .vb-s0-ltab,html.dark .vb-s0-abtn,html.dark .vb-s0-link-chip{background:#1E232C;border-color:#2D3542;color:#E2E8F0}
-    html.dark .vb-s0-ltab.is-on,html.dark .vb-s0-abtn.on{background:#059669;border-color:#059669;color:#fff}
+    html.dark .vb-s0-ltab.is-on,html.dark .vb-s0-abtn.on{background:#3258C4;border-color:#3258C4;color:#fff}
+    .vb-sw-update-bar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;z-index:9996;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:#17191E;color:#F8FAFC;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 36px rgba(15,23,42,.32);font-size:12.5px;line-height:1.45;word-break:keep-all}
+    .vb-sw-update-bar button.pri{flex:none;min-height:34px;padding:0 12px;border-radius:9px;border:0;background:#3258C4;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+    .vb-sw-update-bar button.cls{flex:none;min-height:34px;padding:0 8px;border:0;background:transparent;color:#94A3B8;font-size:12px;font-weight:600;cursor:pointer}
+    [data-speak-busy="1"]{opacity:.68;cursor:progress}
     /* @vb-shared-css:nav-ui:end */
     /* @vb-shared-css:social-auth:begin */
     /* VocaBridge v10.2 — 소셜 로그인 버튼 (Google · 카카오 브랜드 가이드 색상) */
@@ -1230,7 +1238,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       cursor: pointer; transition: transform .12s ease, box-shadow .15s ease, filter .15s ease;
       -webkit-tap-highlight-color: transparent;
     }
-    .vb-oauth-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    .vb-oauth-btn:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
     .vb-oauth-btn:active { transform: scale(.985); }
     .vb-oauth-btn:disabled { cursor: wait; opacity: .65; }
     .vb-oauth-btn svg { width: 18px; height: 18px; flex: none; }
@@ -1277,6 +1285,29 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     /* v10.5: Google 로그인 하나만 — 버튼을 가운데 한 줄로 */
     .vb-oauth-grid.vb-oauth-single { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; width: 100%; }
     [data-vb-auth-off][hidden] { display: none !important; }
+
+    /* v11.1: 인앱 브라우저(카카오톡·네이버·인스타 등) Google 로그인 차단 안내 배너 */
+    .vb-inapp-banner {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px 14px; border-radius: 14px;
+      background: #F3F6FC; border: 1px solid #C9D6F5; color: #17191E;
+      font-size: 12.5px; line-height: 1.55; word-break: keep-all;
+    }
+    .vb-inapp-banner[hidden] { display: none !important; }
+    .vb-inapp-banner b { color: #3258C4; font-weight: 800; }
+    .vb-inapp-banner-title { font-size: 13px; font-weight: 800; color: #17191E; }
+    .vb-inapp-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 2px; }
+    .vb-inapp-copy-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 34px; padding: 0 12px; border-radius: 9px;
+      background: #3258C4; color: #fff; border: 1px solid #3258C4;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .vb-inapp-copy-btn:hover { filter: brightness(0.95); }
+    .vb-inapp-copy-btn:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
+    html.dark .vb-inapp-banner, .dark .vb-inapp-banner { background: #1A2030; border-color: #324673; color: #E4E7EC; }
+    html.dark .vb-inapp-banner-title, .dark .vb-inapp-banner-title { color: #F2F4F7; }
+    html.dark .vb-inapp-banner b, .dark .vb-inapp-banner b { color: #8BA7F0; }
     /* @vb-shared-css:social-auth:end */
     /* @vb-shared-css:responsive-ui:begin */
     /* VocaBridge v10.4 — 기기별 사용성 (휴대폰 세로·가로, 태블릿, 노트북, 큰 모니터) */
@@ -1797,8 +1828,15 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             <button type="button" class="vb-account-logout" data-vb-logout>로그아웃</button>
           </div>
           <div class="space-y-2">
-            <div id="hub-pending-invite-banner" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-900">
-              선생님 초대가 도착했습니다! 아래 <b>Google</b>로 로그인하면 선생님 반에 자동 연결됩니다.
+            <div id="hub-inapp-browser-banner" class="vb-inapp-banner" hidden>
+              <div class="vb-inapp-banner-title">앱 안 화면에서는 Google 로그인이 막힐 수 있어요</div>
+              <div><b id="hub-inapp-browser-name">카카오톡</b> 등 앱 안에서는 오른쪽 위 메뉴(<b>⋮</b> 또는 <b>⋯</b>)에서 <b>다른 브라우저로 열기</b>(Safari · Chrome)를 눌러 열어 주세요.</div>
+              <div class="vb-inapp-banner-actions">
+                <button id="btn-copy-current-url" type="button" class="vb-inapp-copy-btn">현재 링크 복사</button>
+              </div>
+            </div>
+            <div id="hub-pending-invite-banner" class="hidden p-3 rounded-2xl bg-[#EEF2FB] border border-[#C9D6F5] text-xs font-bold text-[#17191E]">
+              선생님 초대가 도착했어요! 아래 <b>Google</b>로 로그인하면 선생님 반에 바로 연결됩니다.
             </div>
             <div data-vb-guest-only class="vb-oauth-grid vb-oauth-single" role="group" aria-label="Google 계정으로 로그인">
               <button id="btn-oauth-google" type="button" data-oauth-provider="google" class="vb-oauth-btn vb-oauth-google">
@@ -1824,12 +1862,12 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             </div>
             <div data-vb-guest-only data-vb-auth-off hidden class="flex flex-wrap items-center gap-2 pt-1">
               <button id="btn-auth-login" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#17191E] text-white hover:opacity-90">로그인</button>
-              <button id="btn-auth-signup" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#059669] text-white hover:opacity-90">회원가입</button>
+              <button id="btn-auth-signup" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90">회원가입</button>
               <button id="btn-auth-logout" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50">로그아웃</button>
             </div>
             <div class="flex items-center justify-between pt-1">
               <span id="sync-auth-user" class="text-[11px] font-semibold text-slate-500">미로그인</span>
-              <button type="button" data-hub-tab="link" class="text-[11px] font-extrabold text-emerald-700 hover:underline">다음: ② 선생님 연결 →</button>
+              <button type="button" data-hub-tab="link" class="text-[11px] font-extrabold text-[#3258C4] hover:underline">다음: ② 선생님 연결 →</button>
             </div>
           </div>
 
@@ -1855,20 +1893,23 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
         <!-- TAB 2: TEACHER LINK -->
         <div data-hub-panel="link" class="hidden space-y-3">
-          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
-            <div class="text-xs font-extrabold text-emerald-900">선생님 반에 1회만 연결하면 시험·성적이 자동 연동됩니다</div>
-            <p class="text-[11px] text-emerald-800/90 leading-relaxed">① 계정 로그인 후, 선생님께 받은 <b>12자리 초대 코드</b>를 입력하거나 <b>초대 링크</b>로 접속하면 바로 연결됩니다.</p>
+          <div class="p-3.5 rounded-2xl bg-[#F3F6FC] border border-[#C9D6F5] space-y-1">
+            <div class="text-xs font-extrabold text-[#17191E]">선생님 반에 1회만 연결하면 시험·성적이 자동 연동됩니다</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">로그인 후 선생님께 받은 <b>12자리 초대코드</b>나 <b>초대 메시지·링크</b>를 그대로 붙여넣고 연결을 눌러 주세요.</p>
+          </div>
+          <div id="hub-invite-ready-banner" class="hidden p-3 rounded-2xl bg-[#EEF2FB] border border-[#3258C4] text-xs font-bold text-[#17191E]">
+            선생님 초대코드가 자동으로 채워졌어요. 아래 <b>선생님과 연결</b> 버튼을 누르면 바로 연결됩니다.
           </div>
           <div class="space-y-2">
-            <label class="block text-xs font-extrabold text-slate-800" for="sync-invite-code">선생님 12자리 초대 코드</label>
+            <label class="block text-xs font-extrabold text-slate-800" for="sync-invite-code">선생님 12자리 초대코드 (또는 초대 링크 붙여넣기)</label>
             <div class="flex gap-2">
-              <input id="sync-invite-code" type="text" maxlength="16" placeholder="예: A1B2C3D4E5F6" class="flex-1 px-3 py-2 text-xs font-mono uppercase border border-slate-300 rounded-xl bg-white" />
-              <button id="btn-link-invite-code" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#059669] text-white hover:opacity-90 shrink-0">선생님과 연결</button>
+              <input id="sync-invite-code" type="text" maxlength="200" placeholder="예: A1B2C3D4E5F6 또는 초대 링크" class="flex-1 px-3 py-2 text-xs font-mono uppercase border border-slate-300 rounded-xl bg-white" />
+              <button id="btn-link-invite-code" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90 shrink-0">선생님과 연결</button>
             </div>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-            <button id="btn-sync-now" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">지금 시험·기록 동기화</button>
-            <button type="button" data-hub-tab="group" class="text-[11px] font-extrabold text-emerald-700 hover:underline">③ 학습 그룹 입장 →</button>
+            <button id="btn-sync-now" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F3F6FC] text-[#3258C4] border border-[#C9D6F5] hover:opacity-90">지금 시험·기록 동기화</button>
+            <button type="button" data-hub-tab="group" class="text-[11px] font-extrabold text-[#3258C4] hover:underline">③ 학습 그룹 입장 →</button>
           </div>
         </div>
 
@@ -2776,15 +2817,15 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       if (!vbCorpusTiers.loaded) return '';
       const low = String(word || '').trim().toLowerCase();
       const out = [];
-      if (vbCorpusTiers.ngsl.has(low)) out.push('<span style="background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;">NGSL 기초</span>');
-      if (vbCorpusTiers.tsl.has(low)) out.push('<span style="background:#17191E;color:#fff;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;">TSL 토익</span>');
-      if (vbCorpusTiers.bsl.has(low)) out.push('<span style="background:#F1F5F9;color:#334155;border:1px solid #CBD5E1;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;">BSL 비즈니스</span>');
+      if (vbCorpusTiers.ngsl.has(low)) out.push('<span style="background:#EEF2FB;color:#244293;border:1px solid #C9D6F5;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;">기초 필수</span>');
+      if (vbCorpusTiers.tsl.has(low)) out.push('<span style="background:#17191E;color:#fff;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;">토익 핵심</span>');
+      if (vbCorpusTiers.bsl.has(low)) out.push('<span style="background:#F1F5F9;color:#334155;border:1px solid #CBD5E1;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;">비즈니스 실무</span>');
       return out.join('');
     }
     function vbStartCorpusTierStudy(tierKey) {
       const set = vbCorpusTiers[tierKey];
       if (!set || !set.size) {
-        showToast('코퍼스 단계 데이터를 불러오는 중입니다. 잠시 후 다시 눌러주세요.', 'info');
+        showToast('필수·토익·비즈니스 단계별 단어 목록을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.', 'info');
         vbLoadCorpusTiers();
         return;
       }
@@ -2796,8 +2837,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       state.studySubMode = 'card';
       if (typeof state.studentTab === 'string') state.studentTab = 'study';
       if (typeof state.tutorTab === 'string') state.tutorTab = 'study';
-      const names = { ngsl: 'NGSL 기초 필수', tsl: 'TSL 토익 핵심', bsl: 'BSL 비즈니스' };
-      showToast(`${names[tierKey] || tierKey} ${ids.length}개 단어 덱으로 학습을 시작합니다!`, 'success');
+      const names = { ngsl: '기초 필수', tsl: '토익 핵심', bsl: '비즈니스 실무' };
+      showToast(`${names[tierKey] || tierKey} ${ids.length}개 단어로 학습을 시작합니다!`, 'success');
       saveState();
       render();
     }
@@ -3233,11 +3274,16 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       return 'af_heart';
     }
 
+    let vbKokoroLoadingId = null;
+    let vbLastSpeakSig = '';
+    let vbLastSpeakTs = 0;
+    let vbKokoroFallbackNotified = false;
+
     function vbUpdateKokoroButtons() {
       const on = vbIsServerKokoroOn();
       document.querySelectorAll('[data-kokoro-toggle]').forEach((btn) => {
-        btn.textContent = on ? 'AI 성우 ON' : 'AI 성우 OFF';
-        btn.style.background = on ? '#059669' : '';
+        btn.textContent = on ? 'AI 발음 ON' : 'AI 발음 OFF';
+        btn.style.background = on ? '#3258C4' : '';
         btn.style.color = on ? '#fff' : '';
       });
       vbUpdateSpeedButtons();
@@ -3297,13 +3343,15 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       const playbackRate = Math.max(0.68, Math.min(1.35, targetRate / serverSpeed));
       const chunks = vbSplitSpeechChunks(cleanText, 460);
       try {
+        vbKokoroLoadingId = markerId || cleanText;
         state.speakingId = markerId;
         updateSpeakingVisuals();
         let nextPromise = vbFetchKokoroBlobUrl(chunks[0], voice, serverSpeed, myToken);
         for (let i = 0; i < chunks.length; i++) {
           const blobUrl = await nextPromise;
           if (myToken !== vbSpeakToken) return true;
-          if (!blobUrl) return i > 0;
+          if (!blobUrl) { vbKokoroLoadingId = null; updateSpeakingVisuals(); return i > 0; }
+          vbKokoroLoadingId = null;
           nextPromise = (i + 1 < chunks.length)
             ? vbFetchKokoroBlobUrl(chunks[i + 1], voice, serverSpeed, myToken).catch(() => null)
             : null;
@@ -3331,12 +3379,14 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           if (myToken !== vbSpeakToken) return true;
         }
         if (myToken === vbSpeakToken) {
+          vbKokoroLoadingId = null;
           vbCurrentAudio = null;
           state.speakingId = null;
           updateSpeakingVisuals();
         }
         return true;
       } catch (e) {
+        if (myToken === vbSpeakToken) { vbKokoroLoadingId = null; updateSpeakingVisuals(); }
         return false;
       }
     }
@@ -3347,6 +3397,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       try {
         const cleanText = vbNormalizeSpeechText(text);
         if (!cleanText) return;
+        const sig = `${lang}|${cleanText}`;
+        const now = Date.now();
+        if (vbKokoroLoadingId && sig === vbLastSpeakSig && (now - vbLastSpeakTs) < 900) return;
+        vbLastSpeakSig = sig;
+        vbLastSpeakTs = now;
         const hasSynth = ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance === 'function';
         const useKokoro = vbIsServerKokoroOn() && typeof fetch === 'function' && typeof Audio === 'function';
         if (!useKokoro && !hasSynth) {
@@ -3389,6 +3444,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           vbPrimeMobileAudio();
           vbPlayServerKokoro(cleanText, lang, rate, markerId, myToken).then((ok) => {
             if (!ok && myToken === vbSpeakToken) {
+              vbKokoroLoadingId = null;
+              if (!vbKokoroFallbackNotified && typeof navigator !== 'undefined' && navigator.onLine !== false) {
+                vbKokoroFallbackNotified = true;
+                showToast('AI 원어민 발음 연결이 지연되어 기기 기본 음성으로 재생해요.', 'info');
+              }
               speakLocal();
             }
           });
@@ -3400,6 +3460,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           speakLocal();
         }
       } catch (e) {
+        vbKokoroLoadingId = null;
         state.speakingId = null;
         updateSpeakingVisuals();
         showToast('음성 재생을 시작할 수 없습니다.', 'error');
@@ -3407,8 +3468,19 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     }
 
     function updateSpeakingVisuals() {
-      document.querySelectorAll('[data-speak-marker]').forEach(el => {
-        if (el.getAttribute('data-speak-marker') === state.speakingId && state.speakingId) {
+      document.querySelectorAll('[data-speak-marker],[data-speak-word]').forEach(el => {
+        const mk = el.getAttribute('data-speak-marker');
+        const wd = el.getAttribute('data-speak-word');
+        const isActive = Boolean(mk && mk === state.speakingId && state.speakingId);
+        const isLoading = Boolean(vbKokoroLoadingId && ((mk && mk === vbKokoroLoadingId) || (!mk && wd && vbNormalizeSpeechText(wd) === vbKokoroLoadingId)));
+        if (isLoading) {
+          el.setAttribute('data-speak-busy', '1');
+          el.setAttribute('aria-busy', 'true');
+        } else {
+          el.removeAttribute('data-speak-busy');
+          el.removeAttribute('aria-busy');
+        }
+        if (isActive || isLoading) {
           el.classList.add('pulse-speaking', 'ring-2', 'ring-indigo-400');
         } else {
           el.classList.remove('pulse-speaking', 'ring-2', 'ring-indigo-400');
@@ -3819,10 +3891,10 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     function vbExamDontKnowBtn(currentAns, n = 5) {
       const on = currentAns === VB_DONT_KNOW;
       return `
-        <button type="button" data-exam-choice="${VB_DONT_KNOW}" aria-label="${n}번 모름 (오답 처리)" class="sm:col-span-2 w-full text-left px-4 py-3 rounded-2xl border border-dashed text-sm font-semibold transition-all flex items-center gap-3 ${on ? 'border-slate-700 bg-slate-100 text-slate-900 ring-2 ring-slate-200' : 'border-slate-300 hover:border-slate-400 text-slate-500'}">
-          <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${on ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-500'}">${n}</span>
+        <button type="button" data-exam-choice="${VB_DONT_KNOW}" aria-label="${n}번 모름 (오답 · 복습 등록)" class="sm:col-span-2 w-full text-left px-4 py-3 rounded-2xl border border-dashed text-sm font-semibold transition-all flex items-center gap-3 ${on ? 'border-[#3258C4] bg-[#EEF2FB] text-[#17191E] ring-2 ring-[#C9D6F5]' : 'border-slate-300 hover:border-slate-400 text-slate-500'}">
+          <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${on ? 'bg-[#3258C4] text-white' : 'bg-slate-100 text-slate-500'}">${n}</span>
           <span>모름</span>
-          <span class="ml-auto text-[11px] font-medium text-slate-400">오답 처리</span>
+          <span class="ml-auto text-[11px] font-medium ${on ? 'text-[#3258C4]' : 'text-slate-400'}">오답 · 복습 등록</span>
         </button>
       `;
     }
@@ -4123,6 +4195,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       state.studentTab = 'exam';
       examTimerInterval = setInterval(() => {
         if (!state.activeExam || state.activeExam.finished) { stopExamTimer(); return; }
+        if (document.getElementById('vb-exit')) return;
         state.activeExam.timeLeftSec -= 1;
         if (state.activeExam.timeLeftSec % 5 === 0) saveExamDraft();
         const timerEl = document.getElementById('exam-timer-display');
@@ -4164,6 +4237,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           clearInterval(examTimerInterval);
           return;
         }
+        if (document.getElementById('vb-exit')) return;
         state.activeExam.timeLeftSec -= 1;
         if (state.activeExam.timeLeftSec % 5 === 0) saveExamDraft();
         const timerEl = document.getElementById('exam-timer-display');
@@ -4261,7 +4335,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             {
               title: '수업 · 시험 출제',
               items: [
-                { id: 'bank', label: '어휘 DB · 시험 출제', shortLabel: '어휘·출제', sub: `${BASE_WORDS.length.toLocaleString()}개 토익 어휘 선택, 지문 OCR 추출 및 6모드 시험 배정`, icon: 'library', count: state.words.length },
+                { id: 'bank', label: '단어장 · 시험 출제', shortLabel: '단어장', sub: `${BASE_WORDS.length.toLocaleString()}개 토익 어휘 선택, 사진 글자 인식 및 시험 출제`, icon: 'library', count: state.words.length },
                 { id: 'requests', label: '시험 현황 · 결과 리포트', shortLabel: '현황·결과', sub: '배정된 시험 진행 상태, 학생 점수·오답·망설임(8초+) 분석', icon: 'clipboard-check', count: state.assignments.length }
               ]
             },
@@ -4754,7 +4828,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
                   <button type="button" data-speed-toggle="1.15" aria-pressed="${vbGetSpeechRate() === 1.15 ? 'true' : 'false'}" title="1.15x TOEIC 실전 배속 켜기/끄기 (모든 발음 적용)" style="${vbGetSpeechRate() === 1.15 ? 'background:#17191E;color:#fff;border-color:#17191E;' : ''}">${vbGetSpeechRate() === 1.15 ? '1.15x ON' : '1.15x'}</button>
                   <button type="button" data-native-mp3="${esc(w.word)}" data-speak-marker="hero-mp3" title="원어민 MP3"><i data-lucide="mic" class="w-4 h-4"></i><span class="sr-only">원어민 MP3</span></button>
                   <button type="button" data-shadow-word="${esc(w.word)}" title="따라 말하기"><i data-lucide="audio-waveform" class="w-4 h-4"></i><span class="sr-only">따라 말하기</span></button>
-                  <button type="button" data-kokoro-toggle title="서버형 AI 성우(Kokoro-82M) 켜기/끄기" style="${vbIsServerKokoroOn() ? 'background:#059669;color:#fff;' : ''}">${vbIsServerKokoroOn() ? 'AI 성우 ON' : 'AI 성우 OFF'}</button>
+                  <button type="button" data-kokoro-toggle title="AI 원어민 발음 켜기/끄기" style="${vbIsServerKokoroOn() ? 'background:#3258C4;color:#fff;' : ''}">${vbIsServerKokoroOn() ? 'AI 발음 ON' : 'AI 발음 OFF'}</button>
                 </div>
               </div>
               ${answerArea}
@@ -5026,7 +5100,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               <p class="text-[17px] font-extrabold text-slate-900 leading-tight">${esc(d.word)}</p>
               <p class="text-sm text-slate-500 mt-0.5 truncate">${d.isCorrect
                 ? esc(d.meaning)
-                : `${d.userAns && d.userAns !== '(미응답)' ? `<s class="text-rose-500">${esc(d.userAns)}</s> → ` : '정답 '}<strong class="text-slate-900">${esc(d.correctAnswer)}</strong>`}</p>
+                : `${vbIsDontKnow(String(d.userAns || '').trim()) ? '모름 선택 · 정답 ' : (d.userAns && d.userAns !== '(미응답)' ? `<s class="text-rose-500">${esc(d.userAns)}</s> → ` : '정답 ')}<strong class="text-slate-900">${esc(d.correctAnswer)}</strong>`}</p>
             </div>
             ${d.hesitant ? `<span class="text-[11px] font-bold text-amber-700 bg-amber-50 rounded-md px-1.5 py-0.5 shrink-0">${d.latencySec}초</span>` : ''}
             <button type="button" data-open-study="${d.wordId}" class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:bg-slate-100 text-lg" aria-label="${esc(d.word)} 카드 보기">›</button>
@@ -5259,7 +5333,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               <p class="text-xs text-slate-500">시험에서 틀렸거나 별표를 누른 단어가 자동으로 모입니다.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button id="btn-study-leech" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">반복 오답(거머리) 집중</button>
+              <button id="btn-study-leech" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">자주 틀리는 단어 집중</button>
               <button id="btn-export-backup" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">JSON 백업</button>
               <label class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer">백업 복원<input id="inp-import-backup" type="file" accept=".json" class="hidden" /></label>
               <button id="btn-study-fsrs-due" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 flex items-center gap-1.5">
@@ -6708,7 +6782,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       });
       saveState();
       closeSyncModal();
-      showToast('Supabase 프로젝트 설정을 저장했습니다.', 'success');
+      showToast('서버 연결 설정을 저장했어요.', 'success');
     });
     document.getElementById('btn-auth-login').addEventListener('click', async () => {
       const url = document.getElementById('sync-url').value.trim().replace(/\/$/, '');
@@ -6848,6 +6922,13 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         else if (groups.length) sGrp.textContent = `${groups[0].name}`;
         else sGrp.textContent = VB_HUB_ROLE === 'tutor' ? '미개설' : '미참여';
       }
+      const inAppBanner = document.getElementById('hub-inapp-browser-banner');
+      if (inAppBanner) {
+        const isInApp = typeof navigator !== 'undefined' && vbIsInAppBrowser(navigator.userAgent);
+        inAppBanner.hidden = !isInApp || authed;
+        const nm = document.getElementById('hub-inapp-browser-name');
+        if (nm && isInApp) nm.textContent = vbInAppBrowserLabel(navigator.userAgent);
+      }
       vbRenderHubDynamicLists();
     }
     function vbRenderHubDynamicLists() {
@@ -6862,7 +6943,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
                 <div class="text-[11px] font-mono text-slate-500">코드 ${esc(g.code)}</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-hub-join-saved="${esc(g.code)}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#059669] text-white">바로 입장</button>
+                <button type="button" data-hub-join-saved="${esc(g.code)}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#3258C4] text-white">바로 입장</button>
                 <button type="button" data-hub-del-group="${idx}" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 hover:bg-slate-200">삭제</button>
               </div>
             </div>
@@ -6885,7 +6966,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
                 ${code ? `
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-hub-copy="${esc(code)}" data-hub-msg="초대 코드(${esc(code)})를 복사했습니다." class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700">코드</button>
-                    <button type="button" data-hub-copy="${esc(link)}" data-hub-msg="${esc(st.name)} 학생용 원클릭 초대 링크를 복사했습니다." class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#059669] text-white">초대 링크</button>
+                    <button type="button" data-hub-copy="${esc(link)}" data-hub-msg="${esc(st.name)} 학생용 원클릭 초대 링크를 복사했습니다." class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#3258C4] text-white">초대 링크</button>
                   </div>
                 ` : ''}
               </div>
@@ -7071,12 +7152,76 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     function vbOAuthErrorMessage(description, provider) {
       const d = String(description || '');
       const who = vbOAuthProviderLabel(provider) || '소셜';
-      if (/not enabled|unsupported provider|provider is not/i.test(d)) return `${who} 로그인이 아직 서버(Supabase)에서 켜져 있지 않습니다. 관리자에게 설정을 요청해 주세요.`;
-      if (/KOE205|account_email/i.test(d)) return '카카오 앱에 이메일 동의 항목이 설정되지 않았습니다. 관리자 설정(카카오 동의항목 또는 Supabase "이메일 없는 사용자 허용")이 필요합니다.';
-      if (/KOE006|redirect/i.test(d)) return '로그인 후 돌아올 주소가 등록되지 않았습니다. 관리자에게 Redirect URL 등록을 요청해 주세요.';
-      if (/access_denied|cancel|denied/i.test(d)) return `${who} 로그인을 취소했습니다.`;
-      if (/flow.?state|expired|code verifier|invalid.*code/i.test(d)) return '로그인 시간이 지났습니다. 다시 한 번 눌러 주세요.';
-      return `${who} 로그인에 실패했습니다: ${d.slice(0, 120)}`;
+      if (/disallowed_useragent|useragent/i.test(d)) return '카카오톡 등 앱 안 화면에서는 Google 로그인이 제한돼요. 오른쪽 위 메뉴(⋮ 또는 ⋯)에서 다른 브라우저(Safari·Chrome)로 열어 주세요.';
+      if (/not enabled|unsupported provider|provider is not/i.test(d)) return `${who} 로그인이 아직 준비되지 않았어요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.`;
+      if (/KOE205|account_email/i.test(d)) return '카카오 계정의 이메일 동의 설정 확인이 필요해요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.';
+      if (/KOE006|redirect/i.test(d)) return '로그인 연결 주소 설정 확인이 필요해요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.';
+      if (/access_denied|cancel|denied/i.test(d)) return `${who} 로그인을 취소했어요.`;
+      if (/flow.?state|expired|code verifier|invalid.*code/i.test(d)) return '로그인 유효 시간이 지났어요. 다시 한 번 눌러 주세요.';
+      return '로그인 설정 확인이 필요해요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.';
+    }
+
+    /** 카카오톡·네이버·인스타·라인 등 인앱 웹뷰(Google OAuth 403 차단 대상) 감지 */
+    function vbIsInAppBrowser(ua) {
+      const s = String(ua || '');
+      if (!s) return false;
+      return /KAKAOTALK|NAVER\(inapp|\bNAVER\b|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|Snapchat|TikTok|BytedanceWebview|;\s*wv\)/i.test(s);
+    }
+
+    /** 감지된 인앱 브라우저의 친숙한 한국어 이름 */
+    function vbInAppBrowserLabel(ua) {
+      const s = String(ua || '');
+      if (/KAKAOTALK/i.test(s)) return '카카오톡';
+      if (/NAVER\(inapp|\bNAVER\b/i.test(s)) return '네이버 앱';
+      if (/Instagram/i.test(s)) return '인스타그램';
+      if (/FBAN|FBAV|FB_IAB/i.test(s)) return '페이스북';
+      if (/Line\//i.test(s)) return '라인(LINE)';
+      if (/DaumApps/i.test(s)) return '다음 앱';
+      if (/everytimeApp/i.test(s)) return '에브리타임';
+      return '앱 안 브라우저';
+    }
+
+    /**
+     * 초대코드 입력 정규화:
+     * - 전체 초대 링크(?invite=...) 또는 카톡 초대 문구 전체를 붙여넣어도 코드만 추출
+     * - 공백·하이픈·구분 기호 제거 후 대문자 영숫자로 변환
+     */
+    function vbNormalizeInviteCode(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const cleanToken = (v) => String(v || '').replace(/[\s\-_]+/g, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      const qMatch = s.match(/[?&]invite=([A-Za-z0-9\-_%]+)/i);
+      if (qMatch) {
+        let decoded = qMatch[1];
+        try { decoded = decodeURIComponent(decoded); } catch (e) {}
+        const fromUrl = cleanToken(decoded);
+        if (fromUrl) return fromUrl.slice(0, 16);
+      }
+      const labelMatch = s.match(/초대\s*코드\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9\- ]{5,24})/i);
+      if (labelMatch) {
+        const fromLabel = cleanToken(labelMatch[1]);
+        if (fromLabel.length >= 6) return fromLabel.slice(0, 16);
+      }
+      if (/https?:\/\/|\s/.test(s)) {
+        const strippedUrls = s.replace(/https?:\/\/\S+/gi, ' ');
+        const hex12 = strippedUrls.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9]{4}[- ]?[A-Za-z0-9]{4}[- ]?[A-Za-z0-9]{4})(?![A-Za-z0-9])/);
+        if (hex12) return cleanToken(hex12[1]).slice(0, 16);
+      }
+      return cleanToken(s).slice(0, 16);
+    }
+
+    /** 선생님 → 학생 전달용 원클릭 초대 링크 및 안내 문구 생성 */
+    function vbBuildStudentInviteLink(currentHref, inviteCode) {
+      const code = vbNormalizeInviteCode(inviteCode);
+      const base = String(currentHref || '').replace(/\/(tutor|student)\/.*$/, '/student/').replace(/[?#].*$/, '');
+      const stuUrl = /\/student\/$/.test(base) ? base : `${base.replace(/\/+$/, '')}/student/`;
+      return code ? `${stuUrl}?invite=${encodeURIComponent(code)}` : stuUrl;
+    }
+
+    function vbFormatStudentInviteMessage({ studentName, inviteCode, link }) {
+      const name = String(studentName || '학생').trim() || '학생';
+      const code = vbNormalizeInviteCode(inviteCode);
+      return `[VocaBridge] ${name} 학생 초대\n바로 연결 링크: ${link}\n12자리 초대코드: ${code}`;
     }
 
     /** PKCE 코드를 세션으로 교환한다. 실패 시 Error(message=서버 설명). */
@@ -7250,10 +7395,13 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         showToast('소셜 로그인은 배포된 주소(https://)나 localhost에서만 동작합니다.', 'error');
         return;
       }
+      if (typeof navigator !== 'undefined' && vbIsInAppBrowser(navigator.userAgent)) {
+        showToast(`${vbInAppBrowserLabel(navigator.userAgent)} 안에서는 Google 로그인이 막힐 수 있어요. 오른쪽 위 메뉴에서 다른 브라우저(Safari·Chrome)로 열어 주세요.`, 'info');
+      }
       // URL/Anon Key 미리 보존 (로그인 후 돌아왔을 때 사용)
       state.cloudSync = Object.assign({}, state.cloudSync || {}, { url, anonKey: key });
       saveState();
-      const pendingCode = (document.getElementById('sync-invite-code')?.value || '').trim();
+      const pendingCode = vbNormalizeInviteCode(document.getElementById('sync-invite-code')?.value || '');
       if (pendingCode) {
         try { sessionStorage.setItem(VB_PENDING_INVITE_KEY, pendingCode); } catch (e) {}
       }
@@ -7308,6 +7456,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       history.replaceState(history.state, '', vbStripOAuthParams(location));
       const provider = (rec && rec.provider) || '';
       if (ret.kind === 'error') {
+        console.warn('[VocaBridge OAuth]', ret.error, ret.description);
         setSyncState('소셜 로그인 실패');
         setTimeout(() => showToast(vbOAuthErrorMessage(ret.description, provider), 'error'), 200);
         return;
@@ -7346,7 +7495,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
         // 로그인 전 초대 링크로 들어왔다면 자동으로 선생님 반에 연결
         let pendingCode = '';
-        try { pendingCode = sessionStorage.getItem(VB_PENDING_INVITE_KEY) || ''; } catch (e) {}
+        try { pendingCode = vbNormalizeInviteCode(sessionStorage.getItem(VB_PENDING_INVITE_KEY) || ''); } catch (e) {}
         if (VB_HUB_ROLE === 'student' && pendingCode) {
           try { sessionStorage.removeItem(VB_PENDING_INVITE_KEY); } catch (e) {}
           const lRes = await fetch(`${url}/rest/v1/rpc/link_student_by_invite_code`, {
@@ -7362,16 +7511,20 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             showToast('선생님 반에 자동으로 연결되었습니다!', 'success');
             if (typeof pullAutoSync === 'function') pullAutoSync(false);
           } else {
-            showToast('초대 코드로 연결하지 못했습니다. ② 탭에서 코드를 확인해 다시 시도해 주세요.', 'error');
+            showToast('초대 코드로 연결하지 못했어요. 계정 메뉴의 \'선생님 연결\'에서 초대코드를 다시 확인해 주세요.', 'error');
           }
         }
       } catch (e) {
+        console.warn('[VocaBridge OAuth]', e);
         setSyncState('소셜 로그인 실패');
         showToast(vbOAuthErrorMessage(e && e.message, provider), 'error');
       }
     }
 
     (function initVocaBridgeConnectHub() {
+      document.getElementById('btn-copy-current-url')?.addEventListener('click', () => {
+        if (typeof copyText === 'function') copyText(location.href, '현재 페이지 주소를 복사했어요. Safari나 Chrome 주소창에 붙여넣어 열어 주세요.');
+      });
       const signupBtn = document.getElementById('btn-auth-signup');
       if (signupBtn) {
         signupBtn.addEventListener('click', async () => {
@@ -7543,9 +7696,22 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
       // 학생 앱 URL 초대 링크 자동 인식 (?invite=CODE 또는 ?room=123456&group=NAME)
       if (VB_HUB_ROLE === 'student') {
+        const invInputEl = document.getElementById('sync-invite-code');
+        if (invInputEl) {
+          invInputEl.addEventListener('paste', (ev) => {
+            const pasted = ev.clipboardData && ev.clipboardData.getData ? ev.clipboardData.getData('text') : '';
+            if (!pasted) return;
+            ev.preventDefault();
+            invInputEl.value = vbNormalizeInviteCode(pasted);
+          });
+          invInputEl.addEventListener('blur', () => {
+            const norm = vbNormalizeInviteCode(invInputEl.value);
+            if (norm) invInputEl.value = norm;
+          });
+        }
         try {
           const sp = new URLSearchParams(location.search);
-          const inv = (sp.get('invite') || '').trim();
+          const inv = vbNormalizeInviteCode(sp.get('invite') || '');
           const rm = (sp.get('room') || '').replace(/\D/g, '').slice(0, 6);
           const grp = (sp.get('group') || '').trim();
           if (inv) {
@@ -7554,11 +7720,17 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             try { sessionStorage.setItem(VB_PENDING_INVITE_KEY, inv); } catch (e2) {}
             const banner = document.getElementById('hub-pending-invite-banner');
             if (banner) banner.classList.remove('hidden');
+            const readyBanner = document.getElementById('hub-invite-ready-banner');
+            if (readyBanner) readyBanner.classList.remove('hidden');
             setTimeout(() => {
-              vbOpenConnectHub(isCloudAuthenticated() ? 'link' : 'account');
-              showToast(isCloudAuthenticated()
-                ? '선생님 초대 코드가 자동 입력되었습니다. [선생님과 연결]을 눌러주세요.'
-                : '선생님 초대가 도착했습니다! Google 또는 카카오로 로그인하면 자동 연결됩니다.', 'info');
+              const authedNow = isCloudAuthenticated();
+              vbOpenConnectHub(authedNow ? 'link' : 'account');
+              if (authedNow) {
+                document.getElementById('btn-link-invite-code')?.focus();
+                showToast('선생님 초대코드를 자동으로 채웠어요. 열린 창의 [선생님과 연결] 버튼을 눌러 주세요.', 'info');
+              } else {
+                showToast('선생님 초대가 도착했어요! Google로 로그인하면 선생님 반에 바로 연결됩니다.', 'info');
+              }
             }, 300);
             history.replaceState({}, '', location.pathname);
           } else if (rm.length === 6) {
@@ -7607,7 +7779,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           showToast('먼저 학생 계정으로 로그인해 주세요.', 'error');
           return;
         }
-        const code = (document.getElementById('sync-invite-code').value || '').trim();
+        const codeInput = document.getElementById('sync-invite-code');
+        const code = vbNormalizeInviteCode(codeInput ? codeInput.value : '');
+        if (codeInput && code) codeInput.value = code;
         if (!code) { showToast('선생님께 받은 초대 코드를 입력해 주세요.', 'error'); return; }
         try {
           const res = await fetch(`${state.cloudSync.url}/rest/v1/rpc/link_student_by_invite_code`, {
@@ -7619,10 +7793,14 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           if (!res.ok || !resData || resData.ok !== true) {
             const msg = resData && resData.error === 'rate_limited'
               ? '초대 코드 입력 실패가 5회를 초과했습니다. 15분 후 다시 시도해 주세요.'
-              : '유효하지 않거나 만료/이미 사용된 초대 코드입니다.';
+              : '유효하지 않거나 만료/이미 사용된 초대 코드입니다. 공백 없이 12자리 코드를 다시 확인해 주세요.';
             showToast(msg, 'error');
             return;
           }
+          state.cloudSync.linkedTeacher = true;
+          saveState();
+          document.getElementById('hub-invite-ready-banner')?.classList.add('hidden');
+          vbRefreshConnectHub();
           showToast('선생님 반에 계정이 연결되었습니다!', 'success');
           pullAutoSync(false);
         } catch (err) {
@@ -7728,11 +7906,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       if (assignObj.studentCloudId) return { ok: true, studentId: assignObj.studentCloudId };
       const matches = (state.students || []).filter(st => st.name === assignObj.studentName);
       if (matches.length > 1) {
-        showToast('동명이인 학생이 존재합니다. 온라인 배정 전 학생 레코드(UUID)를 구분해 주세요.', 'error');
+        showToast('같은 이름의 학생이 있어요. 학생 관리에서 이름이나 메모로 구분한 뒤 다시 시도해 주세요.', 'error');
         return { ok: false, duplicateStudentName: true };
       }
       if (matches.length === 0) {
-        showToast('등록된 학생 레코드가 없어 온라인 배정을 차단했습니다. 학생을 먼저 등록해 주세요.', 'error');
+        showToast('등록된 학생 정보가 없어요. 학생 관리에서 학생을 먼저 추가해 주세요.', 'error');
         return { ok: false, missingStudentId: true };
       }
       const stu = matches[0];
@@ -8610,7 +8788,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
     function hostTutorPeerRoom() {
       if (typeof window.Peer === 'undefined') {
-        showToast('실시간 P2P 모듈(PeerJS)을 불러오지 못했습니다.', 'error');
+        showToast('실시간 수업 연결 기능을 불러오지 못했어요. 네트워크를 확인해 주세요.', 'error');
         return;
       }
       try {
@@ -8643,7 +8821,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         peerInstance.on('error', () => {
           peerStatusText = '연결 오류';
           updatePeerStatusBadge();
-          showToast('P2P 방 연결 중 오류가 발생했습니다. 다시 시도해 주세요.', 'error');
+          showToast('실시간 수업 방 연결 중 문제가 생겼어요. 다시 시도해 주세요.', 'error');
         });
       } catch (e) {
         showToast('실시간 방을 생성할 수 없습니다.', 'error');
@@ -8657,7 +8835,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         return;
       }
       if (typeof window.Peer === 'undefined') {
-        showToast('실시간 P2P 모듈(PeerJS)을 불러오지 못했습니다.', 'error');
+        showToast('실시간 수업 연결 기능을 불러오지 못했어요. 네트워크를 확인해 주세요.', 'error');
         return;
       }
       try {
@@ -8881,7 +9059,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             if (d.wordId && !weakWordIds.includes(d.wordId)) weakWordIds.push(d.wordId);
             if (d.qType === 'spelling') {
               const dist = levenshtein(String(d.userAns || '').toLowerCase(), String(d.word || '').toLowerCase());
-              if (dist <= 2 && d.userAns !== '(미응답)') orthoErrors++;
+              if (dist <= 2 && d.userAns !== '(미응답)' && !vbIsDontKnow(String(d.userAns || '').trim())) orthoErrors++;
               else semanticErrors++;
             } else if (d.qType === 'collocation') {
               contextErrors++;
@@ -8954,8 +9132,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           if (matched) {
             showToast(`발음 정확도 일치 확인 ("${transcripts[0]}")`, 'success');
           } else {
-            const dist = levenshtein(transcripts[0] || '', cleanTarget);
-            showToast(`인식 결과: "${transcripts[0]}" (유사도 거리 ${dist}) — 음절 강세 위치를 확인하고 다시 발음해 보세요.`, 'info');
+            showToast(`발음이 조금 달랐어요 ("${transcripts[0]}") — 강세를 확인하고 한 번 더 말해 보세요.`, 'info');
           }
         };
         rec.onerror = () => {
@@ -19523,11 +19700,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     function vbRenderPosDiagramHtml(sentence) {
       const toks = vbTagSentencePos(sentence);
       if (!toks.length) return '';
-      const engineTag = (typeof window !== 'undefined' && typeof window.nlp === 'function') ? 'compromise 엔진 활성' : '기본 품사 엔진';
+      const engineTag = (typeof window !== 'undefined' && typeof window.nlp === 'function') ? '정밀 품사 분석' : '기본 품사 분석';
       const styleMap = {
         noun: 'background:#17191E;color:#fff;',
         pron: 'background:#334155;color:#fff;',
-        verb: 'background:#059669;color:#fff;',
+        verb: 'background:#3258C4;color:#fff;',
         adj: 'background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;',
         adv: 'background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;',
         prep: 'background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;',
@@ -19552,7 +19729,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       return `
         <div class="vb-pos-diagram" style="padding:12px 14px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-            <span style="font-size:11px;font-weight:800;color:#065F46;">실시간 품사 분해 & 수식 도식</span>
+            <span style="font-size:11px;font-weight:800;color:#3258C4;">실시간 품사 분해 & 수식 도식</span>
             <span style="font-size:10px;font-weight:700;color:#64748B;">${engineTag}</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;">
@@ -19785,8 +19962,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       const chipStyle = (role) => {
         const map = {
           s: 'background:#17191E;color:#fff;',
-          v: 'background:#059669;color:#fff;',
-          o: 'background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;',
+          v: 'background:#3258C4;color:#fff;',
+          o: 'background:#EEF2FB;color:#244293;border:1px solid #C9D6F5;',
           m: 'background:#F1F5F9;color:#334155;border:1px solid #CBD5E1;',
           c: 'background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;'
         };
@@ -19982,17 +20159,17 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             ${vbRenderPosDiagramHtml(state.step0Sandbox || 'The regional manager carefully reviewed the quarterly report before Friday.')}
           </div>
 
-          <!-- ⑥ 코퍼스 단계별 어휘 적층 (NGSL 기초 → TSL 토익 핵심 → BSL 비즈니스) -->
+          <!-- ⑥ 필수·토익·비즈니스 단계별 단어 학습 -->
           <div class="vb-g-card">
             <div class="vb-s0-sec-head">
-              <span class="vb-s0-badge">⑥ 어휘 적층 연계</span>
-              <h3>기본기 문법과 함께 코퍼스 단계별 어휘를 쌓아 올리세요</h3>
-              <p>학술 코퍼스 NGSL(기초 필수) → TSL(토익 전용) → BSL(비즈니스) 순으로 단어장 학습을 바로 시작할 수 있습니다.</p>
+              <span class="vb-s0-badge">⑥ 단계별 단어 연계</span>
+              <h3>기본기 문법과 함께 필수·토익·비즈니스 단계별 단어를 쌓아 올리세요</h3>
+              <p>기초 필수 → 토익 핵심 → 비즈니스 실무 순서로 단어장 학습을 바로 시작할 수 있습니다.</p>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" data-corpus-tier-study="ngsl" class="vb-g-btn is-on">NGSL 기초 필수 (1,716단어) 학습 →</button>
-              <button type="button" data-corpus-tier-study="tsl" class="vb-g-btn">TSL 토익 핵심 (718단어) →</button>
-              <button type="button" data-corpus-tier-study="bsl" class="vb-g-btn">BSL 비즈니스 (1,028단어) →</button>
+              <button type="button" data-corpus-tier-study="ngsl" class="vb-g-btn is-on">기초 필수 (1,716단어) 학습 →</button>
+              <button type="button" data-corpus-tier-study="tsl" class="vb-g-btn">토익 핵심 (718단어) →</button>
+              <button type="button" data-corpus-tier-study="bsl" class="vb-g-btn">비즈니스 실무 (1,028단어) →</button>
             </div>
           </div>
         </div>
@@ -20169,6 +20346,10 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       grammarMockTimer = setInterval(() => {
         const cur = state.grammarSession;
         if (!cur || cur !== ss || cur.finishedAt) { stopGrammarMockTimer(); return; }
+        if (typeof document !== 'undefined' && document.getElementById('vb-exit')) {
+          cur.startedAt += 1000;
+          return;
+        }
         const left = grammarMockLeftSec(cur);
         const el = document.getElementById('vb-g-timer');
         if (el) {
@@ -20234,9 +20415,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       `;
     }
 
-    // v10.6: 4지선다 뒤 5번째 선지 '모름' (오답 처리). attrs = 기존 보기와 같은 data-* 속성
+    // v10.6: 4지선다 뒤 5번째 선지 '모름' (오답 · 복습 등록). attrs = 기존 보기와 같은 data-* 속성
     function grammarDontKnowBtn(attrs, n, cls, disabled) {
-      return `<button type="button" class="vb-g-opt vb-g-opt-dk ${cls || ''}" ${attrs} ${disabled ? 'disabled' : ''} aria-label="${n}번 모름 (오답 처리)"><kbd>${n}</kbd><span>모름</span><em>오답 처리</em></button>`;
+      return `<button type="button" class="vb-g-opt vb-g-opt-dk ${cls || ''}" ${attrs} ${disabled ? 'disabled' : ''} aria-label="${n}번 모름 (오답 · 복습 등록)"><kbd>${n}</kbd><span>모름</span><em>오답 · 복습 등록</em></button>`;
     }
 
     function renderGrammarSessionQuestion(ss) {
@@ -20288,8 +20469,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               <button type="button" class="vb-g-btn" data-gs-prev ${ss.pos === 0 ? 'disabled' : ''}>이전</button>
               <button type="button" class="vb-study-reveal vb-g-next" data-gs-next>${last ? '제출하고 채점' : (chosen != null ? '다음 문제' : '건너뛰기')} <kbd>Enter</kbd></button>
             </div>
-            <p class="vb-study-dock-hint">해설은 채점 후에 보여 드려요 · 숫자 키 1~5로 고르기 (5 = 모름)</p>
-          ` : '<p class="vb-study-dock-hint">숫자 키 1~5로도 고를 수 있어요 (5 = 모름, 오답 처리)</p>'}
+            <p class="vb-study-dock-hint">해설은 채점 후에 보여 드려요 · 숫자 키 1~5로 고르기 (5 = 모름 · 오답 및 복습 등록)</p>
+          ` : '<p class="vb-study-dock-hint">숫자 키 1~5로도 고를 수 있어요 (5 = 모름 · 오답 및 복습 등록)</p>'}
         </div>
       `;
     }
@@ -20710,7 +20891,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             <p>${GRAMMAR_UNITS.length}단원 · ${totalItems}문항</p>
           </div>
           <div class="vb-g-sidebtns">
-            <button type="button" class="vb-g-sidebtn${!inSession && view === 'step0' ? ' on' : ''}" data-grammar-view="step0" style="${!inSession && view === 'step0' ? '' : 'border-color:#059669;color:#065F46;'}">Step 0 · 기본기 8강</button>
+            <button type="button" class="vb-g-sidebtn${!inSession && view === 'step0' ? ' on' : ''}" data-grammar-view="step0" style="${!inSession && view === 'step0' ? '' : 'border-color:#3258C4;color:#3258C4;'}">Step 0 · 기본기 8강</button>
             <button type="button" class="vb-g-sidebtn${!inSession && view === 'home' ? ' on' : ''}" data-grammar-home>학습 현황</button>
             <button type="button" class="vb-g-sidebtn" data-grammar-start="mock">실전 모의 30문항</button>
             <button type="button" class="vb-g-review" data-grammar-start="review" ${counts.total ? '' : 'disabled'}>
@@ -20955,7 +21136,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           <span class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-sm font-black ${wrong ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}" aria-label="${wrong ? '오답' : '정답'}">${wrong ? '✕' : '✓'}</span>
           <div class="min-w-0 flex-1">
             <p class="text-[15px] font-bold text-slate-900 leading-relaxed">${grammarSentenceHtml(d.word, d.correctAnswer)}</p>
-            <p class="text-sm text-slate-500 mt-1">${wrong ? `${d.userAns && d.userAns !== '(미응답)' ? `<s class="text-rose-500">${esc(d.userAns)}</s> → ` : '미응답 · 정답 '}<strong class="text-slate-900">${esc(d.correctAnswer)}</strong>` : esc(unit ? `${unit.code} ${unit.title}` : '')}</p>
+            <p class="text-sm text-slate-500 mt-1">${wrong ? `${vbIsDontKnow(String(d.userAns || '').trim()) ? '모름 선택 · 정답 ' : (d.userAns && d.userAns !== '(미응답)' ? `<s class="text-rose-500">${esc(d.userAns)}</s> → ` : '미응답 · 정답 ')}<strong class="text-slate-900">${esc(d.correctAnswer)}</strong>` : esc(unit ? `${unit.code} ${unit.title}` : '')}</p>
             ${wrong && exp ? `<p class="text-sm text-slate-600 mt-1 leading-relaxed">${esc(exp)}</p>` : ''}
             ${wrong && unit ? `<p class="text-xs text-slate-400 mt-1">${esc(unit.code)} ${esc(unit.title)}</p>` : ''}
           </div>
@@ -21480,6 +21661,24 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         .slice(0, limit);
     }
 
+    function summarizeWrongAnswers(details) {
+      const wrong = (Array.isArray(details) ? details : []).filter((d) => d && !d.isCorrect);
+      const dontKnow = wrong.filter((d) => vbIsDontKnow(String(d.userAns || '').trim()));
+      const blank = wrong.filter((d) => {
+        const a = String(d.userAns || '').trim();
+        return !a || a === '(미응답)';
+      });
+      const mispicked = Math.max(0, wrong.length - dontKnow.length - blank.length);
+      return {
+        totalWrong: wrong.length,
+        dontKnowCount: dontKnow.length,
+        blankCount: blank.length,
+        mispickedCount: mispicked,
+        wrong,
+        dontKnow
+      };
+    }
+
     function frequentWrongWords(results, limit = 8) {
       const cnt = new Map();
       (results || []).forEach((r) => {
@@ -21487,8 +21686,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         (r.details || []).forEach((d) => {
           if (d.isCorrect || !d.word) return;
           const k = d.wordId || d.word;
-          const x = cnt.get(k) || { wordId: d.wordId, word: d.word, meaning: d.meaning, n: 0 };
+          const x = cnt.get(k) || { wordId: d.wordId, word: d.word, meaning: d.meaning, n: 0, dontKnow: 0 };
           x.n += 1;
+          if (vbIsDontKnow(String(d.userAns || '').trim())) x.dontKnow += 1;
           cnt.set(k, x);
         });
       });
@@ -21595,7 +21795,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
                 <div><span class="d">${esc(String(r.submittedAt || '').slice(5, 10))}</span><span class="t">${esc(r.title)}</span><span class="k">${isGrammarResult(r) ? '문법' : '단어'}</span><i class="bar"><i style="width:${Math.max(2, Number(r.score) || 0)}%" class="${r.passed ? 'ok' : 'bad'}"></i></i><b>${Number(r.score) || 0}</b></div>
               `).join('')}</div>` : '<p class="vb-g-muted">아직 제출한 시험이 없어요.</p>'}
               <h4>자주 틀린 단어</h4>
-              ${words.length ? `<div class="vb-rp-words">${words.map((w) => `<span><b>${esc(w.word)}</b>${w.n > 1 ? `<em>${w.n}회</em>` : ''}</span>`).join('')}</div>` : '<p class="vb-g-muted">틀린 단어가 없어요.</p>'}
+              ${words.length ? `<div class="vb-rp-words">${words.map((w) => `<span><b>${esc(w.word)}</b>${w.n > 1 ? `<em>${w.n}회</em>` : ''}${w.dontKnow ? `<i class="vb-rp-dk-tag">모름${w.dontKnow > 1 ? ` ${w.dontKnow}` : ''}</i>` : ''}</span>`).join('')}</div>` : '<p class="vb-g-muted">틀린 단어가 없어요.</p>'}
             </div>
             <div>
               <h4>문법 유형별 정답률 <small>시험 + 연습 기록</small></h4>
@@ -21615,7 +21815,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
                   <div><span>제출한 날 학습</span><b>${rep.today ? `${rep.today.newWords + rep.today.reviews}단어 · ${rep.today.grammar}문항` : '-'}</b></div>
                 </div>
                 <p class="vb-g-muted">시험을 제출할 때 학생 앱이 함께 보낸 요약입니다.</p>
-              ` : '<p class="vb-g-muted">v8 학생 앱에서 시험을 제출하면 학습 요약이 함께 옵니다.</p>'}
+              ` : '<p class="vb-g-muted">학생 앱에서 시험을 제출하면 학습 요약이 함께 옵니다.</p>'}
             </div>
           </div>
         </section>
@@ -21672,19 +21872,28 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       return !state.reportShowAll && n > 0 ? `<button type="button" class="vb-g-btn vb-rp-more" data-report-more>이전 결과 ${n}개 더 보기</button>` : '';
     }
 
-    /** 결과 카드의 오답 요약 (단어 시험: 단어 / 문법 시험: 유형) */
+    /** 결과 카드의 오답 요약 (단어 시험: 단어 / 문법 시험: 유형, '모름' 선택과 오답 보기 선택을 구분) */
     function renderResultWrongBlock(r) {
-      const wrong = (r.details || []).filter((d) => !d.isCorrect);
+      const sum = summarizeWrongAnswers(r && r.details);
+      const wrong = sum.wrong;
       if (!wrong.length) return `<p class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">모두 맞혔습니다.</p>`;
+      const dkSummary = sum.dontKnowCount ? `<span class="vb-rp-dk-pill">모름 ${sum.dontKnowCount}</span>` : '';
       if (isGrammarResult(r)) {
         const cnt = {};
-        wrong.forEach((d) => { const it = getGrammarItem(d.wordId); if (it) cnt[it.unit.id] = (cnt[it.unit.id] || 0) + 1; });
+        const dkByUnit = {};
+        wrong.forEach((d) => {
+          const it = getGrammarItem(d.wordId);
+          if (!it) return;
+          cnt[it.unit.id] = (cnt[it.unit.id] || 0) + 1;
+          if (vbIsDontKnow(String(d.userAns || '').trim())) dkByUnit[it.unit.id] = (dkByUnit[it.unit.id] || 0) + 1;
+        });
         const ids = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
         return `
           <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-bold text-rose-700">틀린 유형:</span>
-              ${ids.map((u) => `<span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-xs font-bold text-rose-800">${esc(GRAMMAR_UNIT_MAP[u].code.slice(-2))} ${esc(GRAMMAR_UNIT_MAP[u].title)}${cnt[u] > 1 ? ` ×${cnt[u]}` : ''}</span>`).join('')}
+              <span class="text-xs font-bold text-rose-700">틀린 유형 (${wrong.length}):</span>
+              ${dkSummary}
+              ${ids.map((u) => `<span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-xs font-bold text-rose-800">${esc(GRAMMAR_UNIT_MAP[u].code.slice(-2))} ${esc(GRAMMAR_UNIT_MAP[u].title)}${cnt[u] > 1 ? ` ×${cnt[u]}` : ''}${dkByUnit[u] ? ` <i class="vb-rp-dk-tag">모름 ${dkByUnit[u]}</i>` : ''}</span>`).join('')}
             </div>
             <button type="button" data-retest-result="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">틀린 ${wrong.length}문항으로 재시험</button>
           </div>`;
@@ -21692,8 +21901,12 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       return `
         <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-bold text-rose-700">오답 단어:</span>
-            ${wrong.map((d) => `<span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-xs font-bold text-rose-800">${esc(d.word)}</span>`).join('')}
+            <span class="text-xs font-bold text-rose-700">오답 ${wrong.length}:</span>
+            ${dkSummary}
+            ${wrong.map((d) => {
+              const isDk = vbIsDontKnow(String(d.userAns || '').trim());
+              return `<span class="px-2 py-0.5 rounded-md bg-white border ${isDk ? 'border-slate-300 text-slate-700' : 'border-rose-200 text-rose-800'} text-xs font-bold">${esc(d.word)}${isDk ? ' <i class="vb-rp-dk-tag">모름</i>' : ''}</span>`;
+            }).join('')}
           </div>
           <button type="button" data-retest-result="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">오답 단어로 재시험 요청</button>
         </div>`;
@@ -22334,8 +22547,17 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             const nw = reg.installing;
             if (!nw) return;
             nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller && typeof showToast === 'function') {
-                showToast('새 버전(v8.5)이 준비되었습니다. 새로고침하면 바로 적용됩니다.', 'info');
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                if (!document.getElementById('vb-sw-update-bar')) {
+                  const bar = document.createElement('div');
+                  bar.id = 'vb-sw-update-bar';
+                  bar.className = 'vb-sw-update-bar';
+                  bar.setAttribute('role', 'status');
+                  bar.innerHTML = '<span>새 업데이트가 준비됐어요. 아래 버튼을 누르면 바로 적용됩니다.</span><div style="display:flex;align-items:center;gap:4px;"><button type="button" class="pri" id="vb-sw-reload-btn">지금 새로고침</button><button type="button" class="cls" id="vb-sw-close-btn" aria-label="닫기">닫기</button></div>';
+                  document.body.appendChild(bar);
+                  document.getElementById('vb-sw-reload-btn')?.addEventListener('click', () => location.reload());
+                  document.getElementById('vb-sw-close-btn')?.addEventListener('click', () => bar.remove());
+                }
               }
             });
           });
@@ -22415,20 +22637,20 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
         overlay.innerHTML = `
           <div style="width:100%;max-width:420px;background:${bg};color:${fg};border:1px solid ${cardBd};border-radius:20px;padding:22px 20px 18px;box-shadow:0 24px 48px rgba(15,23,42,0.35);">
-            <div style="font-size:11px;font-weight:800;color:#059669;letter-spacing:.03em;margin-bottom:6px;">VOCABRIDGE · 10초 시작 설정</div>
+            <div style="font-size:11px;font-weight:800;color:#3258C4;letter-spacing:.03em;margin-bottom:6px;">VOCABRIDGE · 10초 시작 설정</div>
             <h2 style="margin:0;font-size:19px;font-weight:800;letter-spacing:-0.02em;">목표 토익 점수를 골라주세요</h2>
             <p style="margin:6px 0 14px;font-size:13px;line-height:1.5;color:${sub};">목표에 맞춰 추천 어휘 카테고리와 하루 학습량을 바로 세팅해 드립니다.</p>
             <div style="display:grid;gap:9px;">
               <button type="button" id="vb-ob-700" style="text-align:left;padding:12px 14px;border-radius:13px;border:1px solid ${cardBd};background:${cardBg};color:${fg};cursor:pointer;">
-                <div style="font-size:14px;font-weight:800;">700+ 기초 완성 <span style="font-size:11.5px;font-weight:600;color:#059669;margin-left:4px;">하루 20단어</span></div>
+                <div style="font-size:14px;font-weight:800;">700+ 기초 완성 <span style="font-size:11.5px;font-weight:600;color:#3258C4;margin-left:4px;">하루 20단어</span></div>
                 <div style="font-size:12px;color:${sub};margin-top:2px;">Part 5·6 핵심 어휘 + 동사·품사·수일치 기초부터</div>
               </button>
               <button type="button" id="vb-ob-800" style="text-align:left;padding:12px 14px;border-radius:13px;border:1px solid ${cardBd};background:${cardBg};color:${fg};cursor:pointer;">
-                <div style="font-size:14px;font-weight:800;">800+ 실전 도약 <span style="font-size:11.5px;font-weight:600;color:#059669;margin-left:4px;">하루 30단어</span></div>
+                <div style="font-size:14px;font-weight:800;">800+ 실전 도약 <span style="font-size:11.5px;font-weight:600;color:#3258C4;margin-left:4px;">하루 30단어</span></div>
                 <div style="font-size:12px;color:${sub};margin-top:2px;">관용표현 (전치사 숙어·구동사·연어) 집중</div>
               </button>
               <button type="button" id="vb-ob-900" style="text-align:left;padding:12px 14px;border-radius:13px;border:1px solid ${cardBd};background:${cardBg};color:${fg};cursor:pointer;">
-                <div style="font-size:14px;font-weight:800;">900+ 고득점 정복 <span style="font-size:11.5px;font-weight:600;color:#059669;margin-left:4px;">하루 40단어</span></div>
+                <div style="font-size:14px;font-weight:800;">900+ 고득점 정복 <span style="font-size:11.5px;font-weight:600;color:#3258C4;margin-left:4px;">하루 40단어</span></div>
                 <div style="font-size:12px;color:${sub};margin-top:2px;">ETS 기출 LC/RC 리뷰 + 고급 독해·함정 어휘</div>
               </button>
             </div>
@@ -22502,7 +22724,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           : '';
 
         const primaryBtnHtml = mode === 'native'
-          ? '<button type="button" id="vb-a2hs-install" style="flex:1;min-height:38px;border:none;border-radius:10px;background:#059669;color:#fff;font-size:13px;font-weight:700;cursor:pointer;padding:0 12px;">홈 화면에 추가</button>'
+          ? '<button type="button" id="vb-a2hs-install" style="flex:1;min-height:38px;border:none;border-radius:10px;background:#3258C4;color:#fff;font-size:13px;font-weight:700;cursor:pointer;padding:0 12px;">홈 화면에 추가</button>'
           : '';
 
         wrap.innerHTML = `
@@ -22576,7 +22798,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         const leech = e.target && e.target.closest ? e.target.closest('#btn-study-leech') : null;
         if (leech) {
           const leechIds = Object.keys(state.fsrs || {}).filter((id) => (state.fsrs[id]?.lapses || 0) >= 3 && wordByIdMap.has(id));
-          if (!leechIds.length) { showToast('현재 3회 이상 반복 오답(거머리) 단어가 없습니다.', 'info'); return; }
+          if (!leechIds.length) { showToast('현재 3회 이상 자주 틀린 단어가 없어요.', 'info'); return; }
           state.studyListIds = leechIds;
           state.studyIndex = 0;
           state.studyRevealed = false;
@@ -22614,7 +22836,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           const next = !vbIsServerKokoroOn();
           try { localStorage.setItem(VB_KOKORO_LS_KEY, next ? '1' : '0'); } catch (e2) {}
           vbUpdateKokoroButtons();
-          showToast(next ? '서버형 AI 성우(Kokoro-82M)를 켰습니다. US/UK/AU 스튜디오 음성으로 재생됩니다.' : '기기 기본 음성 모드로 전환했습니다.', 'info');
+          showToast(next ? 'AI 원어민 발음을 켰어요. US/UK/AU 원어민 음성으로 재생됩니다.' : '기기 기본 음성 모드로 전환했어요.', 'info');
           return;
         }
         const exp = e.target && e.target.closest ? e.target.closest('#btn-export-backup') : null;
@@ -22632,7 +22854,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             if (!raw) return;
             try {
               localStorage.setItem(STORAGE_KEY, raw);
-              if (typeof showToast === 'function') showToast('IndexedDB 백업에서 학습 기록을 복구했습니다.', 'info');
+              if (typeof showToast === 'function') showToast('기기에 임시 보관된 학습 기록을 자동으로 복구했어요.', 'info');
             } catch (e) {}
           });
         }
@@ -23182,7 +23404,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
             </div>
 
             <div class="flex justify-end">
-              <button type="button" data-lute-tab="paragraph" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-[#059669] text-white hover:opacity-90">다음 단계: ② 문단 단위 분석 →</button>
+              <button type="button" data-lute-tab="paragraph" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90">다음 단계: ② 문단 단위 분석 →</button>
             </div>
           </div>
         `;
@@ -23214,7 +23436,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
               </div>
             `).join('')}
             <div class="flex justify-end">
-              <button type="button" data-lute-tab="sentence" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-[#059669] text-white hover:opacity-90">다음 단계: ③ 문장·문법 구문 분석 →</button>
+              <button type="button" data-lute-tab="sentence" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90">다음 단계: ③ 문장·문법 구문 분석 →</button>
             </div>
           </div>
         `;
@@ -23283,7 +23505,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
                   <button type="button" data-lute-sent="${Math.max(0, activeSentIdx - 1)}" ${activeSentIdx === 0 ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 disabled:opacity-40">← 이전 문장</button>
                   ${activeSentIdx < analysis.sentences.length - 1
                     ? `<button type="button" data-lute-sent="${activeSentIdx + 1}" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#17191E] text-white">다음 문장 S${activeSent.num + 1} →</button>`
-                    : `<button type="button" data-lute-tab="vocab" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#059669] text-white">다음 단계: ④ 어휘 정밀 분석 →</button>`}
+                    : `<button type="button" data-lute-tab="vocab" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white">다음 단계: ④ 어휘 정밀 분석 →</button>`}
                 </div>
               </div>
             ` : ''}
@@ -23399,7 +23621,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
               <textarea id="lute-custom-input" rows="4" placeholder="분석할 TOEIC Part 7 영어 지문을 문단 구분(빈 줄)과 함께 붙여넣으세요..." class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-white">${esc(passage)}</textarea>
               <div class="flex flex-wrap justify-between items-center gap-2">
                 <label class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer">PDF 지문 불러오기<input id="lute-pdf-input" type="file" accept="application/pdf" class="hidden" /></label>
-                <button id="btn-apply-lute-passage" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#059669] text-white hover:opacity-90">지문 적용 및 4단계 분석</button>
+                <button id="btn-apply-lute-passage" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90">지문 적용 및 4단계 분석</button>
               </div>
             </div>
           </details>
@@ -23838,7 +24060,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
             ${q.options.map(opt => `
               <button type="button" data-diag-choice="${esc(opt)}" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50 hover:border-indigo-300 text-sm font-bold text-slate-800 text-left">${esc(opt)}</button>
             `).join('')}
-            <button type="button" data-diag-choice="${VB_DONT_KNOW}" class="sm:col-span-2 p-3.5 rounded-2xl border border-dashed border-slate-300 hover:border-slate-400 text-sm font-semibold text-slate-500 text-left flex items-center justify-between"><span>모름</span><span class="text-[11px] font-medium text-slate-400">오답 처리</span></button>
+            <button type="button" data-diag-choice="${VB_DONT_KNOW}" class="sm:col-span-2 p-3.5 rounded-2xl border border-dashed border-slate-300 hover:border-slate-400 text-sm font-semibold text-slate-500 text-left flex items-center justify-between"><span>모름</span><span class="text-[11px] font-medium text-slate-400">오답 · 복습 등록</span></button>
           </div>
         </div>
       `;
@@ -23906,7 +24128,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
             showToast('PDF 지문을 불러와 4단계 지문 분석을 완료했습니다!', 'success');
               render();
             } else {
-              showToast('텍스트가 없는 스캔 PDF입니다. 선생님 앱의 사진 OCR을 이용해 주세요.', 'error');
+              showToast('글자 정보가 없는 스캔 PDF예요. 선생님 앱의 사진에서 영어 읽기 기능을 이용해 주세요.', 'error');
             }
           } catch (err) {
             showToast('PDF 추출 중 오류가 발생했습니다.', 'error');
