@@ -5,7 +5,7 @@
 // getFsrsMap, getFsrsDueWordIds and the grammar-ui helpers.
 // 점수·연속 기록 같은 게임 요소 없이, 오늘 할 일과 남은 양만 보여 준다.
 // ---------------------------------------------------------------------------
-import { buildTodayPlan, planDayKey } from './study-plan.mjs';
+import { buildTodayPlan, planDayKey, buildStudentWeaknessSummary, pickSelfQuizWordIds } from './study-plan.mjs';
 
 function todayPlanInput() {
   grammarEnsureState();
@@ -133,6 +133,215 @@ function bindTodayEvents() {
   document.querySelectorAll('[data-today-action]').forEach((btn) => {
     btn.addEventListener('click', () => runTodayAction(btn.getAttribute('data-today-action'), btn.getAttribute('data-today-arg')));
   });
+  document.querySelectorAll('[data-stu-weak-study]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kind = btn.getAttribute('data-stu-weak-study') || 'all';
+      const sum = vbComputeStudentWeakness();
+      const ids = kind === 'dk' ? sum.dontKnowIds : sum.weakWordIds;
+      if (!ids.length) { showToast('복습할 약점 단어가 아직 없습니다.', 'info'); return; }
+      state.studyListIds = ids;
+      state.studyQueueMode = 'weak';
+      state.studyIndex = 0;
+      state.studyRevealedId = null;
+      state.studentTab = 'study';
+      saveState();
+      render();
+      window.scrollTo({ top: 0 });
+    });
+  });
+  const startSelfBtn = document.getElementById('btn-start-self-vocab-quiz');
+  if (startSelfBtn) {
+    startSelfBtn.addEventListener('click', () => {
+      const scopeEl = document.getElementById('vb-self-quiz-scope');
+      const sizeEl = document.getElementById('vb-self-quiz-size');
+      const modeEl = document.getElementById('vb-self-quiz-mode');
+      vbStartSelfVocabQuiz({
+        scope: scopeEl ? scopeEl.value : (state.selfQuizScope || 'weak'),
+        size: sizeEl ? Number(sizeEl.value) : (state.selfQuizSize || 10),
+        mode: modeEl ? modeEl.value : (state.selfQuizMode || 'collocation')
+      });
+    });
+  }
+  const weakQuizBtn = document.getElementById('btn-weak-part5-quiz');
+  if (weakQuizBtn) {
+    weakQuizBtn.addEventListener('click', () => {
+      vbStartSelfVocabQuiz({ scope: 'weak', size: 10, mode: 'collocation' });
+    });
+  }
+}
+
+function vbComputeStudentWeakness() {
+  grammarEnsureState();
+  return buildStudentWeaknessSummary({
+    results: state.results || [],
+    fsrsMap: getFsrsMap(),
+    grammarStats: state.grammarStats || {},
+    words: state.words || [],
+    starredIds: state.starredIds || [],
+    masteredIds: state.masteredIds || [],
+    nowMs: Date.now()
+  });
+}
+
+function vbRenderStudentWeaknessCard() {
+  const sum = vbComputeStudentWeakness();
+  const hasAny = sum.weakWordIds.length > 0 || sum.weakGrammarUnits.length > 0 || sum.examCount > 0;
+  return `
+    <section class="vb-stu-weak" aria-labelledby="vb-stu-weak-title">
+      <div class="vb-stu-weak-head">
+        <div>
+          <h2 id="vb-stu-weak-title">내 약점 · 오답 요약</h2>
+          <p>${esc(sum.advice)}</p>
+        </div>
+        ${sum.examCount > 0 && sum.recentAvg !== null ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">최근 평균 ${sum.recentAvg}점 (${sum.examCount}회)</span>` : ''}
+      </div>
+      <div class="vb-stu-kpis">
+        <div class="vb-stu-kpi"><span>집중 보완 단어</span><b>${sum.weakWordIds.length}개</b><small>오답 · 별표 · 반복 망각</small></div>
+        <div class="vb-stu-kpi"><span>모름 선택 단어</span><b>${sum.dontKnowIds.length}개</b><small>${sum.totalWrong ? `오답 중 ${sum.dkRatioPct}%` : '기본 뜻 우선 암기'}</small></div>
+        <div class="vb-stu-kpi"><span>자꾸 잊는 단어</span><b>${sum.leechIds.length}개</b><small>3회 이상 재학습</small></div>
+        <div class="vb-stu-kpi"><span>취약 문법 단원</span><b>${sum.weakGrammarUnits.length}개</b><small>${sum.weakGrammarUnits[0] ? esc(sum.weakGrammarUnits[0].title) : '연습 후 자동 진단'}</small></div>
+      </div>
+      ${sum.topWrongWords.length ? `
+        <div>
+          <p class="text-[11px] font-bold text-slate-500 mb-1.5">자주 틀린 단어 (누르면 학습 카드로 이동)</p>
+          <div class="vb-stu-tags">
+            ${sum.topWrongWords.slice(0, 8).map((x) => `<button type="button" class="vb-stu-tag" data-open-study="${x.wordObj.id}"><span>${esc(x.wordObj.word)}</span><i>×${x.wrong}</i>${x.dk ? `<em>모름 ${x.dk}</em>` : ''}</button>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+      ${sum.weakGrammarUnits.length ? `
+        <div>
+          <p class="text-[11px] font-bold text-slate-500 mb-1.5">취약 문법 유형 (누르면 집중 연습)</p>
+          <div class="vb-stu-tags">
+            ${sum.weakGrammarUnits.map((u) => `<button type="button" class="vb-stu-tag" data-today-action="grammar" data-today-arg="${esc(u.unitId)}"><span>${esc(u.code.replace('UNIT ', 'U'))} ${esc(u.title)}</span><i>정답률 ${u.pct}%</i></button>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+      ${hasAny ? `
+        <div class="vb-stu-actions">
+          ${sum.weakWordIds.length ? `<button type="button" class="vb-stu-btn pri" data-stu-weak-study="all">약점 단어 ${sum.weakWordIds.length}개 카드 복습</button>` : ''}
+          ${sum.dontKnowIds.length ? `<button type="button" class="vb-stu-btn" data-stu-weak-study="dk">'모름' 단어 ${sum.dontKnowIds.length}개 먼저 외우기</button>` : ''}
+          ${sum.weakWordIds.length ? `<button id="btn-weak-part5-quiz" type="button" class="vb-stu-btn">약점 단어로 Part 5 미니 테스트</button>` : ''}
+          ${sum.weakGrammarUnits[0] ? `<button type="button" class="vb-stu-btn" data-today-action="grammar" data-today-arg="${esc(sum.weakGrammarUnits[0].unitId)}">취약 문법 단원 연습</button>` : ''}
+        </div>
+      ` : ''}
+    </section>
+  `;
+}
+
+function vbRenderStudentSelfQuizCard() {
+  const cats = [...new Set((state.words || []).map((w) => w && w.category).filter(Boolean))];
+  const curScope = state.selfQuizScope || 'weak';
+  const curSize = Number(state.selfQuizSize) || 10;
+  const curMode = state.selfQuizMode || 'collocation';
+  return `
+    <section class="vb-self-quiz" aria-labelledby="vb-self-quiz-title">
+      <div class="vb-self-quiz-head">
+        <div>
+          <h2 id="vb-self-quiz-title">자율 토익 Part 5 어휘 실전 연습</h2>
+          <p>선생님 시험이 없어도 원하는 범위로 4지선다 + '모름' 실전 문제를 바로 풀고 복습 일정에 반영합니다.</p>
+        </div>
+      </div>
+      <div class="vb-self-controls">
+        <div class="vb-self-field">
+          <label for="vb-self-quiz-scope">출제 범위</label>
+          <select id="vb-self-quiz-scope">
+            <option value="weak" ${curScope === 'weak' ? 'selected' : ''}>약점 · 오답 · 모름 단어 우선</option>
+            <option value="today" ${curScope === 'today' ? 'selected' : ''}>오늘 복습 · 최근 학습 단어</option>
+            <option value="all" ${curScope === 'all' ? 'selected' : ''}>전체 토익 빈출 무작위</option>
+            ${cats.map((c) => `<option value="cat:${esc(c)}" ${curScope === `cat:${c}` ? 'selected' : ''}>주제 · ${esc(c)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="vb-self-field">
+          <label for="vb-self-quiz-mode">문제 형식</label>
+          <select id="vb-self-quiz-mode">
+            <option value="collocation" ${curMode === 'collocation' ? 'selected' : ''}>토익 Part 5 예문 빈칸 4지선다 (권장)</option>
+            <option value="meaning" ${curMode === 'meaning' ? 'selected' : ''}>품사별 뜻 고르기 4지선다</option>
+          </select>
+        </div>
+        <div class="vb-self-field">
+          <label for="vb-self-quiz-size">문항 수 · 제한 시간</label>
+          <select id="vb-self-quiz-size">
+            <option value="10" ${curSize === 10 ? 'selected' : ''}>10문항 · 5분 (빠른 점검)</option>
+            <option value="20" ${curSize === 20 ? 'selected' : ''}>20문항 · 9분 (실전 하프)</option>
+            <option value="30" ${curSize === 30 ? 'selected' : ''}>30문항 · 12분 (Part 5 한 세트)</option>
+          </select>
+        </div>
+      </div>
+      <div class="vb-stu-actions">
+        <button id="btn-start-self-vocab-quiz" type="button" class="vb-stu-btn pri">Part 5 실전 연습 시작</button>
+      </div>
+    </section>
+  `;
+}
+
+function vbStartSelfVocabQuiz({ scope = 'weak', size = 10, mode = 'collocation' } = {}) {
+  state.selfQuizScope = scope;
+  state.selfQuizSize = Number(size) || 10;
+  state.selfQuizMode = mode === 'meaning' ? 'meaning' : 'collocation';
+  const sum = vbComputeStudentWeakness();
+  const wordIds = pickSelfQuizWordIds({
+    scope,
+    size: state.selfQuizSize,
+    words: state.words || [],
+    weakWordIds: sum.weakWordIds,
+    dueWordIds: getFsrsDueWordIds(),
+    fsrsMap: getFsrsMap()
+  });
+  if (!wordIds.length) {
+    showToast('출제할 단어가 없습니다.', 'error');
+    return;
+  }
+  const scopeLabel = scope === 'weak' ? '약점·오답 집중' : (scope === 'today' ? '오늘 복습·학습' : (scope.startsWith('cat:') ? scope.slice(4) : '전체 빈출'));
+  const pseudoAssign = {
+    id: 'self-' + Date.now(),
+    title: `[자율 연습] ${scopeLabel} Part 5 (${wordIds.length}문항)`,
+    studentName: state.activeStudentName || '학생',
+    wordIds,
+    mode: state.selfQuizMode,
+    timeLimitMin: state.selfQuizSize <= 10 ? 5 : (state.selfQuizSize <= 20 ? 9 : 12),
+    passScore: 80
+  };
+  const questions = buildExamQuestions(pseudoAssign);
+  if (!questions.length) {
+    showToast('문항을 생성할 수 없습니다.', 'error');
+    return;
+  }
+  if (typeof examTimerInterval !== 'undefined' && examTimerInterval) clearInterval(examTimerInterval);
+  state.activeExam = {
+    assignmentId: pseudoAssign.id,
+    isSelfPractice: true,
+    selfQuizOpts: { scope, size: state.selfQuizSize, mode: state.selfQuizMode },
+    title: pseudoAssign.title,
+    studentName: pseudoAssign.studentName,
+    passScore: pseudoAssign.passScore,
+    questions,
+    currentIdx: 0,
+    answers: {},
+    timeLeftSec: pseudoAssign.timeLimitMin * 60,
+    tabLeaveCount: 0,
+    qStartTs: Date.now(),
+    qLatencies: {},
+    finished: false,
+    resultRecord: null
+  };
+  state.role = 'student';
+  state.studentTab = 'exam';
+  saveState();
+  examTimerInterval = setInterval(() => {
+    if (!state.activeExam || state.activeExam.finished) {
+      clearInterval(examTimerInterval);
+      return;
+    }
+    if (document.getElementById('vb-exit')) return;
+    state.activeExam.timeLeftSec -= 1;
+    if (state.activeExam.timeLeftSec % 5 === 0 && typeof saveExamDraft === 'function') saveExamDraft();
+    const timerEl = document.getElementById('exam-timer-display');
+    if (timerEl && typeof formatTime === 'function') timerEl.textContent = formatTime(Math.max(0, state.activeExam.timeLeftSec));
+    if (state.activeExam.timeLeftSec <= 0) submitExam();
+  }, 1000);
+  render();
+  window.scrollTo({ top: 0 });
 }
 
 /** 단어 평가·되돌리기 때 오늘 기록을 맞춘다 (새 단어 / 복습 구분) */

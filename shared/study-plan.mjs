@@ -5,6 +5,8 @@
 // 새 단어 → 문법 복습 → 문법 연습. 기록은 오늘 하루치만 남기고 날짜가 바뀌면 비운다.
 // ---------------------------------------------------------------------------
 import { calcRetrievability, isLeech } from './fsrs-engine.mjs';
+import { VB_DONT_KNOW, vbIsDontKnow } from './vocab-forms.mjs';
+import { GRAMMAR_UNIT_MAP, getGrammarItem, grammarDiagnosis } from './grammar-engine.mjs';
 
 export const DAILY_NEW_WORDS = 20;
 export const DAILY_GRAMMAR_ITEMS = 10;
@@ -100,7 +102,7 @@ export function buildLearningReport({ fsrsMap = {}, wordIds = null, grammar = nu
     studied += 1;
     if (Number(c.dueAt) <= nowMs) due += 1;
     const r = calcRetrievability(c, nowMs);
-    if (r != null && r >= 0.9 && Number(c.stability) >= 21) solid += 1;
+    if (r != null && r >= 90 && Number(c.stability) >= 21) solid += 1;
     if (isLeech(c)) leeches += 1;
   });
   const l = log ? normalizeDailyLog(log, nowMs) : null;
@@ -133,4 +135,169 @@ export function sanitizeLearningReport(raw) {
     grammar: g ? { units, wrong: num(g.wrong, 1e4), due: num(g.due, 1e4), at: Number(g.at) > 0 ? Number(g.at) : 0 } : null,
     today: today ? { newWords: num(today.newWords, 1e4), reviews: num(today.reviews, 1e4), grammar: num(today.grammar, 1e4) } : null
   };
+}
+
+/**
+ * v11.2 학생 자가 약점·오답 요약 (순수 함수).
+ * 시험 채점 기록 + FSRS-6 기억 상태 + 문법 연습 기록에서 학생이 지금 바로 보완할 약점만 뽑는다.
+ */
+export function buildStudentWeaknessSummary({
+  results = [],
+  fsrsMap = {},
+  grammarStats = {},
+  words = [],
+  starredIds = [],
+  masteredIds = [],
+  nowMs = Date.now()
+} = {}) {
+  const byId = new Map((words || []).filter(Boolean).map((w) => [w.id, w]));
+  const masteredSet = new Set(masteredIds || []);
+  const wrongCnt = new Map();
+  const dkIds = new Set();
+  const hesitantIds = new Set();
+  let totalWrong = 0;
+  let totalDk = 0;
+
+  (results || []).forEach((r) => {
+    if (!r || !Array.isArray(r.details)) return;
+    r.details.forEach((d) => {
+      if (!d || d.qType === 'grammar' || getGrammarItem(d.wordId)) return;
+      if (d.hesitant && d.wordId && byId.has(d.wordId)) hesitantIds.add(d.wordId);
+      if (d.isCorrect) return;
+      totalWrong += 1;
+      const isDk = vbIsDontKnow(String(d.userAns || '').trim());
+      if (isDk) {
+        totalDk += 1;
+        if (d.wordId && byId.has(d.wordId) && !masteredSet.has(d.wordId)) dkIds.add(d.wordId);
+      }
+      if (d.wordId && byId.has(d.wordId)) {
+        const cur = wrongCnt.get(d.wordId) || { wordObj: byId.get(d.wordId), wrong: 0, dk: 0 };
+        cur.wrong += 1;
+        if (isDk) cur.dk += 1;
+        wrongCnt.set(d.wordId, cur);
+      }
+    });
+  });
+
+  const leechWordObjs = (words || [])
+    .filter((w) => w && isLeech(fsrsMap && fsrsMap[w.id], 3) && !masteredSet.has(w.id))
+    .sort((a, b) => (Number(fsrsMap[b.id]?.lapses) || 0) - (Number(fsrsMap[a.id]?.lapses) || 0));
+
+  const topWrongWords = [...wrongCnt.values()]
+    .sort((a, b) => b.wrong - a.wrong || b.dk - a.dk || a.wordObj.word.localeCompare(b.wordObj.word))
+    .slice(0, 10);
+
+  // 통합 약점 단어 ID (오답 빈도 → 모름 → 반복 망각 → 별표 순, 이미 숙지 완료한 단어는 후순위 제외)
+  const weakOrder = [];
+  const pushUnique = (id) => { if (id && byId.has(id) && !weakOrder.includes(id)) weakOrder.push(id); };
+  topWrongWords.forEach((x) => { if (!masteredSet.has(x.wordObj.id)) pushUnique(x.wordObj.id); });
+  dkIds.forEach((id) => pushUnique(id));
+  leechWordObjs.forEach((w) => pushUnique(w.id));
+  (starredIds || []).forEach((id) => { if (!masteredSet.has(id)) pushUnique(id); });
+  hesitantIds.forEach((id) => { if (!masteredSet.has(id)) pushUnique(id); });
+
+  // 문법 약점: 자가 연습(grammarStats) + 문법 시험 채점 결과 합산
+  const gMerged = Object.assign({}, grammarStats || {});
+  (results || []).forEach((r) => {
+    (r && r.details ? r.details : []).forEach((d) => {
+      if (!d || !getGrammarItem(d.wordId)) return;
+      const prev = gMerged[d.wordId] || { n: 0, c: 0, last: 0, ok: false };
+      gMerged[d.wordId] = { n: prev.n + 1, c: prev.c + (d.isCorrect ? 1 : 0), last: prev.last || nowMs, ok: Boolean(d.isCorrect) };
+    });
+  });
+  const gDiag = grammarDiagnosis(gMerged);
+  const weakGrammarUnits = (gDiag.weakest || []).slice(0, 3).map((u) => ({
+    unitId: u.unitId,
+    code: GRAMMAR_UNIT_MAP[u.unitId]?.code || u.unitId,
+    title: GRAMMAR_UNIT_MAP[u.unitId]?.title || '',
+    pct: Math.round((u.accuracy || 0) * 100),
+    attempts: u.attempts || 0
+  }));
+
+  const recentScores = (results || []).slice(0, 5).map((r) => Number(r.score) || 0);
+  const recentAvg = recentScores.length ? Math.round(recentScores.reduce((a, b) => a + b, 0) / recentScores.length) : null;
+  const dkRatioPct = totalWrong > 0 ? Math.round((totalDk / totalWrong) * 100) : 0;
+
+  let advice = '오늘의 학습이나 자율 Part 5 테스트를 풀면 내 약점 단어와 취약 문법이 여기에 정리됩니다.';
+  if (totalWrong > 0) {
+    advice = dkRatioPct >= 50
+      ? `틀린 문제 중 ${dkRatioPct}%가 '모름' 선택입니다. 기본 뜻 암기가 우선이므로 '모름 단어 먼저 외우기'로 뜻을 익힌 뒤 다시 풀어 보세요.`
+      : `틀린 문제의 ${100 - dkRatioPct}%가 비슷한 보기 혼동입니다. 단어 학습창의 '예문 빈칸 추론' 모드와 품사 파생어 대조표로 문맥 속 쓰임을 잡으세요.`;
+  } else if (weakOrder.length > 0) {
+    advice = `별표·반복 복습 대상 단어 ${weakOrder.length}개가 모여 있습니다. 잊기 전에 카드로 가볍게 훑어보세요.`;
+  }
+
+  return {
+    weakWordIds: weakOrder,
+    dontKnowIds: [...dkIds],
+    leechIds: leechWordObjs.map((w) => w.id),
+    hesitantIds: [...hesitantIds],
+    topWrongWords,
+    weakGrammarUnits,
+    recentAvg,
+    examCount: (results || []).length,
+    totalWrong,
+    totalDk,
+    dkRatioPct,
+    advice
+  };
+}
+
+/**
+ * v11.2 학생 자율 토익 Part 5 어휘 미니 테스트 출제 대상 단어 선정 (순수 함수).
+ * scope: 'weak'(약점·오답·모름 우선) | 'today'(복습 예정 + 최근 학습) | 'all'(전체 빈출) | `cat:<카테고리명>`
+ */
+export function pickSelfQuizWordIds({
+  scope = 'weak',
+  size = 10,
+  words = [],
+  weakWordIds = [],
+  dueWordIds = [],
+  fsrsMap = {},
+  random = Math.random
+} = {}) {
+  const targetSize = Math.max(4, Math.min(40, Math.floor(Number(size) || 10)));
+  const validWords = (words || []).filter((w) => w && w.id && w.word && w.meaning);
+  if (!validWords.length) return [];
+  const byId = new Map(validWords.map((w) => [w.id, w]));
+
+  const shuffle = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const out = [];
+  const pushFrom = (ids) => {
+    for (const id of ids) {
+      if (out.length >= targetSize) break;
+      if (byId.has(id) && !out.includes(id)) out.push(id);
+    }
+  };
+
+  if (scope && scope.startsWith('cat:')) {
+    const cat = scope.slice(4);
+    const catIds = shuffle(validWords.filter((w) => w.category === cat).map((w) => w.id));
+    pushFrom(catIds);
+  } else if (scope === 'weak') {
+    pushFrom(shuffle(weakWordIds || []));
+    pushFrom(shuffle(dueWordIds || []));
+  } else if (scope === 'today') {
+    pushFrom(shuffle(dueWordIds || []));
+    const learnedIds = shuffle(Object.keys(fsrsMap || {}).filter((id) => byId.has(id)));
+    pushFrom(learnedIds);
+  }
+
+  if (out.length < targetSize) {
+    // Part 5 예문 빈칸 출제가 가능한 예문 보유 단어를 우선 보충
+    const withEx = shuffle(validWords.filter((w) => w.exampleEn && !out.includes(w.id)).map((w) => w.id));
+    pushFrom(withEx);
+  }
+  if (out.length < targetSize) {
+    pushFrom(shuffle(validWords.map((w) => w.id)));
+  }
+  return out.slice(0, targetSize);
 }

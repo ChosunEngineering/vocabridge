@@ -88,6 +88,39 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## words/stemmer & words/metaphone (파생어 어간 추출 및 발음 유사 혼동 어휘 탐지)
+- 출처: https://github.com/words/stemmer , https://github.com/words/metaphone
+- 라이선스: MIT License — Copyright (c) 2014 Titus Wormer <tituswormer@gmail.com>
+- 사용 위치: `shared/vocab-forms.mjs` (`vbPorterStem`, `vbMetaphone`, tutor/student `index.html`의 `@vb-shared:vocab-forms` 구간에 동일 코드 주입)
+- 사용 범위: 토익 Part 5 품사별 파생어 대조표(`vbGroupWordFamilyByPos`) 및 LC/RC 발음·철자 혼동 어휘 탐지(`vbFindSmartConfusables`).
+
+MIT License 전문:
+
+```text
+(The MIT License)
+
+Copyright (c) 2014 Titus Wormer <tituswormer@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
 ## 빌드 도구 · 외부 라이브러리
 | 이름 | 라이선스 | 쓰는 방식 |
 |---|---|---|

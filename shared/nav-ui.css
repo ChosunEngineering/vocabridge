@@ -305,3 +305,72 @@ html.dark .vb-s0-ltab.is-on,html.dark .vb-s0-abtn.on{background:#3258C4;border-c
 .vb-sw-update-bar button.pri{flex:none;min-height:34px;padding:0 12px;border-radius:9px;border:0;background:#3258C4;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
 .vb-sw-update-bar button.cls{flex:none;min-height:34px;padding:0 8px;border:0;background:transparent;color:#94A3B8;font-size:12px;font-weight:600;cursor:pointer}
 [data-speak-busy="1"]{opacity:.68;cursor:progress}
+
+/* v11.2 단어 학습창 · 학생 약점 요약 · 자율 Part 5 미니 테스트 (디자인 C안) */
+.vb-cue-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #E2E8F0;margin-bottom:10px}
+.vb-cue-seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#F1F5F9;padding:3px;border-radius:10px}
+.vb-cue-seg button{border:0;background:transparent;color:#475569;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;line-height:1.3}
+.vb-cue-seg button.on{background:#3258C4;color:#fff}
+.vb-queue-chips{display:flex;flex-wrap:wrap;gap:5px}
+.vb-queue-chips button{border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;cursor:pointer}
+.vb-queue-chips button.on{border-color:#3258C4;background:#EEF2FB;color:#1E3A8A}
+.vb-masked-word{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;font-weight:800;letter-spacing:.08em;color:#3258C4;padding:6px 0}
+.vb-pos-coach{padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-left:3px solid #3258C4;display:flex;flex-direction:column;gap:6px}
+.vb-pos-coach b.hd{font-size:12.5px;font-weight:800;color:#17191E}
+.vb-pos-coach p{font-size:12.5px;color:#334155;line-height:1.6;margin:0}
+.vb-pos-warn{padding:7px 10px;border-radius:8px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:12px;font-weight:700;line-height:1.5}
+.vb-chunk-box{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 10px;border-radius:8px;background:#EEF2FB;border:1px solid #C9D6F5;color:#1E3A8A;font-size:12px;font-weight:700}
+.vb-mem-note{padding:8px 10px;border-radius:9px;background:#F1F5F9;color:#475569;font-size:11.5px;font-weight:600;line-height:1.5}
+.vb-mem-note.weak{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+.vb-fam-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+@media(max-width:520px){.vb-fam-table{grid-template-columns:1fr}}
+.vb-fam-cell{padding:8px 10px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;display:flex;flex-direction:column;gap:4px}
+.vb-fam-cell > span.pos{font-size:10.5px;font-weight:800;color:#64748B}
+.vb-fam-cell .items{display:flex;flex-wrap:wrap;gap:5px}
+.vb-conf-tag{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:5px;background:#EEF2FB;color:#3258C4;font-size:10px;font-weight:800;font-style:normal}
+.vb-mini-quiz{padding:12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;display:flex;flex-direction:column;gap:8px}
+.vb-mini-q{font-size:13.5px;font-weight:700;color:#17191E;line-height:1.55;margin:0}
+.vb-mini-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(max-width:480px){.vb-mini-opts{grid-template-columns:1fr}}
+.vb-mini-opt{text-align:left;padding:8px 10px;border-radius:9px;border:1px solid #CBD5E1;background:#fff;color:#1E293B;font-size:12.5px;font-weight:700;cursor:pointer}
+.vb-mini-opt:hover{border-color:#3258C4}
+.vb-mini-opt.dk{grid-column:1 / -1;border-style:dashed;color:#64748B;font-weight:600}
+.vb-mini-opt.ok{border-color:#227A54;background:#ECFDF5;color:#14532D}
+.vb-mini-opt.bad{border-color:#C23D32;background:#FEF2F2;color:#7F1D1D}
+.vb-mini-fb{font-size:12px;font-weight:700;margin:0}
+.vb-mini-fb.ok{color:#227A54}
+.vb-mini-fb.bad{color:#C23D32}
+
+.vb-stu-weak,.vb-self-quiz{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.vb-stu-weak-head,.vb-self-quiz-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px}
+.vb-stu-weak-head h2,.vb-self-quiz-head h2{font-size:15px;font-weight:800;color:#17191E;margin:0}
+.vb-stu-weak-head p,.vb-self-quiz-head p{font-size:12px;color:#64748B;margin:2px 0 0}
+.vb-stu-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.vb-stu-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vb-stu-kpi{padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;display:flex;flex-direction:column;gap:2px}
+.vb-stu-kpi span{font-size:11px;font-weight:700;color:#64748B}
+.vb-stu-kpi b{font-size:17px;font-weight:900;color:#17191E;font-variant-numeric:tabular-nums}
+.vb-stu-kpi small{font-size:11px;color:#475569}
+.vb-stu-tags{display:flex;flex-wrap:wrap;gap:6px}
+.vb-stu-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:8px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12px;font-weight:700;color:#1E293B;cursor:pointer}
+.vb-stu-tag:hover{border-color:#3258C4}
+.vb-stu-tag i{font-style:normal;font-size:10.5px;color:#C23D32;font-weight:800}
+.vb-stu-tag em{font-style:normal;font-size:10.5px;color:#3258C4;background:#EEF2FB;padding:0 5px;border-radius:4px}
+.vb-stu-actions{display:flex;flex-wrap:wrap;gap:8px}
+.vb-stu-btn{padding:8px 13px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:#17191E;font-size:12.5px;font-weight:800;cursor:pointer}
+.vb-stu-btn.pri{background:#3258C4;border-color:#3258C4;color:#fff}
+.vb-self-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.vb-self-controls{grid-template-columns:1fr}}
+.vb-self-field{display:flex;flex-direction:column;gap:4px}
+.vb-self-field label{font-size:11px;font-weight:700;color:#64748B}
+.vb-self-field select{height:38px;padding:0 10px;border-radius:10px;border:1px solid #CBD5E1;background:#F8FAFC;color:#17191E;font-size:12.5px;font-weight:700}
+
+html.dark .vb-cue-bar,html.dark .vb-stu-weak,html.dark .vb-self-quiz{background:#161B22;border-color:#2D3542}
+html.dark .vb-cue-seg{background:#0F1318}
+html.dark .vb-cue-seg button{color:#94A3B8}
+html.dark .vb-cue-seg button.on{background:#3258C4;color:#fff}
+html.dark .vb-queue-chips button,html.dark .vb-pos-coach,html.dark .vb-fam-cell,html.dark .vb-mini-quiz,html.dark .vb-stu-kpi,html.dark .vb-stu-tag,html.dark .vb-self-field select{background:#1E232C;border-color:#2D3542;color:#E2E8F0}
+html.dark .vb-pos-coach b.hd,html.dark .vb-stu-weak-head h2,html.dark .vb-self-quiz-head h2,html.dark .vb-stu-kpi b,html.dark .vb-mini-q{color:#F8FAFC}
+html.dark .vb-pos-coach p,html.dark .vb-stu-kpi small{color:#CBD5E1}
+html.dark .vb-mini-opt,html.dark .vb-stu-btn{background:#161B22;border-color:#334155;color:#E2E8F0}
+html.dark .vb-stu-btn.pri{background:#3258C4;border-color:#3258C4;color:#fff}

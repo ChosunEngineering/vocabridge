@@ -407,3 +407,471 @@ export function vbExamDontKnowBtn(currentAns, n = 5) {
     </button>
   `;
 }
+
+// =========================================================================
+// v11.2 · 단어 학습창 학습효과 강화 (오픈소스 Porter2 파생 어간 매칭 · 어원 · 토익 Part 5 품사 코칭 · 능동 인출)
+//  - 참고 오픈소스: words/stemmer (MIT, Martin Porter / Titus Wormer Porter2 접미사 정규화 원리),
+//    open-spaced-repetition/ts-fsrs (MIT, 기억 유지율·망각 횟수 기반 복습 코칭)
+// =========================================================================
+
+const VB_LATIN_PREFIXES = [
+  ['counter', '반대·대응'], ['inter', '사이·상호'], ['trans', '건너·변화'], ['super', '위·초과'],
+  ['under', '아래·부족'], ['over', '넘어·과도'], ['out', '밖·능가'], ['fore', '미리·앞'],
+  ['anti', '반대'], ['mis', '잘못'], ['non', '아님'], ['pre', '미리·앞'], ['pro', '앞으로·찬성'],
+  ['sub', '아래·하위'], ['dis', '분리·부정'], ['con', '함께·강조'], ['com', '함께·강조'], ['col', '함께'],
+  ['cor', '함께'], ['co', '함께·공동'], ['per', '통해·완전히'], ['ex', '밖으로'], ['re', '다시·뒤로'],
+  ['de', '아래로·제거'], ['in', '안으로·부정'], ['im', '안으로·부정'], ['il', '부정'], ['ir', '부정'],
+  ['un', '부정·반대'], ['en', '~하게 만들다'], ['em', '~하게 만들다'], ['ad', '~쪽으로'], ['ac', '~쪽으로'],
+  ['ap', '~쪽으로'], ['as', '~쪽으로'], ['at', '~쪽으로'], ['ab', '떨어져']
+];
+
+const VB_DERIV_SUFFIXES = [
+  ['ification', '명사 (~화·만듦)'], ['ization', '명사 (~화·과정)'], ['isation', '명사 (~화·과정)'],
+  ['ability', '명사 (~할 수 있음)'], ['ibility', '명사 (~할 수 있음)'], ['atively', '부사 (~적으로)'],
+  ['iously', '부사 (~하게)'], ['ously', '부사 (~하게)'], ['ively', '부사 (~적으로)'], ['fully', '부사 (~하게)'],
+  ['ation', '명사 (행위·상태)'], ['ition', '명사 (행위·상태)'], ['sion', '명사 (행위·결과)'],
+  ['tion', '명사 (행위·결과)'], ['ment', '명사 (결과·수단)'], ['ance', '명사 (상태·성질)'],
+  ['ence', '명사 (상태·성질)'], ['ancy', '명사 (상태·성향)'], ['ency', '명사 (상태·성향)'],
+  ['ship', '명사 (자격·관계)'], ['ness', '명사 (성질·상태)'], ['ture', '명사 (결과·행위)'],
+  ['able', '형용사 (~할 수 있는)'], ['ible', '형용사 (~할 수 있는)'], ['tive', '형용사 (~하는 성질)'],
+  ['sive', '형용사 (~하는 성질)'], ['ive', '형용사 (~의 성향)'], ['ous', '형용사 (~이 많은)'],
+  ['ious', '형용사 (~이 많은)'], ['ful', '형용사 (~이 가득한)'], ['less', '형용사 (~이 없는)'],
+  ['ical', '형용사 (~적인)'], ['ial', '형용사 (~의)'], ['ual', '형용사 (~의)'], ['ary', '형용사·명사 (~에 관한)'],
+  ['ory', '형용사·명사 (~하는)'], ['ant', '형용사·사람 (~하는)'], ['ent', '형용사·사람 (~하는)'],
+  ['ate', '동사·형용사 (~하게 하다)'], ['ize', '동사 (~화하다)'], ['ise', '동사 (~화하다)'],
+  ['ify', '동사 (~하게 만들다)'], ['ity', '명사 (성질·상태)'], ['ist', '명사 (전문가·사람)'],
+  ['or', '명사 (~하는 사람·장치)'], ['er', '명사 (~하는 사람)'], ['ee', '명사 (~받는 사람)'],
+  ['al', '형용사·명사 (~의·행위)'], ['ic', '형용사 (~적인)'], ['ly', '부사 (~하게)']
+];
+
+const VB_TOEIC_ROOTS = [
+  ['spect', '보다·살피다'], ['spic', '보다'], ['scrib', '쓰다·기록하다'], ['script', '쓰다·기록'],
+  ['port', '운반하다·옮기다'], ['duc', '이끌다'], ['duct', '이끌다'], ['mit', '보내다'], ['miss', '보내다'],
+  ['fer', '나르다·옮기다'], ['pos', '놓다·두다'], ['pon', '놓다·두다'], ['tract', '끌다·당기다'],
+  ['press', '누르다'], ['serv', '지키다·보존하다'], ['struct', '쌓다·세우다'], ['form', '형태를 만들다'],
+  ['vis', '보다'], ['vid', '보다'], ['ven', '오다'], ['vent', '오다'], ['clud', '닫다'], ['clus', '닫다'],
+  ['pend', '매달다·지불하다'], ['pens', '매달다·지불하다'], ['plic', '접다·맞추다'], ['ply', '채우다·맞추다'],
+  ['pli', '맞추다·적용하다'], ['sist', '서다·유지하다'], ['stat', '서다·상태'], ['stin', '서다·정하다'],
+  ['sign', '표시하다·서명하다'], ['tain', '잡다·유지하다'], ['ten', '잡다·유지하다'], ['tin', '유지하다'],
+  ['quir', '구하다·묻다'], ['quis', '구하다·얻다'], ['quest', '구하다·찾다'], ['ced', '가다·양보하다'],
+  ['cess', '가다·진행'], ['ceed', '나아가다'], ['ject', '던지다'], ['cur', '흐르다·달리다'],
+  ['cred', '믿다·신뢰'], ['grad', '걸어가다·단계'], ['gress', '나아가다'], ['valu', '가치'], ['val', '가치·힘'],
+  ['fin', '끝·경계'], ['part', '나누다·부분'], ['mand', '맡기다·지시하다'], ['mend', '고치다·권하다'],
+  ['nov', '새로운'], ['rupt', '깨뜨리다'], ['pel', '밀다·몰아내다'], ['puls', '밀다'],
+  ['tribut', '나누어 주다'], ['reg', '다스리다·규칙'], ['rect', '바로잡다'], ['oper', '일하다·작동'],
+  ['labor', '일하다'], ['loc', '장소·배치하다'], ['log', '말·기록'], ['lect', '고르다·읽다'],
+  ['leg', '법·고르다'], ['cap', '잡다·머리'], ['cept', '잡다·받다'], ['cip', '받다'], ['ceiv', '받다'],
+  ['fac', '만들다·하다'], ['fect', '만들다·행하다'], ['fic', '만들다'], ['act', '행동하다·움직이다'],
+  ['ag', '움직이다·행하다'], ['mob', '움직이다'], ['mot', '움직이다'], ['mov', '움직이다'],
+  ['tend', '뻗다·향하다'], ['tens', '뻗다·긴장'], ['tent', '잡다·향하다'], ['vert', '돌리다'], ['vers', '돌리다'],
+  ['solv', '풀다·해결하다'], ['solut', '풀다·해결'], ['bind', '묶다'], ['strict', '조이다·엄격한'],
+  ['strain', '조이다'], ['estim', '평가하다'], ['preci', '값·가치'], ['count', '세다·계산'],
+  ['clud', '닫다'], ['ordin', '순서·정리'], ['organ', '조직·도구'], ['auct', '늘리다'], ['auth', '만들다·권한']
+];
+
+// 불규칙 파생 어간 매핑 (철자 변형 때문에 단순 접미사 제거로 안 묶이는 토익 핵심 파생어군)
+const VB_STEM_ALLOMORPHS = [
+  [/^(.*?)plications?$/, '$1plic'], [/^(.*?)plicable$/, '$1plic'], [/^(.*?)pliances?$/, '$1plic'], [/^(.*?)pliant$/, '$1plic'], [/^(.*?)ply$/, '$1plic'], [/^(.*?)plied$/, '$1plic'],
+  [/^(.*?)decisions?$/, '$1decid'], [/^(.*?)decisive(?:ly)?$/, '$1decid'],
+  [/^(.*?)ceptions?$/, '$1ceiv'], [/^(.*?)ceptive(?:ly)?$/, '$1ceiv'], [/^(.*?)ceivable$/, '$1ceiv'], [/^(.*?)ceive[ds]?$/, '$1ceiv'],
+  [/^(.*?)scriptions?$/, '$1scrib'], [/^(.*?)scriptive(?:ly)?$/, '$1scrib'], [/^(.*?)scribe[ds]?$/, '$1scrib'],
+  [/^(.*?)sumptions?$/, '$1sum'], [/^(.*?)sumptive$/, '$1sum'], [/^(.*?)sume[ds]?$/, '$1sum'],
+  [/^(.*?)tensions?$/, '$1tend'], [/^(.*?)tensive(?:ly)?$/, '$1tend'], [/^(.*?)tentions?$/, '$1tend'], [/^(.*?)tentive(?:ly)?$/, '$1tend'],
+  [/^(.*?)pansions?$/, '$1pand'], [/^(.*?)pansive(?:ly)?$/, '$1pand'],
+  [/^(.*?)clusions?$/, '$1clud'], [/^(.*?)clusive(?:ly)?$/, '$1clud'], [/^(.*?)clude[ds]?$/, '$1clud'],
+  [/^(.*?)missions?$/, '$1mit'], [/^(.*?)missive$/, '$1mit'], [/^(.*?)missible$/, '$1mit'], [/^(.*?)mit(?:ted|ting|s)?$/, '$1mit'],
+  [/^(.*?)cessive(?:ly)?$/, '$1ceed'], [/^(.*?)cessions?$/, '$1ceed'], [/^(.*?)ceed(?:ed|ing|s)?$/, '$1ceed'],
+  [/^(.*?)ductions?$/, '$1duc'], [/^(.*?)ductive(?:ly)?$/, '$1duc'], [/^(.*?)ductory$/, '$1duc'], [/^(.*?)duce[ds]?$/, '$1duc'],
+  [/^(.*?)factions?$/, '$1fac'], [/^(.*?)factory$/, '$1fac'], [/^(.*?)fications?$/, '$1fic'], [/^(.*?)ficate[ds]?$/, '$1fic'], [/^(.*?)fy$/, '$1fic'],
+  [/^(.*?)quisitions?$/, '$1quir'], [/^(.*?)quisitive$/, '$1quir'], [/^(.*?)quire[ds]?$/, '$1quir'], [/^(.*?)quiry$/, '$1quir'],
+  [/^(.*?)maintenance$/, '$1maintain'], [/^(.*?)sustenance$/, '$1sustain'], [/^(.*?)retention$/, '$1retain'], [/^(.*?)abstention$/, '$1abstain'],
+  [/^(.*?)explanatory$/, '$1explain'], [/^(.*?)explanations?$/, '$1explain'],
+  [/^(.*?)comparisons?$/, '$1compar'], [/^(.*?)comparative(?:ly)?$/, '$1compar'], [/^(.*?)comparable$/, '$1compar'],
+  [/^(.*?)competitions?$/, '$1compet'], [/^(.*?)competitive(?:ly)?$/, '$1compet'], [/^(.*?)competitors?$/, '$1compet'],
+  [/^(.*?)repetitions?$/, '$1repeat'], [/^(.*?)repetitive(?:ly)?$/, '$1repeat'],
+  [/^(.*?)recognitions?$/, '$1recogn'], [/^(.*?)recognizable$/, '$1recogn'], [/^(.*?)recognize[ds]?$/, '$1recogn'],
+  [/^(.*?)persuasion$/, '$1persuad'], [/^(.*?)persuasive(?:ly)?$/, '$1persuad'],
+  [/^(.*?)division$/, '$1divid'], [/^(.*?)divisive$/, '$1divid'], [/^(.*?)provision$/, '$1provid'],
+  [/^(.*?)response$/, '$1respond'], [/^(.*?)responsive(?:ly)?$/, '$1respond'], [/^(.*?)responsibility$/, '$1respond'], [/^(.*?)responsible$/, '$1respond'], [/^(.*?)responsibly$/, '$1respond'],
+  [/^(.*?)analysis$/, '$1analys'], [/^(.*?)analyses$/, '$1analys'], [/^(.*?)analytic(?:al|ally)?$/, '$1analys'], [/^(.*?)analyze[ds]?$/, '$1analys'], [/^(.*?)analysts?$/, '$1analys'],
+  [/^(.*?)emphasis$/, '$1emphas'], [/^(.*?)emphatic(?:ally)?$/, '$1emphas'], [/^(.*?)emphasize[ds]?$/, '$1emphas'],
+  [/^(.*?)econom(?:y|ics|ical|ically|ic|ists?)$/, '$1econom'],
+  [/^(.*?)strateg(?:y|ies|ic|ically|ists?)$/, '$1strateg'],
+  [/^(.*?)benefi(?:t|ts|cial|cially|ciary|ciaries)$/, '$1benefi'],
+  [/^(.*?)reliab(?:le|ly|ility)$/, '$1reli'], [/^(.*?)rely$/, '$1reli'],
+  [/^(.*?)variab(?:le|ly|ility)$/, '$1vari'], [/^(.*?)vari(?:ous|ously|ety|ation|ations|ed)$/, '$1vari'], [/^(.*?)vary$/, '$1vari']
+];
+
+/**
+ * Porter Stemmer (MIT License — Copyright (c) 2014 Titus Wormer, https://github.com/words/stemmer)
+ * 영어 파생 접미사를 표준 어간으로 환원한다.
+ */
+const VB_PORTER_STEP2 = {
+  ational: 'ate', tional: 'tion', enci: 'ence', anci: 'ance', izer: 'ize', bli: 'ble',
+  alli: 'al', entli: 'ent', eli: 'e', ousli: 'ous', ization: 'ize', ation: 'ate',
+  ator: 'ate', alism: 'al', iveness: 'ive', fulness: 'ful', ousness: 'ous',
+  aliti: 'al', iviti: 'ive', biliti: 'ble', logi: 'log'
+};
+const VB_PORTER_STEP3 = { icate: 'ic', ative: '', alize: 'al', iciti: 'ic', ical: 'ic', ful: '', ness: '' };
+const VB_P_C = '[^aeiou]';
+const VB_P_V = '[aeiouy]';
+const VB_P_CS = `(${VB_P_C}[^aeiouy]*)`;
+const VB_P_VS = `(${VB_P_V}[aeiou]*)`;
+const VB_P_GT0 = new RegExp(`^${VB_P_CS}?${VB_P_VS}${VB_P_CS}`);
+const VB_P_EQ1 = new RegExp(`^${VB_P_CS}?${VB_P_VS}${VB_P_CS}${VB_P_VS}?$`);
+const VB_P_GT1 = new RegExp(`^${VB_P_CS}?(${VB_P_VS}${VB_P_CS}){2,}`);
+const VB_P_VIS = new RegExp(`^${VB_P_CS}?${VB_P_V}`);
+const VB_P_CLIKE = new RegExp(`^${VB_P_CS}${VB_P_V}[^aeiouwxy]$`);
+const VB_P_STEP2_RE = /^(.+?)(ational|tional|enci|anci|izer|bli|alli|entli|eli|ousli|ization|ation|ator|alism|iveness|fulness|ousness|aliti|iviti|biliti|logi)$/;
+const VB_P_STEP3_RE = /^(.+?)(icate|ative|alize|iciti|ical|ful|ness)$/;
+const VB_P_STEP4_RE = /^(.+?)(al|ance|ence|er|ic|able|ible|ant|ement|ment|ent|ou|ism|ate|iti|ous|ive|ize)$/;
+
+export function vbPorterStem(value) {
+  let res = String(value || '').trim().toLowerCase();
+  if (res.length < 3 || /[^a-z]/.test(res)) return res;
+  const initY = res.charCodeAt(0) === 121;
+  if (initY) res = 'Y' + res.slice(1);
+  if (/^.+?(ss|i)es$/.test(res)) res = res.slice(0, -2);
+  else if (/^.+?[^s]s$/.test(res)) res = res.slice(0, -1);
+  let m;
+  if ((m = /^(.+?)eed$/.exec(res))) {
+    if (VB_P_GT0.test(m[1])) res = res.slice(0, -1);
+  } else if ((m = /^(.+?)(ed|ing)$/.exec(res)) && VB_P_VIS.test(m[1])) {
+    res = m[1];
+    if (/(at|bl|iz)$/.test(res)) res += 'e';
+    else if (/([^aeiouylsz])\1$/.test(res)) res = res.slice(0, -1);
+    else if (VB_P_CLIKE.test(res)) res += 'e';
+  }
+  if ((m = /^(.+?)y$/.exec(res)) && VB_P_VIS.test(m[1])) res = m[1] + 'i';
+  if ((m = VB_P_STEP2_RE.exec(res)) && VB_P_GT0.test(m[1])) res = m[1] + VB_PORTER_STEP2[m[2]];
+  if ((m = VB_P_STEP3_RE.exec(res)) && VB_P_GT0.test(m[1])) res = m[1] + VB_PORTER_STEP3[m[2]];
+  if ((m = VB_P_STEP4_RE.exec(res))) {
+    if (VB_P_GT1.test(m[1])) res = m[1];
+  } else if ((m = /^(.+?(s|t))(ion)$/.exec(res)) && VB_P_GT1.test(m[1])) {
+    res = m[1];
+  }
+  if ((m = /^(.+?)e$/.exec(res)) && (VB_P_GT1.test(m[1]) || (VB_P_EQ1.test(m[1]) && !VB_P_CLIKE.test(m[1])))) res = m[1];
+  if (/ll$/.test(res) && VB_P_GT1.test(res)) res = res.slice(0, -1);
+  if (initY) res = 'y' + res.slice(1);
+  return res;
+}
+
+/**
+ * Lawrence Philips Metaphone (MIT License — Copyright (c) 2014 Titus Wormer, https://github.com/words/metaphone)
+ * 토익 LC/RC 발음 유사 혼동 어휘(accept/except, complement/compliment, eligible/illegible 등)를 탐지한다.
+ */
+export function vbMetaphone(value) {
+  const norm = String(value || '').toUpperCase();
+  if (!norm) return '';
+  const isAlpha = (ch) => { const c = ch.charCodeAt(0); return c >= 65 && c <= 90; };
+  const isVowel = (ch) => ch === 'A' || ch === 'E' || ch === 'I' || ch === 'O' || ch === 'U';
+  const isSoft = (ch) => ch === 'E' || ch === 'I' || ch === 'Y';
+  let idx = 0;
+  const at = (off) => norm.charAt(idx + off);
+  while (at(0) && !isAlpha(at(0))) idx++;
+  if (!at(0)) return '';
+  let out = '';
+  const c0 = at(0);
+  if (c0 === 'A') { out += at(1) === 'E' ? 'E' : 'A'; idx += at(1) === 'E' ? 2 : 1; }
+  else if ((c0 === 'G' || c0 === 'K' || c0 === 'P') && at(1) === 'N') { out += 'N'; idx += 2; }
+  else if (c0 === 'W') {
+    if (at(1) === 'R') { out += 'R'; idx += 2; }
+    else if (at(1) === 'H' || isVowel(at(1))) { out += 'W'; idx += 2; }
+  } else if (c0 === 'X') { out += 'S'; idx += 1; }
+  else if (isVowel(c0)) { out += c0; idx += 1; }
+
+  while (at(0)) {
+    let skip = 1;
+    const ch = at(0);
+    const prev = at(-1);
+    const nxt = at(1);
+    if (!isAlpha(ch) || (ch === prev && ch !== 'C')) { idx += skip; continue; }
+    switch (ch) {
+      case 'B': if (prev !== 'M') out += 'B'; break;
+      case 'C':
+        if (isSoft(nxt)) { if (nxt === 'I' && at(2) === 'A') out += 'X'; else if (prev !== 'S') out += 'S'; }
+        else if (nxt === 'H') { out += 'X'; skip++; }
+        else out += 'K';
+        break;
+      case 'D':
+        if (nxt === 'G' && isSoft(at(2))) { out += 'J'; skip++; }
+        else out += 'T';
+        break;
+      case 'G':
+        if (nxt === 'H') { if (!(at(-3) === 'B' || at(-3) === 'D' || at(-3) === 'H' || at(-4) === 'H')) { out += 'F'; skip++; } }
+        else if (nxt === 'N') { if (!(!isAlpha(at(2)) || (at(2) === 'E' && at(3) === 'D'))) out += 'K'; }
+        else if (isSoft(nxt) && prev !== 'G') out += 'J';
+        else out += 'K';
+        break;
+      case 'H': if (isVowel(nxt) && !('CGPST'.includes(prev))) out += 'H'; break;
+      case 'K': if (prev !== 'C') out += 'K'; break;
+      case 'P': out += nxt === 'H' ? 'F' : 'P'; break;
+      case 'Q': out += 'K'; break;
+      case 'S':
+        if (nxt === 'I' && (at(2) === 'O' || at(2) === 'A')) out += 'X';
+        else if (nxt === 'H') { out += 'X'; skip++; }
+        else out += 'S';
+        break;
+      case 'T':
+        if (nxt === 'I' && (at(2) === 'O' || at(2) === 'A')) out += 'X';
+        else if (nxt === 'H') { out += '0'; skip++; }
+        else if (!(nxt === 'C' && at(2) === 'H')) out += 'T';
+        break;
+      case 'V': out += 'F'; break;
+      case 'W': if (isVowel(nxt)) out += 'W'; break;
+      case 'X': out += 'KS'; break;
+      case 'Y': if (isVowel(nxt)) out += 'Y'; break;
+      case 'Z': out += 'S'; break;
+      case 'F': case 'J': case 'L': case 'M': case 'N': case 'R': out += ch; break;
+    }
+    idx += skip;
+  }
+  return out;
+}
+
+/** Damerau-Levenshtein 인접 글자 자리바꿈(form/from, trail/trial 등) 포함 철자 거리 */
+export function vbDamerauDistance(a, b) {
+  const s = String(a || '').toLowerCase();
+  const t = String(b || '').toLowerCase();
+  const m = s.length;
+  const n = t.length;
+  if (Math.abs(m - n) > 2) return 3;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    let rowMin = 99;
+    for (let j = 1; j <= n; j++) {
+      const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+      let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && s[i - 1] === t[j - 2] && s[i - 2] === t[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > 2) return 3;
+  }
+  return dp[m][n];
+}
+
+/** Porter2 + 라틴 이형태 정규화 기반 파생어 공통 어간 추출 */
+export function vbDerivationalStem(word) {
+  const clean = String(word || '').trim().toLowerCase();
+  if (!clean || /\s/.test(clean) || clean.length < 4) return clean;
+  for (const [rx, rep] of VB_STEM_ALLOMORPHS) {
+    if (rx.test(clean)) {
+      const out = clean.replace(rx, rep);
+      if (out.length >= 3) return out;
+    }
+  }
+  const porter = vbPorterStem(clean);
+  if (porter && porter.length >= 4) return porter;
+  return clean;
+}
+
+/**
+ * 파생어(같은 어간)는 제외하고, 발음 유사(Metaphone) 또는 철자 유사(Damerau-Levenshtein <= 2) 함정 어휘를 찾는다.
+ * 반환: [{ wordObj, reason: '발음·철자 유사' | '발음 유사' | '철자 유사', score }]
+ */
+export function vbFindSmartConfusables(target, pool, limit = 4) {
+  if (!target || !target.word) return [];
+  const tLow = String(target.word).trim().toLowerCase();
+  if (tLow.length < 4 || /\s/.test(tLow)) return [];
+  const tStem = vbDerivationalStem(tLow);
+  const tMeta = vbMetaphone(tLow);
+  const tConsonantMeta = tMeta.replace(/^[AEIOU]/, '');
+  const hits = [];
+  const seen = new Set([tLow]);
+
+  for (let i = 0; i < (pool || []).length; i++) {
+    const c = pool[i];
+    if (!c || !c.word || c.id === target.id) continue;
+    const cLow = String(c.word).trim().toLowerCase();
+    if (cLow.length < 4 || /\s/.test(cLow) || seen.has(cLow)) continue;
+    if (Math.abs(cLow.length - tLow.length) > 2) continue;
+    // 같은 파생어군(comply/compliance 등)은 품사 파생어 표에서 다루므로 혼동 어휘에서는 제외
+    const cStem = vbDerivationalStem(cLow);
+    if (cStem === tStem || cLow.startsWith(tLow) || tLow.startsWith(cLow)) continue;
+
+    const dist = vbDamerauDistance(tLow, cLow);
+    const cMeta = vbMetaphone(cLow);
+    const phoneticSame = tMeta.length >= 3 && (cMeta === tMeta || (tConsonantMeta.length >= 3 && cMeta.replace(/^[AEIOU]/, '') === tConsonantMeta && dist <= 2));
+    if (dist > 2 && !phoneticSame) continue;
+
+    seen.add(cLow);
+    const reason = (phoneticSame && dist <= 2) ? '발음·철자 유사' : (phoneticSame ? '발음 유사' : '철자 유사');
+    const score = (phoneticSame ? 0 : 2) + dist;
+    hits.push({ wordObj: c, reason, score });
+  }
+  hits.sort((a, b) => a.score - b.score || a.wordObj.word.localeCompare(b.wordObj.word));
+  return hits.slice(0, limit);
+}
+
+/** 단어장 풀에서 같은 어간(Word Family)의 파생어를 찾아 품사별로 묶는다 */
+export function vbGroupWordFamilyByPos(target, pool, limit = 8) {
+  const empty = { n: [], v: [], adj: [], adv: [], other: [], all: [] };
+  if (!target || !target.word || /\s/.test(String(target.word).trim())) return empty;
+  const tLow = String(target.word).trim().toLowerCase();
+  const tStem = vbDerivationalStem(tLow);
+  if (!tStem || tStem.length < 4) return empty;
+
+  const matches = [];
+  const seenWords = new Set([tLow]);
+  for (let i = 0; i < (pool || []).length; i++) {
+    const c = pool[i];
+    if (!c || !c.word || c.id === target.id) continue;
+    const cLow = String(c.word).trim().toLowerCase();
+    if (/\s/.test(cLow) || seenWords.has(cLow)) continue;
+    const cStem = vbDerivationalStem(cLow);
+    const sameStem = cStem === tStem
+      || (tStem.length >= 5 && cStem.length >= 5 && (cStem.startsWith(tStem) || tStem.startsWith(cStem)) && Math.abs(cStem.length - tStem.length) <= 2);
+    if (!sameStem) continue;
+    seenWords.add(cLow);
+    matches.push(c);
+    if (matches.length >= limit) break;
+  }
+
+  for (const m of matches) {
+    const k = vbPosKind(m.pos);
+    if (k === 'n') empty.n.push(m);
+    else if (k === 'v') empty.v.push(m);
+    else if (k === 'adj') empty.adj.push(m);
+    else if (k === 'adv') empty.adv.push(m);
+    else empty.other.push(m);
+    empty.all.push(m);
+  }
+  return empty;
+}
+
+/** 접두사 + 핵심 어근(45개 토익 빈출 라틴/그리스 어근) + 접미사 해부 */
+export function vbAnalyzeEtymology(word) {
+  const clean = String(word || '').trim().toLowerCase();
+  if (!clean) return { parts: [], summary: '' };
+  if (/\s/.test(clean)) {
+    const tokens = clean.split(/\s+/);
+    return {
+      parts: tokens.map((tk, idx) => ({ role: idx === 0 ? '핵심어' : '결합어', text: tk, mean: idx === 0 ? '중심 동작·개념' : '방향·대상 연결', main: idx === 0 })),
+      summary: `${tokens.length}단어가 한 덩어리로 굳어진 토익 빈출 숙어·짝꿍 표현입니다. 단어 하나씩 끊지 말고 통째로 소리 내어 외우세요.`
+    };
+  }
+  let rem = clean;
+  let prefix = null;
+  let suffix = null;
+  for (const [p, mean] of VB_LATIN_PREFIXES) {
+    if (rem.startsWith(p) && rem.length - p.length >= 3) {
+      prefix = { role: '접두사', text: `${p}-`, mean };
+      rem = rem.slice(p.length);
+      break;
+    }
+  }
+  const afterPrefix = rem;
+  for (const [sf, mean] of VB_DERIV_SUFFIXES) {
+    if (rem.endsWith(sf) && rem.length - sf.length >= 3) {
+      suffix = { role: '접미사', text: `-${sf}`, mean };
+      rem = rem.slice(0, -sf.length);
+      break;
+    }
+  }
+  let rootHit = null;
+  for (const [rt, mean] of VB_TOEIC_ROOTS) {
+    if (rem.includes(rt) || afterPrefix.includes(rt) || (!prefix && clean.includes(rt))) {
+      rootHit = { role: '어근', text: rt, mean, main: true };
+      break;
+    }
+  }
+  if (!rootHit && rem.length >= 2) {
+    rootHit = { role: '어간', text: rem, mean: '중심 의미 뿌리', main: true };
+  }
+  const parts = [prefix, rootHit, suffix].filter(Boolean);
+  const cues = [];
+  if (prefix) cues.push(`${prefix.text}(${prefix.mean})`);
+  if (rootHit && rootHit.role === '어근') cues.push(`${rootHit.text}(${rootHit.mean})`);
+  if (suffix) cues.push(`${suffix.text}(${suffix.mean})`);
+  const summary = cues.length >= 2
+    ? `${cues.join(' + ')} 구조입니다. 앞부분으로 방향·부정을 잡고 끝 철자(${suffix ? suffix.text : '어미'})로 문장 속 품사 자리를 바로 판별하세요.`
+    : (suffix ? `끝부분 ${suffix.text}(${suffix.mean}) 형태만 봐도 토익 Part 5 빈칸의 품사 자리를 3초 안에 좁힐 수 있습니다.` : '접사 변형이 적은 기본형 어휘입니다. 전치사·목적어와 결합하는 앞뒤 덩어리(짝꿍 표현)로 기억하세요.');
+  return { parts, summary };
+}
+
+/** 예문에서 표제어 앞뒤 1~2단어를 묶어 실전 청크(덩어리 표현)로 추출 */
+export function vbExtractContextChunk(sentence, word, pos = '', ipa = '') {
+  const s = String(sentence || '').trim();
+  const hit = vbFindForm(s, word, pos, ipa);
+  if (!s || !hit) return '';
+  const before = s.slice(0, hit.index).trim().split(/\s+/).filter(Boolean).slice(-2).join(' ');
+  const after = s.slice(hit.index + hit.surface.length).replace(/^[.,;:!?)]+/, '').trim().split(/\s+/).filter(Boolean).slice(0, 2).join(' ').replace(/[.,;:!?]+$/, '');
+  return [before, hit.surface, after].filter(Boolean).join(' ').trim();
+}
+
+/** 능동 인출 모드용: 예문 속 표제어만 빈칸(______)으로 가린다 */
+export function vbMaskSentenceCloze(sentence, word, pos = '', ipa = '') {
+  const segs = vbSegments(sentence, word, pos, ipa);
+  if (!segs) return String(sentence || '');
+  return segs.map((sg) => (sg.hit ? '______' : sg.text)).join('');
+}
+
+/** 능동 인출 모드용: 뜻→영단어 떠올리기 철자 힌트 (예: c _ _ _ _ y · 6글자) */
+export function vbMaskWordHead(word) {
+  const clean = String(word || '').trim();
+  if (!clean) return '';
+  return clean.split(/\s+/).map((tok) => {
+    if (tok.length <= 2) return `${tok[0] || ''}${'_'.repeat(Math.max(0, tok.length - 1))}`;
+    return `${tok[0]} ${'_ '.repeat(tok.length - 2)}${tok[tok.length - 1]}`;
+  }).join('   ');
+}
+
+/** 토익 Part 5 품사 자리·함정·기억 상태 맞춤 학습 코칭 생성 */
+export function vbBuildToeicStudyNarrative(wordObj, familyGroup = null, fsrsCard = null, nowMs = Date.now()) {
+  if (!wordObj) return { posTitle: '', slotTip: '', uncountableTip: '', chunk: '', memoryNote: '', isWeakCard: false };
+  const wLow = String(wordObj.word || '').trim().toLowerCase();
+  const kind = vbPosKind(wordObj.pos);
+  const preps = Array.isArray(wordObj.prepositions) ? wordObj.prepositions.filter(Boolean) : [];
+  const hasFam = familyGroup && familyGroup.all && familyGroup.all.length > 0;
+
+  let posTitle = '토익 실전 문맥 포인트';
+  let slotTip = '빈칸 앞뒤의 품사 연결과 해석이 자연스럽게 맞아떨어지는지 함께 확인하세요.';
+  if (kind === 'n') {
+    posTitle = '명사 자리 판별 (관사 · 소유격 · 전치사 · 타동사 뒤)';
+    slotTip = hasFam
+      ? '관사(a/the)·소유격·형용사 뒤나 전치사 목적어 자리에 들어갑니다. 같은 어근의 동사·형용사 보기가 함께 나올 때 빈칸 뒤 전치사 유무로 명사 자리를 먼저 확정하세요.'
+      : '관사(a/the)·소유격·형용사 뒤, 또는 타동사·전치사의 목적어 자리에 놓입니다. 복합명사(명사+명사) 앞자리로 쓰이는지도 예문에서 눈여겨보세요.';
+  } else if (kind === 'v') {
+    posTitle = '동사 자리 판별 (주어 수일치 · 능동/수동태 · 전치사 결합)';
+    slotTip = preps.length > 0
+      ? `빈칸 뒤에 목적어가 바로 오는지, 짝꿍 전치사(${preps.slice(0, 2).join(', ')})와 함께 쓰이는지 구별하는 문제가 자주 출제됩니다. 주어와의 능동·수동 관계도 함께 확인하세요.`
+      : '문장에 본동사가 없다면 시제·수일치 동사 자리이고, 이미 본동사가 있다면 분사(-ing/p.p.)나 to부정사 자리입니다. 뒤에 목적어 명사가 바로 오면 능동, 전치사구만 남으면 수동일 가능성이 높습니다.';
+  } else if (kind === 'adj') {
+    posTitle = '형용사 자리 판별 (명사 앞 수식 · 2형식/5형식 보어)';
+    slotTip = '관사와 명사 사이(a + 빈칸 + 명사) 또는 be / become / remain / find + 목적어 뒤 보어 자리에 정답이 됩니다. 해석이 부사처럼 느껴져도 보어 자리에는 -ly 부사가 아닌 형용사를 골라야 합니다.';
+  } else if (kind === 'adv') {
+    posTitle = '부사 자리 판별 (동사 · 형용사 · 분사 수식)';
+    slotTip = '완전한 문장 성분 사이(특히 조동사 + 빈칸 + 동사원형, be + 빈칸 + p.p./-ing, 형용사 앞)에 들어가 의미를 정교하게 꾸며 줍니다. 명사는 직접 수식할 수 없다는 점이 핵심입니다.';
+  } else if (/\s/.test(wLow)) {
+    posTitle = '숙어 · 전치사구 결합 포인트';
+    slotTip = '토익 Part 5·6에서 빈칸 앞뒤 단어 하나를 비워 두고 고정 결합을 묻습니다. 뜻만 외우지 말고 뒤에 명사(구)가 오는지 절(주어+동사)이 오는지까지 묶어서 익히세요.';
+  }
+
+  const uncountableTip = VB_UNCOUNTABLE.has(wLow)
+    ? `주의(불가산 명사): '${wordObj.word}'는 셀 수 없는 명사입니다. 앞에 부정관사 a/an을 붙이거나 끝에 복수형 -s를 붙인 보기는 토익 단골 오답 함정입니다.`
+    : '';
+
+  const chunk = vbExtractContextChunk(wordObj.exampleEn, wordObj.word, wordObj.pos, wordObj.ipa);
+
+  let memoryNote = '';
+  let isWeakCard = false;
+  if (fsrsCard && Number(fsrsCard.reps) > 0) {
+    const lapses = Number(fsrsCard.lapses) || 0;
+    const stab = Math.round((Number(fsrsCard.stability) || 0) * 10) / 10;
+    const elapsed = fsrsCard.lastReview ? Math.max(0, (nowMs - Number(fsrsCard.lastReview)) / 86400000) : 0;
+    const rPct = stab > 0 ? Math.round(Math.pow(1 + (Math.pow(0.9, 1 / -0.1542) - 1) * elapsed / stab, -0.1542) * 100) : null;
+    if (lapses >= 3) {
+      isWeakCard = true;
+      memoryNote = `반복 오답 주의(${lapses}회 다시 외움): 단어만 단독으로 보면 또 잊기 쉽습니다. 상단 '예문 빈칸 추론' 모드로 바꾸고 짝꿍 표현을 소리 내어 읽으며 기억 고리를 만드세요.`;
+    } else if (rPct != null) {
+      memoryNote = `기억 추정 유지율 ${rPct}% · 기억 안정도 약 ${stab < 1 ? '하루 미만' : `${stab}일`} (${fsrsCard.reps}회 학습)`;
+    }
+  }
+
+  return { posTitle, slotTip, uncountableTip, chunk, memoryNote, isWeakCard };
+}

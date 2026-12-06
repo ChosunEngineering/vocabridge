@@ -101,3 +101,19 @@ html.dark .vb-rp-back{color:#7090E6}
 @media print{.vb-pr{padding:0;border-radius:0}.vb-pr-opts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .vb-g-urow.thin{opacity:.55}
 .vb-rp-more{width:100%}
+.vb-rp-diag-box{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:14px;background:#F7F8FA;border:1px solid #E4E6EA}
+.vb-rp-diag-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:768px){.vb-rp-diag-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vb-rp-diag-metrics > div{display:flex;flex-direction:column;gap:2px}
+.vb-rp-diag-metrics span{font-size:11.5px;font-weight:700;color:#6F7581}
+.vb-rp-diag-metrics b{font-size:17px;font-weight:900;color:#17191E;font-variant-numeric:tabular-nums}
+.vb-rp-diag-metrics small{font-size:11.5px;color:#8A909B}
+.vb-rp-diag-rx{font-size:13px;line-height:1.55;color:#282C33;padding-top:8px;border-top:1px solid #E4E6EA}
+.vb-rp-diag-rx b{color:#3258C4;font-weight:800}
+.vb-rp-trend{font-weight:800}
+.vb-rp-trend.up{color:#227A54}
+.vb-rp-trend.down{color:#C23D32}
+html.dark .vb-rp-diag-box{background:#1C1F25;border-color:#2A2D34}
+html.dark .vb-rp-diag-metrics b{color:#F0F1F3}
+html.dark .vb-rp-diag-rx{color:#CED2D8;border-color:#2A2D34}
+html.dark .vb-rp-diag-rx b{color:#8BA7F0}
