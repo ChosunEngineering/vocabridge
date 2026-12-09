@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#17191E" />
   <link rel="icon" href="student/icon-192.png" />
   <style>
-    :root { --bg: #f6f7f9; --card: #ffffff; --ink: #17191e; --sub: #5b6472; --line: #e4e7ec; --accent: #059669; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --card: #171a20; --ink: #f2f4f7; --sub: #a0a8b6; --line: #2a2f38; } }
+    :root { --bg: #f6f7f9; --card: #ffffff; --ink: #17191e; --sub: #5b6472; --line: #e4e7ec; --accent: #3258C4; --banner-bg: #f3f6fc; --banner-line: #c9d6f5; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --card: #171a20; --ink: #f2f4f7; --sub: #a0a8b6; --line: #2a2f38; --banner-bg: #1a2030; --banner-line: #324673; } }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink);
       font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif; }
@@ -25,15 +25,45 @@
     a.card span { color: var(--sub); font-size: 13px; }
     a.card i { margin-left: auto; font-style: normal; color: var(--sub); font-size: 18px; }
     footer { margin-top: 20px; color: var(--sub); font-size: 12px; text-align: center; }
+    .inapp { margin: 0 0 16px; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--banner-line); background: var(--banner-bg); font-size: 13px; line-height: 1.55; word-break: keep-all; }
+    .inapp[hidden] { display: none; }
+    .inapp strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+    .inapp b { color: var(--accent); }
+    .inapp button { margin-top: 9px; min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
   <main>
     <h1>VocaBridge</h1>
     <p class="lead">토익 어휘·문법 학습. Google 계정으로 바로 시작할 수 있습니다.</p>
+    <div id="vb-root-inapp" class="inapp" role="status" hidden>
+      <strong>앱 안 화면에서는 Google 로그인이 막힐 수 있어요</strong>
+      <span>카카오톡 등 앱 안 화면에서는 오른쪽 위 메뉴(<b>⋮</b> 또는 <b>⋯</b>)에서 <b>다른 브라우저로 열기</b>(Safari · Chrome)를 눌러 열어 주세요.</span><br />
+      <button id="vb-root-copy-url" type="button">현재 링크 복사</button>
+    </div>
     <a class="card" href="student/"><img src="student/icon-192.png" alt="" /><div><b>학생으로 시작</b><span>오늘의 학습 · 단어 · 문법 · 받은 시험</span></div><i>→</i></a>
     <a class="card" href="tutor/"><img src="tutor/icon-192.png" alt="" /><div><b>선생님으로 시작</b><span>단어장 · 출제 · 결과 분석 · 학생 초대</span></div><i>→</i></a>
-    <footer>VocaBridge v10.5</footer>
+    <footer>VocaBridge v11.2</footer>
   </main>
+  <script>
+    (function () {
+      var ua = (navigator && navigator.userAgent) || '';
+      if (/KAKAOTALK|NAVER\(inapp|\bNAVER\b|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|Snapchat|TikTok|BytedanceWebview|;\s*wv\)/i.test(ua)) {
+        var box = document.getElementById('vb-root-inapp');
+        if (box) box.hidden = false;
+      }
+      var btn = document.getElementById('vb-root-copy-url');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var href = location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(href).then(function () { btn.textContent = '링크가 복사되었어요'; });
+          } else {
+            window.prompt('아래 주소를 복사해 Safari 또는 Chrome에서 열어 주세요.', href);
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

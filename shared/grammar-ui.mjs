@@ -406,11 +406,11 @@ function vbTagSentencePos(sentence) {
 function vbRenderPosDiagramHtml(sentence) {
   const toks = vbTagSentencePos(sentence);
   if (!toks.length) return '';
-  const engineTag = (typeof window !== 'undefined' && typeof window.nlp === 'function') ? 'compromise 엔진 활성' : '기본 품사 엔진';
+  const engineTag = (typeof window !== 'undefined' && typeof window.nlp === 'function') ? '정밀 품사 분석' : '기본 품사 분석';
   const styleMap = {
     noun: 'background:#17191E;color:#fff;',
     pron: 'background:#334155;color:#fff;',
-    verb: 'background:#059669;color:#fff;',
+    verb: 'background:#3258C4;color:#fff;',
     adj: 'background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;',
     adv: 'background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;',
     prep: 'background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;',
@@ -435,7 +435,7 @@ function vbRenderPosDiagramHtml(sentence) {
   return `
     <div class="vb-pos-diagram" style="padding:12px 14px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;display:flex;flex-direction:column;gap:10px;">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-        <span style="font-size:11px;font-weight:800;color:#065F46;">실시간 품사 분해 & 수식 도식</span>
+        <span style="font-size:11px;font-weight:800;color:#3258C4;">실시간 품사 분해 & 수식 도식</span>
         <span style="font-size:10px;font-weight:700;color:#64748B;">${engineTag}</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;">
@@ -668,8 +668,8 @@ function renderStep0View() {
   const chipStyle = (role) => {
     const map = {
       s: 'background:#17191E;color:#fff;',
-      v: 'background:#059669;color:#fff;',
-      o: 'background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;',
+      v: 'background:#3258C4;color:#fff;',
+      o: 'background:#EEF2FB;color:#244293;border:1px solid #C9D6F5;',
       m: 'background:#F1F5F9;color:#334155;border:1px solid #CBD5E1;',
       c: 'background:#FFFBEB;color:#92400E;border:1px solid #FDE68A;'
     };
@@ -865,17 +865,17 @@ function renderStep0View() {
         ${vbRenderPosDiagramHtml(state.step0Sandbox || 'The regional manager carefully reviewed the quarterly report before Friday.')}
       </div>
 
-      <!-- ⑥ 코퍼스 단계별 어휘 적층 (NGSL 기초 → TSL 토익 핵심 → BSL 비즈니스) -->
+      <!-- ⑥ 필수·토익·비즈니스 단계별 단어 학습 -->
       <div class="vb-g-card">
         <div class="vb-s0-sec-head">
-          <span class="vb-s0-badge">⑥ 어휘 적층 연계</span>
-          <h3>기본기 문법과 함께 코퍼스 단계별 어휘를 쌓아 올리세요</h3>
-          <p>학술 코퍼스 NGSL(기초 필수) → TSL(토익 전용) → BSL(비즈니스) 순으로 단어장 학습을 바로 시작할 수 있습니다.</p>
+          <span class="vb-s0-badge">⑥ 단계별 단어 연계</span>
+          <h3>기본기 문법과 함께 필수·토익·비즈니스 단계별 단어를 쌓아 올리세요</h3>
+          <p>기초 필수 → 토익 핵심 → 비즈니스 실무 순서로 단어장 학습을 바로 시작할 수 있습니다.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" data-corpus-tier-study="ngsl" class="vb-g-btn is-on">NGSL 기초 필수 (1,716단어) 학습 →</button>
-          <button type="button" data-corpus-tier-study="tsl" class="vb-g-btn">TSL 토익 핵심 (718단어) →</button>
-          <button type="button" data-corpus-tier-study="bsl" class="vb-g-btn">BSL 비즈니스 (1,028단어) →</button>
+          <button type="button" data-corpus-tier-study="ngsl" class="vb-g-btn is-on">기초 필수 (1,716단어) 학습 →</button>
+          <button type="button" data-corpus-tier-study="tsl" class="vb-g-btn">토익 핵심 (718단어) →</button>
+          <button type="button" data-corpus-tier-study="bsl" class="vb-g-btn">비즈니스 실무 (1,028단어) →</button>
         </div>
       </div>
     </div>
@@ -1052,6 +1052,10 @@ function startGrammarMockTimer() {
   grammarMockTimer = setInterval(() => {
     const cur = state.grammarSession;
     if (!cur || cur !== ss || cur.finishedAt) { stopGrammarMockTimer(); return; }
+    if (typeof document !== 'undefined' && document.getElementById('vb-exit')) {
+      cur.startedAt += 1000;
+      return;
+    }
     const left = grammarMockLeftSec(cur);
     const el = document.getElementById('vb-g-timer');
     if (el) {
@@ -1117,9 +1121,9 @@ function renderGrammarSessionHead(ss) {
   `;
 }
 
-// v10.6: 4지선다 뒤 5번째 선지 '모름' (오답 처리). attrs = 기존 보기와 같은 data-* 속성
+// v10.6: 4지선다 뒤 5번째 선지 '모름' (오답 · 복습 등록). attrs = 기존 보기와 같은 data-* 속성
 function grammarDontKnowBtn(attrs, n, cls, disabled) {
-  return `<button type="button" class="vb-g-opt vb-g-opt-dk ${cls || ''}" ${attrs} ${disabled ? 'disabled' : ''} aria-label="${n}번 모름 (오답 처리)"><kbd>${n}</kbd><span>모름</span><em>오답 처리</em></button>`;
+  return `<button type="button" class="vb-g-opt vb-g-opt-dk ${cls || ''}" ${attrs} ${disabled ? 'disabled' : ''} aria-label="${n}번 모름 (오답 · 복습 등록)"><kbd>${n}</kbd><span>모름</span><em>오답 · 복습 등록</em></button>`;
 }
 
 function renderGrammarSessionQuestion(ss) {
@@ -1171,8 +1175,8 @@ function renderGrammarSessionQuestion(ss) {
           <button type="button" class="vb-g-btn" data-gs-prev ${ss.pos === 0 ? 'disabled' : ''}>이전</button>
           <button type="button" class="vb-study-reveal vb-g-next" data-gs-next>${last ? '제출하고 채점' : (chosen != null ? '다음 문제' : '건너뛰기')} <kbd>Enter</kbd></button>
         </div>
-        <p class="vb-study-dock-hint">해설은 채점 후에 보여 드려요 · 숫자 키 1~5로 고르기 (5 = 모름)</p>
-      ` : '<p class="vb-study-dock-hint">숫자 키 1~5로도 고를 수 있어요 (5 = 모름, 오답 처리)</p>'}
+        <p class="vb-study-dock-hint">해설은 채점 후에 보여 드려요 · 숫자 키 1~5로 고르기 (5 = 모름 · 오답 및 복습 등록)</p>
+      ` : '<p class="vb-study-dock-hint">숫자 키 1~5로도 고를 수 있어요 (5 = 모름 · 오답 및 복습 등록)</p>'}
     </div>
   `;
 }
@@ -1593,7 +1597,7 @@ function renderGrammarLab() {
         <p>${GRAMMAR_UNITS.length}단원 · ${totalItems}문항</p>
       </div>
       <div class="vb-g-sidebtns">
-        <button type="button" class="vb-g-sidebtn${!inSession && view === 'step0' ? ' on' : ''}" data-grammar-view="step0" style="${!inSession && view === 'step0' ? '' : 'border-color:#059669;color:#065F46;'}">Step 0 · 기본기 8강</button>
+        <button type="button" class="vb-g-sidebtn${!inSession && view === 'step0' ? ' on' : ''}" data-grammar-view="step0" style="${!inSession && view === 'step0' ? '' : 'border-color:#3258C4;color:#3258C4;'}">Step 0 · 기본기 8강</button>
         <button type="button" class="vb-g-sidebtn${!inSession && view === 'home' ? ' on' : ''}" data-grammar-home>학습 현황</button>
         <button type="button" class="vb-g-sidebtn" data-grammar-start="mock">실전 모의 30문항</button>
         <button type="button" class="vb-g-review" data-grammar-start="review" ${counts.total ? '' : 'disabled'}>
@@ -1838,7 +1842,7 @@ function renderGrammarResultRow(d) {
       <span class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-sm font-black ${wrong ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}" aria-label="${wrong ? '오답' : '정답'}">${wrong ? '✕' : '✓'}</span>
       <div class="min-w-0 flex-1">
         <p class="text-[15px] font-bold text-slate-900 leading-relaxed">${grammarSentenceHtml(d.word, d.correctAnswer)}</p>
-        <p class="text-sm text-slate-500 mt-1">${wrong ? `${d.userAns && d.userAns !== '(미응답)' ? `<s class="text-rose-500">${esc(d.userAns)}</s> → ` : '미응답 · 정답 '}<strong class="text-slate-900">${esc(d.correctAnswer)}</strong>` : esc(unit ? `${unit.code} ${unit.title}` : '')}</p>
+        <p class="text-sm text-slate-500 mt-1">${wrong ? `${vbIsDontKnow(String(d.userAns || '').trim()) ? '모름 선택 · 정답 ' : (d.userAns && d.userAns !== '(미응답)' ? `<s class="text-rose-500">${esc(d.userAns)}</s> → ` : '미응답 · 정답 ')}<strong class="text-slate-900">${esc(d.correctAnswer)}</strong>` : esc(unit ? `${unit.code} ${unit.title}` : '')}</p>
         ${wrong && exp ? `<p class="text-sm text-slate-600 mt-1 leading-relaxed">${esc(exp)}</p>` : ''}
         ${wrong && unit ? `<p class="text-xs text-slate-400 mt-1">${esc(unit.code)} ${esc(unit.title)}</p>` : ''}
       </div>

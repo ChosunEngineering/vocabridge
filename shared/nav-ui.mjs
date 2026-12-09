@@ -178,6 +178,34 @@ function vbNavOnClick(e) {
   if (studyBtn) { vbPeekStudy(studyBtn.getAttribute('data-peek-study')); return; }
   const exitAct = t.closest('[data-exit-act]');
   if (exitAct) { vbNavExitAction(exitAct.getAttribute('data-exit-act')); return; }
+  const cueBtn = t.closest('[data-study-cue]');
+  if (cueBtn) {
+    state.studyCueMode = cueBtn.getAttribute('data-study-cue') || 'word';
+    state.studyRecall = true;
+    state.studyRevealedId = null;
+    if (typeof saveState === 'function') saveState();
+    if (typeof render === 'function') render();
+    return;
+  }
+  const qBtn = t.closest('[data-study-queue]');
+  if (qBtn) {
+    vbApplyStudyQueuePreset(qBtn.getAttribute('data-study-queue') || 'all');
+    return;
+  }
+  const miniBtn = t.closest('[data-mini-cloze-pick]');
+  if (miniBtn) {
+    const wid = miniBtn.getAttribute('data-mini-word') || '';
+    const pick = miniBtn.getAttribute('data-mini-cloze-pick') || '';
+    const ans = miniBtn.getAttribute('data-mini-ans') || '';
+    if (!state.studyMiniQuiz) state.studyMiniQuiz = {};
+    state.studyMiniQuiz[wid] = pick;
+    if (pick && pick !== ans && Array.isArray(state.starredIds) && wid && !state.starredIds.includes(wid)) {
+      state.starredIds.push(wid);
+      if (typeof saveState === 'function') saveState();
+    }
+    if (typeof render === 'function') render();
+    return;
+  }
   if (t.id === 'vb-peek' || t.id === 'vb-exit') { vbNavCloseTop(); }
 }
 
@@ -533,4 +561,225 @@ function vbApplyViewportProfile(shouldRerender) {
     }
   }
   return prof;
+}
+
+// ---------------------------------------------------------------- v11.2 단어 학습창 학습효과 고도화 (능동 인출 3모드 · 품사 파생어 대조 · 발음/철자 혼동 · 실전 1문항 체크)
+function vbApplyStudyQueuePreset(mode) {
+  if (typeof stopAutoPlay === 'function') stopAutoPlay();
+  const fsrs = typeof getFsrsMap === 'function' ? getFsrsMap() : {};
+  const now = Date.now();
+  let ids = [];
+  if (mode === 'lowR') {
+    const dueOrLearned = (state.words || [])
+      .filter((w) => w && fsrs[w.id])
+      .map((w) => ({ id: w.id, r: typeof calcRetrievability === 'function' ? (calcRetrievability(fsrs[w.id], now) ?? 50) : 50, dueAt: Number(fsrs[w.id].dueAt) || 0 }))
+      .sort((a, b) => a.r - b.r || a.dueAt - b.dueAt);
+    ids = dueOrLearned.map((x) => x.id);
+    if (!ids.length) {
+      if (typeof showToast === 'function') showToast('아직 학습 기록이 있는 단어가 없어 전체 단어로 시작합니다.', 'info');
+      ids = (state.words || []).map((w) => w.id);
+      mode = 'all';
+    }
+  } else if (mode === 'weak') {
+    const set = new Set([...(state.starredIds || []), ...(state.fuzzyIds || [])]);
+    (state.words || []).forEach((w) => {
+      if (w && fsrs[w.id] && Number(fsrs[w.id].lapses) >= 2) set.add(w.id);
+    });
+    ids = (state.words || []).filter((w) => w && set.has(w.id)).map((w) => w.id);
+    if (!ids.length) {
+      if (typeof showToast === 'function') showToast('아직 오답·별표로 모인 단어가 없습니다.', 'info');
+      return;
+    }
+  } else if (mode === 'unseen') {
+    ids = (state.words || []).filter((w) => w && !fsrs[w.id] && !(state.masteredIds || []).includes(w.id)).map((w) => w.id);
+    if (!ids.length) {
+      if (typeof showToast === 'function') showToast('모든 단어를 한 번 이상 학습했습니다.', 'info');
+      return;
+    }
+  } else {
+    ids = (state.words || []).map((w) => w.id);
+  }
+  state.studyQueueMode = mode;
+  state.studyListIds = ids;
+  state.studyIndex = 0;
+  state.studyRevealedId = null;
+  if (typeof saveState === 'function') saveState();
+  if (typeof render === 'function') render();
+}
+
+function vbRenderStudyCueBar() {
+  const cue = state.studyCueMode || 'word';
+  const qMode = state.studyQueueMode || 'all';
+  const cues = [
+    ['word', '영단어 → 뜻'],
+    ['cloze', '예문 빈칸 추론'],
+    ['meaning', '뜻 → 영단어']
+  ];
+  const queues = [
+    ['all', '전체 순서'],
+    ['lowR', '잊기 직전 순'],
+    ['weak', '오답 · 별표'],
+    ['unseen', '안 본 새 단어']
+  ];
+  return `
+    <div class="vb-cue-bar max-w-5xl mx-auto" aria-label="능동 인출 방식 및 복습 순서">
+      <div class="vb-cue-seg" role="group" aria-label="떠올리기 단서 선택">
+        ${cues.map(([k, label]) => `<button type="button" data-study-cue="${k}" aria-pressed="${cue === k}" class="${cue === k ? 'on' : ''}">${label}</button>`).join('')}
+      </div>
+      <div class="vb-queue-chips" role="group" aria-label="학습 단어 정렬">
+        ${queues.map(([k, label]) => `<button type="button" data-study-queue="${k}" aria-pressed="${qMode === k}" class="${qMode === k ? 'on' : ''}">${label}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function vbRenderStudyMaskedHead(w, revealed) {
+  const cue = state.studyCueMode || 'word';
+  if (revealed || cue === 'word') return null;
+  if (cue === 'meaning') {
+    return `<p class="vb-masked-word" aria-label="철자 힌트">${esc(vbMaskWordHead(w.word))} <span class="text-xs font-sans font-bold text-slate-400">(${String(w.word || '').replace(/\s+/g, '').length}자)</span></p>`;
+  }
+  return `<p class="vb-masked-word" aria-label="예문 빈칸 추론 중">______ <span class="text-xs font-sans font-bold text-slate-400">(예문 속 알맞은 어휘 떠올리기)</span></p>`;
+}
+
+function vbRenderStudyAnswerPrompt(w, revealed) {
+  const cue = state.studyCueMode || 'word';
+  if (revealed) return null;
+  if (cue === 'meaning') {
+    return `
+      <div class="vb-study-answer vb-study-answer-hidden">
+        <p class="vb-study-meaning">${esc(w.meaning)}</p>
+        <p class="vb-study-prompt mt-1">위 뜻에 맞는 영어 단어를 철자 힌트를 보고 먼저 떠올려 보세요</p>
+      </div>
+    `;
+  }
+  if (cue === 'cloze') {
+    const maskedEn = w.exampleEn ? vbMaskSentenceCloze(w.exampleEn, w.word, w.pos, w.ipa) : '';
+    return `
+      <div class="vb-study-answer vb-study-answer-hidden">
+        <p class="vb-study-prompt">토익 Part 5처럼 빈칸에 들어갈 단어를 문맥으로 추론해 보세요</p>
+        ${maskedEn ? `<p class="vb-study-example-en">${esc(maskedEn)}</p>` : `<p class="vb-study-meaning">${esc(w.meaning)}</p>`}
+        ${w.exampleKo ? `<p class="vb-study-example-ko mt-1">${esc(w.exampleKo)}</p>` : ''}
+      </div>
+    `;
+  }
+  return null;
+}
+
+function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
+  if (!revealed) {
+    return `
+      <div class="vb-study-card vb-study-details vb-study-details-locked">
+        <p>정답을 확인하면 토익 Part 5 품사 자리 해설, 품사별 파생어 대조표, 발음·철자 혼동 어휘, 1문항 실전 체크가 열립니다.</p>
+        ${note ? `<p class="vb-study-note-preview"><strong>내 메모</strong> ${esc(note)}</p>` : ''}
+      </div>
+    `;
+  }
+  const pool = state.words || [];
+  const fsrsCard = typeof getFsrsMap === 'function' ? getFsrsMap()[w.id] : null;
+  const famGroup = vbGroupWordFamilyByPos(w, pool, 8);
+  const ety = vbAnalyzeEtymology(w.word);
+  const confHits = vbFindSmartConfusables(w, pool, 4);
+  const coach = vbBuildToeicStudyNarrative(w, famGroup, fsrsCard, Date.now());
+
+  const seedRand = typeof grammarSeedRandom === 'function' ? grammarSeedRandom(`study:${w.id}`) : Math.random;
+  const miniCloze = vbBuildClozeItem(w, pool, { confusables: confHits.map((x) => x.wordObj), random: seedRand });
+  const pickedMini = (state.studyMiniQuiz && state.studyMiniQuiz[w.id]) || '';
+
+  const posBuckets = [
+    ['명사', famGroup.n],
+    ['동사', famGroup.v],
+    ['형용사', famGroup.adj],
+    ['부사', famGroup.adv]
+  ].filter(([, arr]) => arr && arr.length > 0);
+
+  return `
+    <div class="vb-study-card vb-study-details">
+      <section>
+        <h3>토익 Part 5 자리 · 문맥 해설</h3>
+        <div class="vb-pos-coach">
+          <b class="hd">${esc(coach.posTitle)}</b>
+          <p>${esc(coach.slotTip)}</p>
+          ${w.grammar ? `<p>${esc(w.grammar)}</p>` : ''}
+          ${coach.uncountableTip ? `<div class="vb-pos-warn">${esc(coach.uncountableTip)}</div>` : ''}
+          ${coach.chunk ? `<div class="vb-chunk-box"><span>실전 덩어리 표현:</span><strong>${esc(coach.chunk)}</strong></div>` : ''}
+          ${grammarUnit ? `<button type="button" data-jump-grammar="${grammarUnit.id}" class="vb-study-link mt-1"><span>${grammarUnit.code} ${esc(grammarUnit.title)} 문법 단원 바로가기</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>` : ''}
+        </div>
+        ${coach.memoryNote ? `<p class="vb-mem-note ${coach.isWeakCard ? 'weak' : ''} mt-2">${esc(coach.memoryNote)}</p>` : ''}
+      </section>
+
+      ${(w.prepositions && w.prepositions.length > 0) ? `
+      <section>
+        <h3>함께 외울 짝꿍 표현</h3>
+        <div class="flex flex-wrap gap-1.5">
+          ${w.prepositions.map((p) => `<span class="vb-study-chip">${esc(p)}</span>`).join('')}
+        </div>
+      </section>` : ''}
+
+      <section>
+        <h3>어원 · 품사별 파생어 대조</h3>
+        ${ety.parts.length > 0 ? `
+          <div class="vb-study-morph">
+            ${ety.parts.map((pt) => `<div class="${pt.main ? 'main' : ''}"><strong>${esc(pt.text)}</strong><span>${esc(pt.role)} · ${esc(pt.mean)}</span></div>`).join('<em>+</em>')}
+          </div>
+          ${ety.summary ? `<p class="vb-study-body mt-1.5">${esc(ety.summary)}</p>` : ''}
+        ` : ''}
+        ${posBuckets.length > 0 ? `
+          <div class="vb-fam-table">
+            ${posBuckets.map(([posName, list]) => `
+              <div class="vb-fam-cell">
+                <span class="pos">${posName} 파생어</span>
+                <div class="items">
+                  ${list.map((fw) => `<button type="button" data-peek-word="${fw.id}" data-peek-from="${w.id}" data-peek-kind="family" class="vb-study-chip vb-study-chip-btn">${esc(fw.word)}</button>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        ${(w.synonyms && w.synonyms.length > 0) ? `
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            ${w.synonyms.slice(0, 4).map((s) => `<span class="vb-study-chip vb-study-chip-quiet">유의어 · ${esc(s)}</span>`).join('')}
+          </div>
+        ` : ''}
+      </section>
+
+      <section>
+        <h3>발음 · 철자 혼동 주의 어휘</h3>
+        ${confHits.length > 0 ? `
+          <div class="vb-study-conf">
+            ${confHits.map(({ wordObj: cw, reason }) => `<button type="button" data-peek-word="${cw.id}" data-peek-from="${w.id}" data-peek-kind="conf"><strong>${esc(cw.word)}<i class="vb-conf-tag">${esc(reason)}</i></strong><span>${esc(cw.meaning)}</span></button>`).join('')}
+          </div>
+        ` : '<p class="vb-study-body vb-study-muted">발음이나 철자가 비슷해 시험에서 헷갈릴 만한 단어가 적습니다.</p>'}
+      </section>
+
+      ${miniCloze ? `
+      <section>
+        <h3>바로 확인 (Part 5 실전 빈칸)</h3>
+        <div class="vb-mini-quiz">
+          <p class="vb-mini-q">${esc(vbMaskSentenceCloze(w.exampleEn, w.word, w.pos, w.ipa))}</p>
+          <div class="vb-mini-opts">
+            ${miniCloze.options.map((opt, idx) => {
+              let cls = 'vb-mini-opt';
+              if (pickedMini) {
+                if (opt === miniCloze.answer) cls += ' ok';
+                else if (opt === pickedMini) cls += ' bad';
+              }
+              return `<button type="button" class="${cls}" data-mini-word="${w.id}" data-mini-ans="${esc(miniCloze.answer)}" data-mini-cloze-pick="${esc(opt)}">(${['A', 'B', 'C', 'D'][idx] || idx + 1}) ${esc(opt)}</button>`;
+            }).join('')}
+            <button type="button" class="vb-mini-opt dk ${pickedMini === VB_DONT_KNOW ? 'bad' : ''}" data-mini-word="${w.id}" data-mini-ans="${esc(miniCloze.answer)}" data-mini-cloze-pick="${VB_DONT_KNOW}">${VB_DONT_KNOW} (오답 · 복습 등록)</button>
+          </div>
+          ${pickedMini ? `<p class="vb-mini-fb ${pickedMini === miniCloze.answer ? 'ok' : 'bad'}">${pickedMini === miniCloze.answer ? `정답입니다! 문맥 속 형태 '${miniCloze.answer}'까지 정확히 잡았습니다.` : (pickedMini === VB_DONT_KNOW ? `모름 선택 — 정답은 '${miniCloze.answer}'입니다. 복습 별표에 등록했습니다.` : `오답입니다. 문맥상 정답은 '${miniCloze.answer}'입니다. 복습 별표에 등록했습니다.`)}</p>` : ''}
+        </div>
+      </section>` : ''}
+
+      <section>
+        <h3>받아쓰기</h3>
+        ${typeof renderDictationTrainer === 'function' ? renderDictationTrainer(w) : ''}
+      </section>
+      <section>
+        <div class="vb-note-head"><h3>내 메모</h3><span id="study-note-saved" class="vb-note-saved" aria-live="polite">저장됨</span></div>
+        <input id="study-word-note-input" data-note-word-id="${w.id}" type="text" value="${esc(note)}" placeholder="이 단어만의 연상법이나 암기 포인트를 적어 두세요 (자동 저장)" class="vb-study-note" />
+      </section>
+    </div>
+  `;
 }

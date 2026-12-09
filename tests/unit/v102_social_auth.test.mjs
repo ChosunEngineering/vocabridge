@@ -43,11 +43,14 @@ test('strip OAuth params keeps other query values', () => {
   assert.equal(vbStripOAuthParams({ pathname: '/tutor/', search: '', hash: '#study' }), '/tutor/#study');
 });
 
-test('error messages cover Kakao email consent, redirect, cancel, expiry', () => {
+test('error messages cover Kakao email consent, redirect, in-app block, cancel, expiry in plain Korean', () => {
   assert.match(vbOAuthErrorMessage('KOE205 account_email', 'kakao'), /이메일 동의/);
-  assert.match(vbOAuthErrorMessage('redirect_uri mismatch', 'google'), /Redirect URL/);
+  assert.match(vbOAuthErrorMessage('redirect_uri mismatch', 'google'), /연결 주소|설정 확인/);
+  assert.match(vbOAuthErrorMessage('403 disallowed_useragent', 'google'), /다른 브라우저/);
   assert.match(vbOAuthErrorMessage('access_denied', 'google'), /취소/);
   assert.match(vbOAuthErrorMessage('flow state expired', 'kakao'), /다시 한 번/);
+  const fallback = vbOAuthErrorMessage('raw internal stack trace xyz', 'google');
+  assert.ok(!fallback.includes('xyz') && !/Supabase|Redirect URL/i.test(fallback));
 });
 
 test('code exchange posts auth_code + code_verifier and surfaces server errors', async () => {

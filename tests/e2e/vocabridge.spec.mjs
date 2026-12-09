@@ -15,7 +15,7 @@ test.describe('VocaBridge V3 E2E', () => {
     await page.locator('#open-sync-modal-btn').click({ force: true }).catch(() => {});
     const inviteInput = page.locator('#sync-invite-code');
     if (await inviteInput.count()) {
-      await expect(inviteInput).toHaveAttribute('maxlength', '16');
+      await expect(inviteInput).toHaveAttribute('maxlength', '200');
     }
   });
 

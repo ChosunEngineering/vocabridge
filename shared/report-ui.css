@@ -48,6 +48,10 @@
 .vb-rp-words{display:flex;flex-wrap:wrap;gap:6px}
 .vb-rp-words span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;background:#F7F8F9;box-shadow:inset 0 0 0 1px #E4E6EA;font-size:13px;color:#17191E}
 .vb-rp-words em{font-style:normal;font-size:11px;font-weight:800;color:#C23D32}
+.vb-rp-dk-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#EEF2FB;border:1px solid #C9D6F5;color:#3258C4;font-size:11px;font-weight:800}
+.vb-rp-dk-tag{display:inline-block;margin-left:3px;padding:1px 5px;border-radius:4px;background:#F0F2F5;color:#535965;font-style:normal;font-size:10px;font-weight:800;vertical-align:1px}
+html.dark .vb-rp-dk-pill{background:#1E2942;border-color:#324673;color:#8BA7F0}
+html.dark .vb-rp-dk-tag{background:#2A2E37;color:#CED2D8}
 .vb-rp-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (min-width:640px){.vb-rp-kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .vb-rp-kv > div{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:#F7F8F9}
@@ -97,3 +101,19 @@ html.dark .vb-rp-back{color:#7090E6}
 @media print{.vb-pr{padding:0;border-radius:0}.vb-pr-opts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .vb-g-urow.thin{opacity:.55}
 .vb-rp-more{width:100%}
+.vb-rp-diag-box{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:14px;background:#F7F8FA;border:1px solid #E4E6EA}
+.vb-rp-diag-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:768px){.vb-rp-diag-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vb-rp-diag-metrics > div{display:flex;flex-direction:column;gap:2px}
+.vb-rp-diag-metrics span{font-size:11.5px;font-weight:700;color:#6F7581}
+.vb-rp-diag-metrics b{font-size:17px;font-weight:900;color:#17191E;font-variant-numeric:tabular-nums}
+.vb-rp-diag-metrics small{font-size:11.5px;color:#8A909B}
+.vb-rp-diag-rx{font-size:13px;line-height:1.55;color:#282C33;padding-top:8px;border-top:1px solid #E4E6EA}
+.vb-rp-diag-rx b{color:#3258C4;font-weight:800}
+.vb-rp-trend{font-weight:800}
+.vb-rp-trend.up{color:#227A54}
+.vb-rp-trend.down{color:#C23D32}
+html.dark .vb-rp-diag-box{background:#1C1F25;border-color:#2A2D34}
+html.dark .vb-rp-diag-metrics b{color:#F0F1F3}
+html.dark .vb-rp-diag-rx{color:#CED2D8;border-color:#2A2D34}
+html.dark .vb-rp-diag-rx b{color:#8BA7F0}

@@ -92,12 +92,76 @@ export function vbStripOAuthParams(loc) {
 export function vbOAuthErrorMessage(description, provider) {
   const d = String(description || '');
   const who = vbOAuthProviderLabel(provider) || '소셜';
-  if (/not enabled|unsupported provider|provider is not/i.test(d)) return `${who} 로그인이 아직 서버(Supabase)에서 켜져 있지 않습니다. 관리자에게 설정을 요청해 주세요.`;
-  if (/KOE205|account_email/i.test(d)) return '카카오 앱에 이메일 동의 항목이 설정되지 않았습니다. 관리자 설정(카카오 동의항목 또는 Supabase "이메일 없는 사용자 허용")이 필요합니다.';
-  if (/KOE006|redirect/i.test(d)) return '로그인 후 돌아올 주소가 등록되지 않았습니다. 관리자에게 Redirect URL 등록을 요청해 주세요.';
-  if (/access_denied|cancel|denied/i.test(d)) return `${who} 로그인을 취소했습니다.`;
-  if (/flow.?state|expired|code verifier|invalid.*code/i.test(d)) return '로그인 시간이 지났습니다. 다시 한 번 눌러 주세요.';
-  return `${who} 로그인에 실패했습니다: ${d.slice(0, 120)}`;
+  if (/disallowed_useragent|useragent/i.test(d)) return '카카오톡 등 앱 안 화면에서는 Google 로그인이 제한돼요. 오른쪽 위 메뉴(⋮ 또는 ⋯)에서 다른 브라우저(Safari·Chrome)로 열어 주세요.';
+  if (/not enabled|unsupported provider|provider is not/i.test(d)) return `${who} 로그인이 아직 준비되지 않았어요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.`;
+  if (/KOE205|account_email/i.test(d)) return '카카오 계정의 이메일 동의 설정 확인이 필요해요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.';
+  if (/KOE006|redirect/i.test(d)) return '로그인 연결 주소 설정 확인이 필요해요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.';
+  if (/access_denied|cancel|denied/i.test(d)) return `${who} 로그인을 취소했어요.`;
+  if (/flow.?state|expired|code verifier|invalid.*code/i.test(d)) return '로그인 유효 시간이 지났어요. 다시 한 번 눌러 주세요.';
+  return '로그인 설정 확인이 필요해요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.';
+}
+
+/** 카카오톡·네이버·인스타·라인 등 인앱 웹뷰(Google OAuth 403 차단 대상) 감지 */
+export function vbIsInAppBrowser(ua) {
+  const s = String(ua || '');
+  if (!s) return false;
+  return /KAKAOTALK|NAVER\(inapp|\bNAVER\b|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|Snapchat|TikTok|BytedanceWebview|;\s*wv\)/i.test(s);
+}
+
+/** 감지된 인앱 브라우저의 친숙한 한국어 이름 */
+export function vbInAppBrowserLabel(ua) {
+  const s = String(ua || '');
+  if (/KAKAOTALK/i.test(s)) return '카카오톡';
+  if (/NAVER\(inapp|\bNAVER\b/i.test(s)) return '네이버 앱';
+  if (/Instagram/i.test(s)) return '인스타그램';
+  if (/FBAN|FBAV|FB_IAB/i.test(s)) return '페이스북';
+  if (/Line\//i.test(s)) return '라인(LINE)';
+  if (/DaumApps/i.test(s)) return '다음 앱';
+  if (/everytimeApp/i.test(s)) return '에브리타임';
+  return '앱 안 브라우저';
+}
+
+/**
+ * 초대코드 입력 정규화:
+ * - 전체 초대 링크(?invite=...) 또는 카톡 초대 문구 전체를 붙여넣어도 코드만 추출
+ * - 공백·하이픈·구분 기호 제거 후 대문자 영숫자로 변환
+ */
+export function vbNormalizeInviteCode(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const cleanToken = (v) => String(v || '').replace(/[\s\-_]+/g, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  const qMatch = s.match(/[?&]invite=([A-Za-z0-9\-_%]+)/i);
+  if (qMatch) {
+    let decoded = qMatch[1];
+    try { decoded = decodeURIComponent(decoded); } catch (e) {}
+    const fromUrl = cleanToken(decoded);
+    if (fromUrl) return fromUrl.slice(0, 16);
+  }
+  const labelMatch = s.match(/초대\s*코드\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9\- ]{5,24})/i);
+  if (labelMatch) {
+    const fromLabel = cleanToken(labelMatch[1]);
+    if (fromLabel.length >= 6) return fromLabel.slice(0, 16);
+  }
+  if (/https?:\/\/|\s/.test(s)) {
+    const strippedUrls = s.replace(/https?:\/\/\S+/gi, ' ');
+    const hex12 = strippedUrls.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9]{4}[- ]?[A-Za-z0-9]{4}[- ]?[A-Za-z0-9]{4})(?![A-Za-z0-9])/);
+    if (hex12) return cleanToken(hex12[1]).slice(0, 16);
+  }
+  return cleanToken(s).slice(0, 16);
+}
+
+/** 선생님 → 학생 전달용 원클릭 초대 링크 및 안내 문구 생성 */
+export function vbBuildStudentInviteLink(currentHref, inviteCode) {
+  const code = vbNormalizeInviteCode(inviteCode);
+  const base = String(currentHref || '').replace(/\/(tutor|student)\/.*$/, '/student/').replace(/[?#].*$/, '');
+  const stuUrl = /\/student\/$/.test(base) ? base : `${base.replace(/\/+$/, '')}/student/`;
+  return code ? `${stuUrl}?invite=${encodeURIComponent(code)}` : stuUrl;
+}
+
+export function vbFormatStudentInviteMessage({ studentName, inviteCode, link }) {
+  const name = String(studentName || '학생').trim() || '학생';
+  const code = vbNormalizeInviteCode(inviteCode);
+  return `[VocaBridge] ${name} 학생 초대\n바로 연결 링크: ${link}\n12자리 초대코드: ${code}`;
 }
 
 /** PKCE 코드를 세션으로 교환한다. 실패 시 Error(message=서버 설명). */
