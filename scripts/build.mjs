@@ -139,7 +139,7 @@ function renderLegalPage() {
   h3 { margin:18px 0 6px; font-size:14.5px; }
   p { margin:0 0 6px; word-break:keep-all; color:#333a46; }
   .meta { color:var(--sub); font-size:12px; }
-  .table-wrap { overflow-x:auto; margin:8px 0; }
+  .table-wrap, .vb-legal-table-wrap { overflow-x:auto; margin:8px 0; }
   table { border-collapse:collapse; width:100%; min-width:640px; font-size:12px; }
   th, td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
   th { background:#f5f7fb; }

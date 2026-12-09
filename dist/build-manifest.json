@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-09T06:43:03.659Z",
+  "builtAt": "2026-12-09T06:44:36.351Z",
   "version": "11.4.0",
   "files": [
     {
@@ -97,8 +97,8 @@
     },
     {
       "file": "legal/index.html",
-      "bytes": 15494,
-      "sha256": "d778926eafd00349"
+      "bytes": 15516,
+      "sha256": "d77cce52a316cc10"
     }
   ]
 }
