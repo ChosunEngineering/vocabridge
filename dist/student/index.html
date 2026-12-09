@@ -9252,6 +9252,11 @@
       const signupBtn = document.getElementById('btn-auth-signup');
       if (signupBtn) {
         signupBtn.addEventListener('click', async () => {
+          if (typeof vbLegalHasConsent === 'function' && !vbLegalHasConsent()) {
+            if (typeof vbLegalOpenConsent === 'function') vbLegalOpenConsent();
+            showToast('이용약관·개인정보처리방침에 동의한 뒤 가입할 수 있어요.', 'info');
+            return;
+          }
           const url = (document.getElementById('sync-url')?.value || '').trim().replace(/\/$/, '');
           const key = ((document.getElementById('sync-key')?.value || '').trim() || 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC');
           const email = (document.getElementById('sync-email')?.value || '').trim();
@@ -10556,7 +10561,14 @@
           const assignment = (state.assignments || []).find(a => a && a.id === claimed.assignmentId);
           const verdict = vbLiveResultVerdict({ result: claimed, assignment, studentName: guard.studentName });
           if (!verdict.ok) {
-            showToast(`실시간 결과를 반영하지 않았습니다 (${verdict.reason}).`, 'error');
+            const why = {
+              no_snapshot: '이 시험지는 정답 스냅샷이 없어 다시 채점할 수 없습니다. 시험을 다시 출제해 주세요.',
+              unknown_assignment: '선생님 기록에 없는 시험 결과입니다.',
+              assignment_mismatch: '다른 학생에게 낸 시험의 결과입니다.',
+              student_mismatch: '학생 이름이 시험지와 다릅니다.',
+              empty_result: '결과 내용이 비어 있습니다.'
+            }[verdict.reason] || '확인되지 않은 결과입니다.';
+            showToast(`실시간 결과를 반영하지 않았습니다. ${why}`, 'error');
             return;
           }
           const r = verdict.result;
