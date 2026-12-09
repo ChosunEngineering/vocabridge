@@ -112,6 +112,43 @@ export function vbWritingDistance(a, b) {
   return d[rows - 1][cols - 1];
 }
 
+/**
+ * 어휘장에 굴절형(복수·과거·진행·비교급)을 더한다.
+ *  - 사전에 'receive'만 있으면 학생이 쓴 'received'를 모르는 단어로 보고 철자 오류를 제안했다.
+ *  - 굴절형을 미리 넣어 두면 정상 문장을 건드리지 않고, 오타 교정도 원형 쪽으로 모인다.
+ */
+export function vbWritingExpandLexicon(base) {
+  const out = new Set(base instanceof Set ? base : vbWritingLexicon(base));
+  const words = Array.from(out);
+  words.forEach((w) => {
+    if (!/^[a-z]{3,}$/.test(w)) return;
+    const add = (v) => { if (v && v.length >= 3) out.add(v); };
+    add(w + 's');
+    add(w + 'es');
+    add(w + 'ed');
+    add(w + 'd');
+    add(w + 'ing');
+    add(w + 'er');
+    add(w + 'est');
+    add(w + 'ly');
+    if (w.endsWith('e')) { add(w.slice(0, -1) + 'ing'); add(w.slice(0, -1) + 'ed'); }
+    if (w.endsWith('y') && w.length > 3) { add(w.slice(0, -1) + 'ies'); add(w.slice(0, -1) + 'ied'); add(w.slice(0, -1) + 'ier'); }
+    if (/([bcdfgklmnprstvz])\1$/.test(w)) { add(w + 'ed'); add(w + 'ing'); add(w + 'er'); }
+  });
+  return out;
+}
+
+/** 인접한 두 글자를 맞바꾼 후보 (recieved → received 처럼 가장 흔한 오타 유형) */
+export function vbWritingSwapCandidates(token) {
+  const t = String(token || '').toLowerCase();
+  const out = [];
+  for (let i = 0; i < t.length - 1; i += 1) {
+    if (t[i] === t[i + 1]) continue;
+    out.push(t.slice(0, i) + t[i + 1] + t[i] + t.slice(i + 2));
+  }
+  return out;
+}
+
 /** 굴절형 후보: 복수·과거·진행·부사형을 원형 후보로 되돌린다. */
 export function vbWritingLemmaCandidates(token) {
   const t = String(token || '').toLowerCase();
@@ -142,46 +179,69 @@ export function vbWritingLexicon(list) {
 }
 
 /**
- * 사전 기반 철자 검사. 편집거리 1 이내의 사전 단어가 있을 때만 '오타 가능성'으로 알린다.
- * (사전에 없는 고유명사·전문용어를 함부로 틀렸다고 표시하지 않기 위해서다.)
+ * 사전 기반 철자 검사.
+ *
+ * v11.5 원칙: 확신할 수 있는 오타만 알린다.
+ *  - 예전에는 편집거리 1~2 이내의 아무 단어나 제안해서, 사전(토익 어휘장)에 없는
+ *    정상 단어까지 엉뚱하게 고쳤다. (posted → poseed, Monday → money)
+ *  - 지금은 ① 인접 글자 전위 ② 같은 글자 중복/누락 ③ 대소문자로 시작하는 고유명사 제외
+ *    세 가지만 본다. 토익 학습에서 실제로 자주 나오는 오타(recieved, accomodation, reasssure)를
+ *    정확히 잡으면서 잘못된 교정은 하지 않는다.
  */
 export function vbWritingSpellIssues(sentence, lexicon, opts) {
-  const words = vbWritingTokens(sentence);
+  const raw = String(sentence || '');
+  const words = vbWritingTokens(raw);
   const issues = [];
   const suggestions = [];
   const target = opts && opts.targetWord ? String(opts.targetWord).toLowerCase() : '';
   const lemmaFn = opts && typeof opts.lemmas === 'function' ? opts.lemmas : null;
   const seen = new Set();
+
+  // 문장 첫 단어를 뺀 나머지에서 대문자로 시작한 단어는 고유명사로 본다. (Monday, Gupta, Busan …)
+  const proper = new Set();
+  const rawTokens = raw.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+  rawTokens.forEach((t, i) => {
+    if (i === 0) return;
+    if (/^[A-Z]/.test(t)) proper.add(t.replace(/[’']s$/i, '').replace(/[’']/g, '').toLowerCase());
+  });
+
+  const isKnown = (v) => lexicon.has(v) || v === target;
+
   words.forEach((w) => {
     if (w.length < 4 || seen.has(w)) return;
     seen.add(w);
-    if (lexicon.has(w) || w === target) return;
+    if (isKnown(w) || proper.has(w)) return;
     const candidates = lemmaFn ? lemmaFn(w) : vbWritingLemmaCandidates(w);
-    if (candidates.some((c) => lexicon.has(String(c).toLowerCase()) || String(c).toLowerCase() === target)) return;
-    let best = '';
-    let bestD = 99;
-    let bestPrefix = -1;
-    // 길이 차가 1 이하이고 6자 이상일 때만 전위(recieved→receive)까지 허용한다.
-    // (safety→safe 처럼 파생어를 오타로 오인하지 않기 위해서다.)
-    const limit = 1;
-    lexicon.forEach((known) => {
-      if (known.length < 3) return;
-      if (Math.abs(known.length - w.length) > 2) return;
-      if (known[0] !== w[0]) return;
-      const dist = vbWritingDistance(w, known);
-      let prefix = 0;
-      while (prefix < w.length && prefix < known.length && w[prefix] === known[prefix]) prefix += 1;
-      if (dist < bestD || (dist === bestD && prefix > bestPrefix)) { bestD = dist; best = known; bestPrefix = prefix; }
+    if (candidates.some((c) => isKnown(String(c).toLowerCase()))) return;
+
+    // ① 인접 글자 전위: recieved → received (가장 흔한 오타)
+    const swapped = vbWritingSwapCandidates(w).find((c) => {
+      if (isKnown(c)) return true;
+      // 목표 단어가 주어진 연습이면, 그 굴절형(received ← receive)도 정답 후보로 본다.
+      if (!target) return false;
+      const lemmas = vbWritingLemmaCandidates(c);
+      return c === target || lemmas.includes(target);
     });
-    // 목표 단어가 주어진 연습에서는, 철자가 목표 단어에 가깝다면 그 단어를 먼저 제안한다.
-    if (target && target !== w && w.length >= 4) {
-      const td = vbWritingDistance(w, target);
-      if (td <= 2 && td <= bestD + 1) { best = target; bestD = td; }
+    if (swapped) {
+      issues.push(`철자를 확인해 주세요: '${w}' → '${swapped}'.`);
+      suggestions.push({ word: w, suggestion: swapped, distance: 1, kind: 'swap' });
+      return;
     }
-    const allowed = (w.length >= 6 && best && Math.abs(best.length - w.length) <= 1) ? 2 : limit;
-    if (best && bestD <= allowed) {
-      issues.push(`철자를 확인해 주세요: '${w}' → '${best}'.`);
-      suggestions.push({ word: w, suggestion: best, distance: bestD });
+    // ② 같은 글자가 세 번 반복: reasssure → reassure
+    const triple = /(.)\1\1/.test(w) ? w.replace(/(.)\1\1+/g, '$1$1') : '';
+    if (triple && isKnown(triple)) {
+      issues.push(`철자를 확인해 주세요: '${w}' → '${triple}'.`);
+      suggestions.push({ word: w, suggestion: triple, distance: 1, kind: 'triple' });
+      return;
+    }
+    // ③ 겹자음 누락/추가: accomodation → accommodation, commitee → committee
+    for (let i = 0; i < w.length; i += 1) {
+      const doubled = w.slice(0, i) + w[i] + w.slice(i);
+      if (doubled !== w && isKnown(doubled)) {
+        issues.push(`철자를 확인해 주세요: '${w}' → '${doubled}'.`);
+        suggestions.push({ word: w, suggestion: doubled, distance: 1, kind: 'double' });
+        return;
+      }
     }
   });
   return { issues, suggestions };

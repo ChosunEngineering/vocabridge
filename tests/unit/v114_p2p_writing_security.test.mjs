@@ -130,7 +130,8 @@ test('영작 점검: 외부 API 없이 규칙·사전으로 문법·철자·구�
   const bad = writing.vbCheckWriting('I recieved the informations about the meeting.', { word: 'receive' }, { lexicon });
   assert.equal(bad.ok, false);
   assert.ok(bad.ruleIds.includes('uncountable-plural'), '불가산 명사 복수를 잡지 못함');
-  assert.ok(bad.suggestions.some((x) => x.word === 'recieved' && x.suggestion === 'receive'), '철자 제안이 없음');
+  // v11.5: 같은 뜻의 굴절형(received)을 제안할 수 있다. 오타를 잡는 것이 목적이다.
+  assert.ok(bad.suggestions.some((x) => x.word === 'recieved' && /^receive(d)?$/.test(x.suggestion)), '철자 제안이 없음');
 
   assert.ok(writing.vbWritingRuleIssues('He have a car.').hits.includes('subj-verb-he'));
   assert.ok(writing.vbWritingRuleIssues('This is more better.').hits.includes('double-comparative'));

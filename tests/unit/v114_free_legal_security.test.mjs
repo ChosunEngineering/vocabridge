@@ -138,11 +138,12 @@ test('상용 보안: 외부 CDN 스크립트에 SRI(integrity)가 붙고 Languag
   assert.ok(/integrity="sha384-[^"]+"/.test(integrityOf(tutorHtml, 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js')));
 });
 
-test('dist 빌드 산출물에 법적 페이지가 포함되고 버전이 v11.4 로 올라간다', () => {
+test('dist 빌드 산출물에 법적 페이지가 포함되고 버전이 올라간다', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '11.4.0');
+  assert.ok(/^11\.[4-9]\.\d+$/.test(pkg.version), `예상 밖 버전: ${pkg.version}`);
   for (const f of ['tutor/sw.js', 'student/sw.js']) {
     const sw = fs.readFileSync(path.join(root, f), 'utf8');
-    assert.ok(sw.includes('v11-4'), `${f}: 서비스워커 캐시 이름이 v11-4 로 갱신되지 않음`);
+    const tag = pkg.version.split('.').slice(0, 2).join('-');
+    assert.ok(sw.includes(`v${tag}`), `${f}: 서비스워커 캐시 이름이 v${tag} 로 갱신되지 않음`);
   }
 });

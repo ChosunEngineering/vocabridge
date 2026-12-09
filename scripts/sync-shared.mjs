@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 // 순서 = 주입 순서. 뒤 모듈은 앞 모듈의 함수를 그대로 쓴다 (import 줄은 지워짐).
-export const MODULES = ['vocab-forms', 'fsrs-engine', 'grammar-engine', 'grammar-ui', 'study-plan', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'responsive-ui', 'live-room', 'writing-feedback', 'legal-content', 'legal-ui'];
+export const MODULES = ['vocab-forms', 'korean-text', 'fsrs-engine', 'grammar-engine', 'grammar-ui', 'study-plan', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'responsive-ui', 'live-room', 'writing-feedback', 'legal-content', 'legal-ui'];
 export const CSS_MODULES = ['grammar-ui', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'responsive-ui', 'legal-ui'];
 const TARGETS = ['tutor/index.html', 'student/index.html'];
 const check = process.argv.includes('--check');

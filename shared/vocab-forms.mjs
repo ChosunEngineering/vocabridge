@@ -363,11 +363,41 @@ export function vbBuildClozeItem(target, pool, opts = {}) {
   const used = new Set([answer]);
   const picked = [];
   const pickedWords = [];
+  // v11.5: 무작위로 아무 단어나 뽑으면 'revenue - venue'처럼 동떨어진 보기가 나온다.
+  //   같은 파트 안에서 첫 글자·어미·길이가 비슷한 단어를 우선해 실제 Part 5 오답처럼 만든다.
+  const tw = String(target.word || '').toLowerCase();
+  const simScore = (c) => {
+    const cw = String(c.word || '').toLowerCase();
+    let sc = 0;
+    if (cw.slice(0, 2) === tw.slice(0, 2)) sc += 2;
+    else if (cw[0] === tw[0]) sc += 1;
+    if (cw.slice(-3) === tw.slice(-3)) sc += 2;
+    else if (cw.slice(-2) === tw.slice(-2)) sc += 1;
+    const d = Math.abs(cw.length - tw.length);
+    if (d <= 2) sc += 2;
+    else if (d <= 4) sc += 1;
+    return sc;
+  };
   for (const src of [confs, sameCat, samePos]) {
     let tries = 0;
     while (picked.length < count && tries < 120 && src.length > 0) {
       tries += 1;
-      const c = src[Math.floor(rand() * src.length)];
+      let c = null;
+      if (src === confs) {
+        c = src[Math.floor(rand() * src.length)];
+      } else {
+        let best = -1;
+        for (let k = 0; k < 20; k += 1) {
+          const cand = src[Math.floor(rand() * src.length)];
+          if (!cand) continue;
+          if (pickedWords.some((p) => vbInterchangeable(p, cand))) continue;
+          const f0 = formOf(cand);
+          if (!f0 || used.has(f0)) continue;
+          const sc = simScore(cand) + rand() * 0.9;
+          if (sc > best) { best = sc; c = cand; }
+        }
+      }
+      if (!c) continue;
       if (pickedWords.some((p) => vbInterchangeable(p, c))) continue;
       const f = formOf(c);
       if (!f || used.has(f)) continue;

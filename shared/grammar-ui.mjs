@@ -1808,7 +1808,7 @@ function openGrammarAssignModal(unitIds, opts = {}) {
     closeGrammarAssignModal();
     state.tutorTab = 'requests';
     const local = typeof getDeliveryChannel === 'function' && getDeliveryChannel() === 'local';
-    showToast(local ? `문법 시험을 만들었어요. ${assignment.studentName}와(과) 연결되어 있지 않으니 '시험 요청 코드 복사'로 보내 주세요.` : `${assignment.studentName}에게 문법 시험을 보냈어요.`, local ? 'info' : 'success');
+    showToast(local ? `문법 시험을 만들었어요. ${assignment.studentName}${vbJosaWa(assignment.studentName)} 연결되어 있지 않으니 '시험 요청 코드 복사'로 보내 주세요.` : `${assignment.studentName}에게 문법 시험을 보냈어요.`, local ? 'info' : 'success');
     render();
   });
   refresh();
