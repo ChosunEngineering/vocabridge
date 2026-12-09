@@ -6671,7 +6671,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
     function renderTutorPendingRoleBanner() {
       const cfg = state.cloudSync || {};
-      if (!isCloudAuthenticated() || !cfg.role || cfg.role === 'tutor') return '';
+      if (!isCloudAuthenticated() || cfg.role === 'tutor') return '';
       const stuHref = vbBuildStudentInviteLink(location.href, '');
       return `
         <div id="vb-tutor-role-banner" role="status" class="mb-4 p-4 rounded-2xl bg-[#F3F6FC] border border-[#C9D6F5] flex flex-wrap items-center justify-between gap-3" style="word-break:keep-all;">
@@ -8325,7 +8325,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       }
       const roleNoteEl = document.getElementById('vb-tutor-role-modal-note');
       if (roleNoteEl) {
-        const showRoleWait = Boolean(VB_HUB_ROLE === 'tutor' && authed && cfg.role && cfg.role !== 'tutor');
+        const showRoleWait = Boolean(VB_HUB_ROLE === 'tutor' && authed && cfg.role !== 'tutor');
         roleNoteEl.hidden = !showRoleWait;
         const goStu = document.getElementById('vb-tutor-go-student-link');
         if (goStu) goStu.setAttribute('href', vbBuildStudentInviteLink(location.href, ''));
