@@ -1,19 +1,19 @@
 {
-  "builtAt": "2026-12-09T06:04:48.948Z",
-  "version": "11.3.0",
+  "builtAt": "2026-12-09T06:40:00.340Z",
+  "version": "11.4.0",
   "files": [
     {
       "file": "index.html",
-      "bytes": 4608,
-      "sha256": "f2475211eb168a70"
+      "bytes": 4772,
+      "sha256": "fa09c1fa235f5b78"
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2115845,
-      "sha256": "38cfe75d758cf2cb",
+      "bytes": 2191252,
+      "sha256": "533c3e2b4ec35453",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 35948
+        "cssBytes": 35990
       }
     },
     {
@@ -24,7 +24,7 @@
     {
       "file": "tutor/sw.js",
       "bytes": 1752,
-      "sha256": "40231b4b5e105486"
+      "sha256": "e490c6e14cad3a58"
     },
     {
       "file": "tutor/icon-192.png",
@@ -48,11 +48,11 @@
     },
     {
       "file": "student/index.html",
-      "bytes": 2067517,
-      "sha256": "8f0c1673651761d9",
+      "bytes": 2141107,
+      "sha256": "7e46eef5474fbb86",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 34401
+        "cssBytes": 34443
       }
     },
     {
@@ -63,7 +63,7 @@
     {
       "file": "student/sw.js",
       "bytes": 1754,
-      "sha256": "9a7260d8ab7d83c0"
+      "sha256": "365475fb8225870a"
     },
     {
       "file": "student/icon-192.png",
@@ -87,13 +87,18 @@
     },
     {
       "file": "vercel.json",
-      "bytes": 1049,
-      "sha256": "12836be8fb6787c8"
+      "bytes": 2428,
+      "sha256": "22698c8ace7ba665"
     },
     {
       "file": "netlify.toml",
-      "bytes": 518,
-      "sha256": "f2778743f8400784"
+      "bytes": 1593,
+      "sha256": "177602878ff448de"
+    },
+    {
+      "file": "legal/index.html",
+      "bytes": 15494,
+      "sha256": "d778926eafd00349"
     }
   ]
 }

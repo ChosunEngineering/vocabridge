@@ -1,4 +1,29 @@
-# VocaBridge v11.3 — A4 인쇄 정상화 · 첫 화면 예시 데이터 제거 · 어휘 데이터 정제
+# VocaBridge v11.4 — 무료 서비스 전환 · 교사 셀프 온보딩 · 약관/개인정보 · 상용 보안 정리
+
+## v11.4 변경 사항
+- **요금제·유료 한도·결제 UI 완전 제거 (무료 서비스)**
+  - 앱에서 요금제(`tutor_basic`/`tutor_pro`/`academy`) 표기와 "무료 요금제 기본 3명" 안내, 한도 초과 시 업그레이드를 권하던 막다른 토스트를 모두 지웠습니다. 이제 누구나 학생 수 제한 없이 씁니다.
+  - 서버의 학생 수 쿼터 트리거(`trg_enforce_student_quota`)를 끄는 마이그레이션 `009`를 추가했습니다. `subscriptions`·`billing_webhook_events` 테이블과 과거 마이그레이션(003/004)·웹훅 함수 코드는 이력 보존을 위해 그대로 두었고, 결제를 다시 켜지 않는다면 Supabase에서 `billing-webhook` 함수를 배포 해제해도 됩니다.
+- **교사 셀프 온보딩 (운영자 SQL 불필요)**
+  - 로그인한 이용자가 선생님 앱의 안내 카드에서 **[선생님으로 시작하기]** 를 누르면 바로 교사 역할이 열립니다(`rpc/become_tutor`, 마이그레이션 `009`). 역할 변경은 RPC 안에서만 허용되고 `role_change_audit`에 이력이 남습니다.
+  - 기존 "관리자 승인 대기" 안내는 "선생님으로 시작해 보세요"로 바뀌었고, 학생 초대·출제·동기화가 즉시 동작합니다.
+- **법적 최소셋: 이용약관·개인정보처리방침·만 14세 미만 동의**
+  - 앱 안에 약관/개인정보 모달(`shared/legal-content.mjs`, `shared/legal-ui.mjs/.css`)을 두고, 로그인 전에 **(필수) 약관·개인정보 동의 + 나이 확인 + 만 14세 미만이면 법정대리인 동의**를 받습니다. 동의는 기기에 남기고, 로그인 후 `record_consent` RPC로 서버(`user_consents`)에도 기록합니다.
+  - 개인정보처리방침에 Supabase·Vercel·Google·Hugging Face·Microsoft Azure(음성 합성 사용 시)·CDN·PeerJS **국외 이전 고지 표**를 넣었습니다.
+  - 같은 내용을 공개 페이지 **`/legal/`** 로도 빌드해(로그인·앱스토어 심사용 URL) 문구가 갈라지지 않게 단일 원본에서 생성합니다. 루트 화면·앱 연결 창에서 링크합니다.
+  - 출시 전 운영자 공개 연락처(이메일)를 `shared/legal-content.mjs`의 `VB_LEGAL_CONTACT_EMAIL`에 넣어 주세요. 비워 두면 "앱 공지·운영자 문의"로 표시됩니다.
+- **P2P 실시간 방 보안 보강**
+  - 6자리 코드는 이제 "방 이름"일 뿐 권한이 아닙니다. 방을 열 때 32자 이상 암호학적 세션 토큰을 만들고, **초대 링크(`?room=&key=`)의 토큰이 맞거나 선생님이 화면에서 직접 허용한 학생**만 입장합니다. 6자리 코드만으로는 들어올 수 없습니다.
+  - 승인되지 않은 연결·토큰 없는 메시지는 무시하고, 학생이 보낸 `RESULT`는 **선생님 기기의 정답 스냅샷으로 다시 채점**해 점수·정오답을 덮어씁니다(위조 점수 차단, `verifiedBy: host_recompute`). 메시지 크기 상한(512KB)도 두었습니다.
+  - `Math.random` 6자리 코드를 `crypto.getRandomValues`로 교체했습니다.
+- **외부 공개 문법 API 제거 → 자체 영작 점검 엔진**
+  - 브라우저에서 호출하던 외부 공개 문법 검사 API를 없애고 `shared/writing-feedback.mjs`(규칙 기반 + 사전 철자 검사)로 대체했습니다. 상용/자동화 금지 약관 위반 소지와 문장 외부 전송 문제를 함께 없앴습니다.
+  - 토익 학습자 빈출 오류(전치사 결합, 불가산 명사 복수, 주어-동사 수 일치, 비교급 중복, did/have 뒤 시제, 관사, 중복 단어, 띄어쓰기)와 철자 제안(`recieved → receive`)을 앱 안에서 즉시 보여 줍니다.
+- **보안 헤더·SRI**
+  - `vercel.json`·`netlify.toml`에 **CSP**(`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, 허용 호스트 목록), HSTS(2년), COOP, `X-Permitted-Cross-Domain-Policies`를 추가했습니다.
+  - 외부 CDN 스크립트(lucide·PeerJS·Chart.js·Pretendard·Tesseract·compromise·PDF.js)에 **SRI(`integrity=sha384-…`)와 `crossorigin`** 을 적용했습니다. CDN 버전을 올릴 때는 해시도 함께 갱신해야 합니다.
+- **검증**: 단위 98개 + 회귀 39개 = **137개 통과**(신규 16개: 요금제 미노출·셀프 온보딩·약관 동의·국외 이전 고지·CSP/SRI·세션 토큰·위조 RESULT 재채점·자체 영작 엔진). `npm run sync -- --check`·`npm run build` 통과, `dist/`에 `/legal/` 페이지 생성.
+- **운영 DB 적용 필요**: `supabase/migrations/009_v114_free_service_self_onboarding_legal.sql` (적용 전 `pg_dump` 백업 권장). 적용 전에는 교사 셀프 온보딩 RPC와 동의 기록이 동작하지 않습니다(앱은 안내 토스트로 실패를 알립니다).
 
 ## v11.3 변경 사항
 - **A4 인쇄가 깨지던 문제 수정 (`student/index.html`, `tutor/index.html`, `shared/report-ui.*`)**
