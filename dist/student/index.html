@@ -408,6 +408,7 @@
     .vb-row:focus-visible{outline:2px solid var(--vb-accent);outline-offset:-2px}
     /* ===== v6 study screen (recall-first card) ===== */
     .vb-study-modes{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+    .vb-only-mobile{display:none}
     .vb-study-tabs{flex:1;min-width:0;display:flex;gap:4px;padding:4px;background:#E7E9EC;border-radius:12px;overflow-x:auto;scrollbar-width:none}
     .vb-study-tabs::-webkit-scrollbar{display:none}
     .vb-study-tabs button{flex:1 0 auto;height:34px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:700;color:#535965;white-space:nowrap}
@@ -474,6 +475,13 @@
     @media (max-width:1023px){
       /* 모드 탭은 상단에 붙여 두어 카드가 스크롤돼도 학습 방식을 바꿀 수 있게 한다. */
       .vb-study-modes{position:sticky;top:calc(3.5rem + env(safe-area-inset-top,0px));z-index:6;background:var(--vb-bg);padding:6px 0;margin-bottom:6px}
+      /* 휴대폰: 검색창은 접어 두고 아이콘으로 연다. (카드에 세로 공간을 더 준다) */
+      .vb-only-mobile{display:inline-flex}
+      .vb-study-qsearch{display:none;order:3;flex-basis:100%}
+      .vb-study.search-open .vb-study-qsearch{display:block}
+      .vb-study.search-open .vb-study-top{flex-wrap:wrap}
+      .vb-study-count{font-size:18px}
+      .vb-study-session{font-size:11.5px}
       /* v11.5: 휴대폰에서는 카드가 화면 안에 들어오게 하고, 뜻/예문 영역만 안에서 스크롤한다.
          (예전에는 sticky 평가 버튼이 방금 펼친 뜻을 덮어서 뜻을 못 보고 평가하게 됐다.) */
       .vb-study-main{display:flex;flex-direction:column;max-height:calc(100dvh - 8.75rem - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden}
@@ -5699,6 +5707,7 @@
               <button id="btn-toggle-meaning" type="button" class="vb-study-icon ${recallMode ? 'on' : ''}" aria-pressed="${recallMode}" title="${recallMode ? '뜻 가리고 외우기 켜짐' : '뜻 가리고 외우기 꺼짐'}"><i data-lucide="${recallMode ? 'eye-off' : 'eye'}" class="w-4 h-4"></i></button>
               <button id="btn-toggle-autoplay" type="button" class="vb-study-icon ${state.autoPlayActive ? 'on' : ''}" aria-pressed="${!!state.autoPlayActive}" title="${state.autoPlayActive ? '자동재생 중지' : '핸즈프리 자동재생'}"><i data-lucide="${state.autoPlayActive ? 'square' : 'headphones'}" class="w-4 h-4"></i></button>
               <button id="btn-toggle-star" type="button" data-word-id="${w.id}" class="vb-study-icon ${isStarred ? 'on' : ''}" aria-pressed="${isStarred}" title="복습 별표"><i data-lucide="star" class="w-4 h-4"></i></button>
+              <button id="btn-study-search" type="button" class="vb-study-icon vb-only-mobile" aria-label="단어 검색 열기" aria-expanded="false" title="단어 검색"><i data-lucide="search" class="w-4 h-4"></i></button>
               <button id="btn-toggle-master" type="button" data-word-id="${w.id}" class="vb-study-icon ${isMastered ? 'on' : ''}" aria-pressed="${isMastered}" title="${isMastered ? '숙지 완료' : '숙지 체크'}"><i data-lucide="check" class="w-4 h-4"></i></button>
               <button id="btn-export-anki-deck" type="button" class="vb-study-icon" title="Anki 덱 내보내기" aria-label="Anki 덱 내보내기"><i data-lucide="download" class="w-4 h-4"></i></button>
             </div>
@@ -6340,10 +6349,13 @@
       const modesH = (modes ? modes.getBoundingClientRect().height : 0) || 0;
       const navEl = document.getElementById('mobile-bottom-nav');
       const navH = (navEl && getComputedStyle(navEl).display !== 'none') ? (navEl.getBoundingClientRect().height || 64) : 0;
-      const wantTop = headerH + modesH + 8;
-      const top = card.getBoundingClientRect().top;
+      const wantTop = headerH + modesH + 6;
+      // 카드가 아니라 그 위의 학습 줄(.vb-study)을 기준으로 맞춰, 사이에 끼인 안내 바가 잘려 보이지 않게 한다.
+      const anchor = document.querySelector('.vb-study') || card;
+      const top = anchor.getBoundingClientRect().top;
       if (Math.abs(top - wantTop) > 8) window.scrollBy(0, top - wantTop);
-      const avail = Math.max(360, window.innerHeight - wantTop - navH - 10);
+      const cardTop = card.getBoundingClientRect().top;
+      const avail = Math.max(340, window.innerHeight - cardTop - navH - 10);
       card.style.maxHeight = avail + 'px';
     }
 
@@ -7013,6 +7025,20 @@
       // --- Study Card Events ---
       const prevBtn = document.getElementById('btn-prev-word');
       if (prevBtn) prevBtn.addEventListener('click', () => { state.studyIndex -= 1; render(); });
+      const searchToggle = document.getElementById('btn-study-search');
+      if (searchToggle) {
+        searchToggle.addEventListener('click', () => {
+          const zone = document.querySelector('.vb-study');
+          if (!zone) return;
+          const open = zone.classList.toggle('search-open');
+          searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (open) {
+            const inp = document.getElementById('study-quick-search');
+            if (inp) setTimeout(() => inp.focus(), 30);
+          }
+        });
+      }
+
       const nextBtn = document.getElementById('btn-next-word');
       if (nextBtn) nextBtn.addEventListener('click', () => { state.studyIndex += 1; render(); });
 

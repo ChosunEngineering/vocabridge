@@ -188,3 +188,11 @@ test('오답 동선: 취약 카드에서 오답 복습 화면으로 바로 갈 �
   assert.ok(studentHtml.includes("document.querySelectorAll('[data-stu-open-wrong]')"), '오답 복습 이동 처리 없음');
   assert.ok(studentHtml.includes("state.studentTab = 'wrong';"));
 });
+
+test('학습 카드: 휴대폰에서 검색창은 접혀 있고 아이콘으로 연다', () => {
+  for (const [name, html] of [['student', studentHtml], ['tutor', tutorHtml]]) {
+    assert.ok(html.includes('id="btn-study-search"'), `${name}: 검색 토글 없음`);
+    assert.ok(html.includes('.vb-study.search-open .vb-study-qsearch{display:block}'), `${name}: 검색창 펼침 규칙 없음`);
+    assert.ok(html.includes("zone.classList.toggle('search-open')"), `${name}: 토글 처리 없음`);
+  }
+});
