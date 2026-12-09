@@ -708,12 +708,27 @@ export function vbFindSmartConfusables(target, pool, limit = 4) {
   return hits.slice(0, limit);
 }
 
+/**
+ * 어간이 같아도 실제 파생어가 아닌 동형 철자(comply ↔ complication, apply ↔ appliance)를 갈라 놓는 키.
+ * vbDerivationalStem 은 '-ply' 계열을 모두 'plic'로 접어서 두 단어를 한 가족으로 묶어 버린다.
+ */
+export function vbFamilyKey(word) {
+  const w = String(word || '').trim().toLowerCase();
+  const stem = vbDerivationalStem(w);
+  if (stem === 'complic') {
+    if (/^compl(y|ies|ied|iance|iant)$/.test(w)) return 'comply';
+    if (/^complicat/.test(w)) return 'complicate';
+  }
+  if (stem === 'applic' && /^applianc/.test(w)) return 'appliance';
+  return stem;
+}
+
 /** 단어장 풀에서 같은 어간(Word Family)의 파생어를 찾아 품사별로 묶는다 */
 export function vbGroupWordFamilyByPos(target, pool, limit = 8) {
   const empty = { n: [], v: [], adj: [], adv: [], other: [], all: [] };
   if (!target || !target.word || /\s/.test(String(target.word).trim())) return empty;
   const tLow = String(target.word).trim().toLowerCase();
-  const tStem = vbDerivationalStem(tLow);
+  const tStem = vbFamilyKey(tLow);
   if (!tStem || tStem.length < 4) return empty;
 
   const matches = [];
@@ -723,7 +738,7 @@ export function vbGroupWordFamilyByPos(target, pool, limit = 8) {
     if (!c || !c.word || c.id === target.id) continue;
     const cLow = String(c.word).trim().toLowerCase();
     if (/\s/.test(cLow) || seenWords.has(cLow)) continue;
-    const cStem = vbDerivationalStem(cLow);
+    const cStem = vbFamilyKey(cLow);
     const sameStem = cStem === tStem
       || (tStem.length >= 5 && cStem.length >= 5 && (cStem.startsWith(tStem) || tStem.startsWith(cStem)) && Math.abs(cStem.length - tStem.length) <= 2);
     if (!sameStem) continue;

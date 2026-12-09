@@ -593,7 +593,9 @@ export function buildVocabPart5PrintSheetHtml({
   `).join('');
   const key = items.map((it) => {
     const j = it.options.indexOf(it.answer);
-    const meta = [it.headword, it.pos, it.meaning].filter(Boolean).join(' · ');
+    // 정답이 곧 표제어인 빈칸 문제에서 'comply comply'처럼 단어가 두 번 찍히지 않게 한다.
+    const head = it.headword && String(it.headword).toLowerCase() !== String(it.answer).toLowerCase() ? it.headword : '';
+    const meta = [head, it.pos, it.meaning].filter(Boolean).join(' · ');
     const sub = [it.exampleKo ? `해석: ${it.exampleKo}` : '', it.preps ? `짝꿍 표현: ${it.preps}` : ''].filter(Boolean).join(' / ');
     return `<li><b>${it.num}. (${L[j] || '-'})</b> ${escFn(it.answer)}<span>${escFn(meta)}</span>${sub ? `<em>${escFn(sub)}</em>` : ''}</li>`;
   }).join('');
@@ -666,14 +668,27 @@ function setPrintModalMode(kind) {
   sel.value = cfg.opts.some(([v]) => v === prev) ? prev : cfg.opts[0][0];
 }
 
+/**
+ * 인쇄 시트 한 벌을 미리보기와 인쇄 영역에 함께 넣고 인쇄 모드로 표시한다.
+ * - 두 곳에 같은 HTML을 넣지만 실제로 출력되는 것은 @media print 에서
+ *   body.vb-printing #print-sheet-area 하나뿐이다(미리보기는 화면 전용).
+ * - 모달을 닫으면 closePrintModal 이 body.vb-printing 을 떼어 낸다.
+ */
+export function vbShowPrintSheet(html) {
+  const preview = document.getElementById('print-preview-body');
+  const sheet = document.getElementById('print-sheet-area');
+  if (preview) preview.innerHTML = html;
+  if (sheet) sheet.innerHTML = html;
+  document.body.classList.add('vb-printing');
+}
+
 function openGrammarPrintModal(a) {
   if (!a || !(a.grammarKeys || []).length) { showToast('인쇄할 문항이 없어요.', 'error'); return; }
   currentPrintContext = { title: a.title, studentName: a.studentName, wordsList: [], grammar: a };
   setPrintModalMode('grammar');
   const sel = document.getElementById('print-format-select');
   const html = buildGrammarPrintSheetHtml(a, sel ? sel.value : 'en2ko');
-  document.getElementById('print-preview-body').innerHTML = html;
-  document.getElementById('print-sheet-area').innerHTML = html;
+  vbShowPrintSheet(html);
   const modal = document.getElementById('print-modal');
   modal.classList.remove('hidden');
   modal.classList.add('flex');
