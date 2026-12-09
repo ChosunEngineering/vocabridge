@@ -2,7 +2,7 @@
 
 > 이 파일은 Gemini CLI / Gemini Code Assist가 VocaBridge 작업을 이어받기 위한 컨텍스트 파일입니다.
 > 저장소 루트에 `GEMINI.md`로 두면 Gemini CLI가 자동으로 읽습니다.
-> 기준 시점: 2026-12-05, main 최신 커밋 `cb40ba3` (v11), package.json version 11.0.0
+> 기준 시점: 2026-12-09, v11.3 (인쇄·데이터 정제), package.json version 11.3.0
 
 ---
 
@@ -87,7 +87,7 @@ vocabridge/
 | 분류 목록 `CAT_LIST` (index 6 = '관용표현') | 각 앱 `index.html` |
 | 예전 저장 분류 자동 이전 `LEGACY_CAT_MAP` | 각 앱 `index.html` |
 | 예문 빈칸 = Part 5식 보기(같은 형태), '모름' 상수 `VB_DONT_KNOW`, `vbIsDontKnow`, `vbExamDontKnowBtn` | `shared/vocab-forms.mjs` |
-| 문법 31단원·620문항, 세트, 모의(30문항 10분), 복습 | `shared/grammar-engine.mjs` |
+| 문법 31단원·630문항, 세트, 모의(30문항 10분), 복습 | `shared/grammar-engine.mjs` |
 | 문법 화면, `grammarDontKnowBtn`, `.vb-g-opt-dk` | `shared/grammar-ui.mjs/.css` |
 | FSRS-6 스케줄러 | `shared/fsrs-engine.mjs` |
 | 오늘의 학습(학생) | `shared/study-plan.mjs`, `shared/today-ui.*` |
@@ -132,6 +132,7 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 
 | 버전 | 날짜 | 내용 | PR |
 |---|---|---|---|
+| v11.3 | 2026-12-09 | A4 인쇄 정상화(회색 배경·중복 헤더·`comply comply`), 첫 화면 예시 학생·시험 제거, 어휘 짝꿍/파생어/`a)`·교재 출처 태그 정제, 문항 수 630 통일, 라벨 대비 AA | |
 | v11 | 2026-12-05 | 선생님 '학생 관리' 탭: 추가·수정·초대코드(12자리) 재발급·연결 해제·삭제(학생 카드만, Google 계정·결과 유지). 마이그레이션 008(RPC `tutor_list_students`/`tutor_reissue_invite`/`tutor_unlink_student` + `auth_user_id` 위조 방지 트리거) | #3 머지 |
 | v10.7 | 2026-12-05 | 모든 객관식에 5번째 선지 '모름'(오답 처리, 숫자키 5) — 문법 연습·복습·모의·Step0·Part6, 시험 5유형, 적응형 진단 | #2 머지 |
 | v10.6 | 2026-12-05 | '관용표현' 카테고리: 전치사 숙어·구동사·연어 통합(원본 구글 시트 '토익 영단어' 전체) | #1 머지 |
