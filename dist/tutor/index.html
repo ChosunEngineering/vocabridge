@@ -3009,7 +3009,7 @@
       'TOEIC Part 7 (기술·산업·환경)',
       'TOEIC Part 5·6 (연결어·어법)',
       '관용표현',
-      'ETS 기출 LC/RC 리뷰',
+      'TOEIC 실전 LC/RC 리뷰',
       'TOEIC 패러프레이징 핵심쌍',
       'TOEIC 혼동어휘 1:1 비교',
       'LC Part 1·2 실전 패턴'
@@ -3023,7 +3023,9 @@
       '수능 어법·빈칸': 'TOEIC Part 5·6 (연결어·어법)',
       // v10.6: 관용표현·전치사 숙어와 구동사·연어를 '관용표현' 하나로 합쳤다.
       'TOEIC 관용표현·전치사 숙어': '관용표현',
-      'TOEIC 구동사·연어': '관용표현'
+      'TOEIC 구동사·연어': '관용표현',
+      // v11.6: 교재 출처(ETS)를 드러내던 분류 이름을 바꿨다. 저장된 단어·필터도 새 이름으로 옮긴다.
+      'ETS 기출 LC/RC 리뷰': 'TOEIC 실전 LC/RC 리뷰'
     };
     function normalizeCategory(cat) {
       const c = String(cat || '').trim();
@@ -3145,6 +3147,10 @@
     function isLegacyDemoAssignment(a) {
       return !!a && a.id === LEGACY_DEMO_ASSIGNMENT_ID && a.title === '토익 Part 5·6 핵심 전치사 필수 테스트';
     }
+    const LEGACY_DEMO_SELECTION = ['w1', 'w2', 'w3', 'w22', 'w29', 'w36'];
+    function isLegacyDemoSelection(ids) {
+      return Array.isArray(ids) && ids.length === LEGACY_DEMO_SELECTION.length && LEGACY_DEMO_SELECTION.every((id, i) => ids[i] === id);
+    }
     function isLegacyDemoStudent(s) {
       return !!s && LEGACY_DEMO_STUDENT_IDS.includes(s.id) && LEGACY_DEMO_STUDENT_NAMES.includes(s.name);
     }
@@ -3166,7 +3172,7 @@
         customWords: [],
         editedWords: {},
         deletedWordIds: [],
-        selectedWordIds: ['w1', 'w2', 'w3', 'w22', 'w29', 'w36'],
+        selectedWordIds: [],
         filterCategory: '전체',
         filterDifficulty: '전체',
         filterDay: '전체',
@@ -3220,6 +3226,8 @@
               students: (Array.isArray(parsed.students) ? parsed.students : []).filter((s) => !isLegacyDemoStudent(s)),
               assignments: (Array.isArray(parsed.assignments) ? parsed.assignments : []).filter((a) => !isLegacyDemoAssignment(a)),
               activeStudentName: LEGACY_DEMO_STUDENT_NAMES.includes(parsed.activeStudentName) ? '' : (parsed.activeStudentName || ''),
+              // v11.6: 예전 버전이 기본값으로 저장해 둔 예시 선택 6단어는 비운다(직접 고른 선택은 유지).
+              selectedWordIds: isLegacyDemoSelection(parsed.selectedWordIds) ? [] : (Array.isArray(parsed.selectedWordIds) ? parsed.selectedWordIds : []),
               words: mergedWords.length > 0 ? mergedWords : [...BASE_WORDS],
               customWords: customArr,
               editedWords: editedMap,
