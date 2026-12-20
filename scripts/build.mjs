@@ -9,6 +9,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import {
+  VB_LEGAL_TERMS_VERSION,
+  VB_LEGAL_PRIVACY_VERSION,
+  VB_LEGAL_EFFECTIVE_DATE,
+  VB_LEGAL_CONTACT_EMAIL,
+  VB_LEGAL_CONTACT_LABEL,
+  vbLegalSectionsHtml
+} from '../shared/legal-content.mjs';
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -97,6 +105,88 @@ for (const rel of copyList) {
   fs.writeFileSync(dst, buf);
   const sha256 = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
   manifestEntries.push({ file: rel, bytes: buf.length, sha256, ...(tailwind ? { tailwind } : {}) });
+}
+
+// v11.4: 이용약관·개인정보처리방침 공개 페이지 (/legal/)
+// 앱 모달과 같은 단일 원본(shared/legal-content.mjs)에서 생성해 문구가 갈라지지 않게 한다.
+function renderLegalPage() {
+  const contact = VB_LEGAL_CONTACT_EMAIL
+    ? `<a href="mailto:${VB_LEGAL_CONTACT_EMAIL}">${VB_LEGAL_CONTACT_EMAIL}</a>`
+    : '앱 화면의 공지 및 운영자 문의';
+  return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>VocaBridge 이용약관 · 개인정보처리방침</title>
+<meta name="description" content="VocaBridge 이용약관과 개인정보처리방침 (무료 서비스, 국외 이전 고지 포함)" />
+<meta name="robots" content="index,follow" />
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#17191e; --sub:#5b6472; --line:#e4e7ec; --accent:#3258C4; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px 64px; background:var(--bg); color:var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+    font-size:14px; line-height:1.72; }
+  main { max-width: 860px; margin: 0 auto; }
+  header.top { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px; justify-content:space-between; margin-bottom:16px; }
+  header.top h1 { margin:0; font-size:22px; letter-spacing:-0.02em; }
+  header.top a { color:var(--accent); text-decoration:none; font-weight:700; font-size:13px; }
+  nav.tabs { display:flex; gap:8px; margin:0 0 14px; }
+  nav.tabs a { padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); text-decoration:none; font-weight:700; font-size:13px; }
+  nav.tabs a.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  article.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 20px; margin-bottom:18px; }
+  article.card h2 { margin:0 0 10px; font-size:19px; }
+  h3 { margin:18px 0 6px; font-size:14.5px; }
+  p { margin:0 0 6px; word-break:keep-all; color:#333a46; }
+  .meta { color:var(--sub); font-size:12px; }
+  .table-wrap, .vb-legal-table-wrap { overflow-x:auto; margin:8px 0; }
+  table { border-collapse:collapse; width:100%; min-width:640px; font-size:12px; }
+  th, td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:#f5f7fb; }
+  footer { max-width:860px; margin:0 auto; color:var(--sub); font-size:12px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>VocaBridge 약관·개인정보</h1>
+    <a href="../">VocaBridge로 돌아가기 →</a>
+  </header>
+  <nav class="tabs">
+    <a href="#terms" class="on">이용약관</a>
+    <a href="#privacy">개인정보처리방침</a>
+  </nav>
+  <article class="card" id="terms">
+    <h2>이용약관</h2>
+    <p class="meta">버전 ${VB_LEGAL_TERMS_VERSION} · 시행일 ${VB_LEGAL_EFFECTIVE_DATE}</p>
+    ${vbLegalSectionsHtml('terms')}
+  </article>
+  <article class="card" id="privacy">
+    <h2>개인정보처리방침</h2>
+    <p class="meta">버전 ${VB_LEGAL_PRIVACY_VERSION} · 시행일 ${VB_LEGAL_EFFECTIVE_DATE} · 보호책임자 ${VB_LEGAL_CONTACT_LABEL}</p>
+    ${vbLegalSectionsHtml('privacy')}
+    <p class="meta">문의: ${contact}</p>
+  </article>
+</main>
+<footer>
+  <span>© VocaBridge · 무료 학습 서비스</span>
+  <span>약관 ${VB_LEGAL_TERMS_VERSION} · 개인정보 ${VB_LEGAL_PRIVACY_VERSION}</span>
+</footer>
+</body>
+</html>
+`;
+}
+
+fs.mkdirSync(path.join(dist, 'legal'), { recursive: true });
+{
+  const html = renderLegalPage();
+  const buf = Buffer.from(html, 'utf8');
+  fs.writeFileSync(path.join(dist, 'legal/index.html'), buf);
+  manifestEntries.push({
+    file: 'legal/index.html',
+    bytes: buf.length,
+    sha256: crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16)
+  });
 }
 
 fs.writeFileSync(

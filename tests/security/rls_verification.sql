@@ -9,7 +9,7 @@ declare v_cnt int;
 begin
   select count(*) into v_cnt from pg_policies
   where schemaname = 'public'
-    and tablename in ('profiles', 'students', 'custom_words', 'assignments', 'exam_results', 'subscriptions')
+    and tablename in ('profiles', 'students', 'custom_words', 'assignments', 'exam_results', 'subscriptions', 'user_consents')
     and ('anon' = any(roles) or policyname ilike '%anon%');
   if v_cnt > 0 then raise exception 'FAIL: % anon policies still exist', v_cnt; end if;
 end $$;
@@ -21,6 +21,24 @@ begin
   select count(*) into v_cnt from pg_policies
   where schemaname = 'public' and tablename = 'exam_results' and cmd = 'INSERT';
   if v_cnt > 0 then raise exception 'FAIL: direct INSERT policy still exists on exam_results'; end if;
+end $$;
+
+-- 2-1) v11.4: 무료 서비스 — 학생 수 쿼터 트리거가 없어야 한다
+do $$
+begin
+  if exists (select 1 from pg_trigger where tgname = 'trg_enforce_student_quota') then
+    raise exception 'FAIL: student quota trigger still attached (v11.4 free service)';
+  end if;
+  if not exists (select 1 from pg_proc where proname = 'become_tutor') then
+    raise exception 'FAIL: become_tutor() missing';
+  end if;
+  if not exists (select 1 from pg_proc where proname = 'record_consent') then
+    raise exception 'FAIL: record_consent() missing';
+  end if;
+  if not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                 where n.nspname = 'public' and c.relname = 'user_consents' and c.relrowsecurity) then
+    raise exception 'FAIL: user_consents RLS not enabled';
+  end if;
 end $$;
 
 -- 3) Verify role helper functions exist & profiles role trigger exists (P0-3, P0-6)
@@ -142,6 +160,19 @@ begin
   select role into v_role_after from public.profiles where id = v_stu_b;
   if v_role_after is distinct from 'student' then
     raise exception 'FAIL: Student B role mutated to %!', v_role_after;
+  end if;
+
+  -- [Matrix 7] v11.4 셀프 온보딩: become_tutor RPC 로는 본인 역할을 직접 열 수 있고 이력이 남는다
+  perform set_config('request.jwt.claim.sub', v_stu_a::text, true);
+  perform public.become_tutor('rls_test_self_onboarding');
+  select role into v_role_after from public.profiles where id = v_stu_a;
+  if v_role_after is distinct from 'tutor' then
+    raise exception 'FAIL: become_tutor() did not promote student A (role=%)', v_role_after;
+  end if;
+  select count(*) into v_cnt from public.role_change_audit
+   where target_user_id = v_stu_a and new_role = 'tutor' and reason = 'rls_test_self_onboarding';
+  if v_cnt < 1 then
+    raise exception 'FAIL: become_tutor() did not write role_change_audit';
   end if;
 end $$;
 

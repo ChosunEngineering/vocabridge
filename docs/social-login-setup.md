@@ -58,14 +58,16 @@ v10.5부터 앱의 로그인 창에는 **Google로 계속하기** 버튼 하나�
    - 비즈 앱이 아니면 이메일 동의를 못 켭니다 → Supabase Kakao 설정의 **Allow users without an email** 를 켜세요. 그렇지 않으면 `KOE205` 오류가 납니다(앱이 안내 문구를 띄움).
 6. **앱 키 → REST API 키**를 Client ID, 4번의 Client Secret을 Secret으로 Supabase → **Providers → Kakao**에 입력
 
-## 교사 계정
-보안 정책상 회원가입(이메일·소셜 모두)은 **학생 역할**로 시작합니다. 교사 앱에서 소셜 로그인하면 "아직 교사 권한이 없습니다" 안내가 뜹니다. 관리자가 Supabase SQL Editor에서 한 번 승인하세요.
+## 교사 계정 (v11.4: 셀프 온보딩)
+회원가입(이메일·소셜 모두)은 **학생 역할**로 시작합니다. v11.4부터는 교사 앱에서 로그인한 뒤 안내 카드의 **[선생님으로 시작하기]** 를 누르면 관리자 SQL 없이 바로 교사 역할이 열립니다(`rpc/become_tutor`, 마이그레이션 009, `role_change_audit` 기록).
+
+운영자가 특정 계정을 미리 승격해야 할 때만(비상용) 아래 SQL을 씁니다.
 
 ```sql
 -- Authentication → Users 에서 해당 사용자의 UUID 확인 후
 begin;
 select set_config('request.jwt.claim.role', 'service_role', true);
-select public.promote_user_to_tutor('<user-uuid>', 'social login tutor');
+select public.promote_user_to_tutor('<user-uuid>', 'admin_approved');
 commit;
 ```
 

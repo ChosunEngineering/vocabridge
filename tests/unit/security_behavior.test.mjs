@@ -266,7 +266,10 @@ test('P0-A & V3 Student Auto-Sync: ensureCloudStudentId blocks duplicates/missin
 });
 
 test('Smart Learning Studio: lemmatizeEnglish inflections + checkWritingLocal traps + 100% example coverage', () => {
-  const lemCode = 'const IRREGULAR_LEMMAS = ' + studentHtml.split('const IRREGULAR_LEMMAS = ')[1].split('function lemmatizeEnglish(')[0]
+  // v11.4: 영작 점검은 shared/writing-feedback.mjs(자체 엔진)로 이동했다. 앱에는 같은 코드가 주입되어 있다.
+const writingEngineJs = fs.readFileSync(path.join(root, 'shared/writing-feedback.mjs'), 'utf8').replace(/^export /gm, '');
+const lemCode = writingEngineJs
+    + '\nconst IRREGULAR_LEMMAS = ' + studentHtml.split('const IRREGULAR_LEMMAS = ')[1].split('function lemmatizeEnglish(')[0]
     + extractFn(studentHtml, 'lemmatizeEnglish')
     + '\n' + extractFn(studentHtml, 'checkWritingLocal');
   const lCtx = vm.createContext({});

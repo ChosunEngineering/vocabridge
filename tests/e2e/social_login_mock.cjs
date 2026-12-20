@@ -50,7 +50,16 @@ const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json'
     await page.evaluate(() => document.getElementById('btn-open-sync-modal').click());
     await page.waitForTimeout(400);
     if (OUT) await page.screenshot({ path: path.join(OUT, `${app}-login-modal.png`) });
-    await Promise.all([page.waitForURL(/code=|\/(tutor|student)\/$/, { timeout: 10000 }).catch(() => {}), page.click(`#btn-oauth-${provider}`)]);
+    // v11.4: 로그인 전 이용약관·개인정보 동의 게이트를 먼저 통과한다.
+    await page.click(`#btn-oauth-${provider}`);
+    await page.waitForTimeout(400);
+    if (await page.isVisible('#vb-consent-overlay')) {
+      await page.check('#vb-consent-terms');
+      await page.check('input[name="vb-consent-age"][value="over14"]');
+      await Promise.all([page.waitForURL(/code=|\/(tutor|student)\/$/, { timeout: 10000 }).catch(() => {}), page.click('#vb-consent-agree')]);
+    } else {
+      await page.waitForURL(/code=|\/(tutor|student)\/$/, { timeout: 10000 }).catch(() => {});
+    }
     await page.waitForTimeout(2500);
     const label = await page.textContent('#sync-auth-user').catch(() => '');
     const url = page.url();

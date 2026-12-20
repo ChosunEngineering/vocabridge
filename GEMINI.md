@@ -2,7 +2,7 @@
 
 > 이 파일은 Gemini CLI / Gemini Code Assist가 VocaBridge 작업을 이어받기 위한 컨텍스트 파일입니다.
 > 저장소 루트에 `GEMINI.md`로 두면 Gemini CLI가 자동으로 읽습니다.
-> 기준 시점: 2026-12-09, v11.3 (인쇄·데이터 정제), package.json version 11.3.0
+> 기준 시점: 2026-12-10, v11.5 (학습 루프·시험 응시·어휘 콘텐츠 전수 검수), package.json version 11.5.0
 
 ---
 
@@ -42,7 +42,8 @@
 - 학습 스케줄러: FSRS-6 (ts-fsrs MIT 포팅, `shared/fsrs-engine.mjs`)
 - 서버: Supabase (Auth, Postgres + RLS, Edge Functions)
 - 로그인: **Google 로그인만 노출** (v10.5). 카카오·이메일 로그인 코드는 남아 있지만 `data-vb-auth-off` + `hidden`으로 숨김. PKCE 방식(`shared/social-auth.mjs`).
-- 소셜 가입은 기본 student 역할. 교사 권한은 SQL `promote_user_to_tutor`로 승인(`docs/social-login-setup.md`).
+- 소셜 가입은 기본 student 역할. **교사 역할은 앱 안에서 직접 개설**(`rpc/become_tutor`, 마이그레이션 009)하고, 운영자 SQL `promote_user_to_tutor`는 비상용으로만 남아 있습니다.
+- **무료 서비스**: 요금제·구독·학생 수 한도 없음. 학생 수 쿼터 트리거는 마이그레이션 009에서 해제.
 - Node 20 이상.
 
 ### 디렉터리
@@ -71,8 +72,8 @@ vocabridge/
 
 - JS 마커: `/* @vb-shared:<모듈>:begin */` … `/* @vb-shared:<모듈>:end */`
 - CSS 마커: `/* @vb-shared-css:<모듈>:begin */` … `/* @vb-shared-css:<모듈>:end */`
-- JS 모듈: vocab-forms, fsrs-engine, grammar-engine, grammar-ui, study-plan, today-ui, report-ui, nav-ui, social-auth, responsive-ui
-- CSS 모듈: grammar-ui, today-ui, report-ui, nav-ui, social-auth, responsive-ui
+- JS 모듈: vocab-forms, korean-text, fsrs-engine, grammar-engine, grammar-ui, study-plan, today-ui, report-ui, nav-ui, social-auth, responsive-ui, live-room, writing-feedback, legal-content, legal-ui
+- CSS 모듈: grammar-ui, today-ui, report-ui, nav-ui, social-auth, responsive-ui, legal-ui
 
 **규칙**: 공통 로직은 `index.html` 마커 구간을 직접 고치지 말고 `shared/*.mjs|css`를 고친 뒤 `npm run sync`. `npm run build`는 불일치가 있으면 실패합니다.
 새 공통 모듈을 추가하면 `scripts/sync-shared.mjs`의 `MODULES`/`CSS_MODULES`와 두 HTML에 마커를 같이 추가하세요.
@@ -94,7 +95,10 @@ vocabridge/
 | 선생님 결과 분석 | `shared/report-ui.*` |
 | 단어 미리보기 창·뒤로가기 처리 | `shared/nav-ui.*` |
 | 기기별 반응형 보정 | `shared/responsive-ui.*` |
-| Google 로그인(PKCE) | `shared/social-auth.*` |
+| Google 로그인(PKCE) · 약관 동의 게이트 | `shared/social-auth.*`, `shared/legal-*` |
+| P2P 실시간 방 세션 토큰·결과 재채점 | `shared/live-room.mjs` |
+| 자체 영작 점검(문법·철자·구문) | `shared/writing-feedback.mjs` |
+| 교사 셀프 온보딩 안내 카드 | `tutor/index.html` (`vbSelfOnboardTutor`, `[data-vb-self-onboard]`) |
 | 선생님 '학생 관리' 탭 (`tutorTab 'students'`, `renderTutorRoster`, `vbRoster*`) | `tutor/index.html` |
 | 서버 재채점(문법 `qType:'grammar'`, 키 `g단원:번호`) | `supabase/functions/submit-exam` |
 
@@ -122,9 +126,9 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 ## 6. Supabase
 
 - 운영 프로젝트 ref: `hvhnapepzrtnpxwvbmat` (공개 URL의 일부일 뿐 비밀 아님. 키는 여기 적지 않음)
-- 마이그레이션은 `supabase/migrations/` 001 → 008 순서. **008(`008_v11_tutor_roster.sql`)까지 운영에 적용 완료(2026-12-05).**
+- 마이그레이션은 `supabase/migrations/` 001 → 009 순서. **008까지 운영 적용 완료(2026-12-05). 009(`009_v114_free_service_self_onboarding_legal.sql`)는 v11.4 배포 시 적용 필요** — 학생 수 쿼터 해제, `become_tutor`, `user_consents`/`record_consent`.
 - 새 마이그레이션은 `009_...sql`로 추가하고, 운영 적용은 사용자가 Supabase SQL 편집기에서 직접 실행합니다. 적용 전 백업(`pg_dump`) 안내를 같이 주세요.
-- 서버 학생 수 한도: 구독 없으면 선생님당 3명(004 quota 트리거).
+- 서버 학생 수 한도: 없음(v11.4에서 004 quota 트리거 해제). `subscriptions`·`billing_webhook_events` 테이블은 이력 보존용으로만 남아 있습니다.
 - RLS 격리 검증 SQL: `tests/security/rls_verification.sql`, 스테이징 검증: `scripts/verify_staging.sh`.
 - Google OAuth: GCP 프로젝트에 OAuth 클라이언트 설정 완료, Supabase Google provider 켜짐. 리디렉트 URL은 `https://<ref>.supabase.co/auth/v1/callback`.
 
@@ -132,6 +136,8 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 
 | 버전 | 날짜 | 내용 | PR |
 |---|---|---|---|
+| v11.5 | 2026-12-10 | 1단어 카드 화면 맞춤(휴대폰에서 평가 버튼이 뜻을 덮던 문제), FSRS 직전 평가 안내, 시험 답안 현황·응시 중 탭 숨김·나가기/이어서 응시, 미응답 카운트 버그, 오답 복습 동선, 쉐도잉 화면, 영작 철자 제안 정확도, 한국어 조사 처리, 어휘 데이터 오타·깨진 셀 정제, 오답 보기 품질 | |
+| v11.4 | 2026-12-09 | 무료 서비스 전환(요금제·학생 수 한도 제거, 마이그레이션 009), 교사 셀프 온보딩 RPC, 이용약관·개인정보처리방침·만 14세 미만 동의, P2P 세션 토큰·결과 재채점, 외부 문법 API 제거·자체 영작 엔진, CSP·SRI 보안 헤더 | |
 | v11.3 | 2026-12-09 | A4 인쇄 정상화(회색 배경·중복 헤더·`comply comply`), 첫 화면 예시 학생·시험 제거, 어휘 짝꿍/파생어/`a)`·교재 출처 태그 정제, 문항 수 630 통일, 라벨 대비 AA | |
 | v11 | 2026-12-05 | 선생님 '학생 관리' 탭: 추가·수정·초대코드(12자리) 재발급·연결 해제·삭제(학생 카드만, Google 계정·결과 유지). 마이그레이션 008(RPC `tutor_list_students`/`tutor_reissue_invite`/`tutor_unlink_student` + `auth_user_id` 위조 방지 트리거) | #3 머지 |
 | v10.7 | 2026-12-05 | 모든 객관식에 5번째 선지 '모름'(오답 처리, 숫자키 5) — 문법 연습·복습·모의·Step0·Part6, 시험 5유형, 적응형 진단 | #2 머지 |
