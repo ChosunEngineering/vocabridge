@@ -10,6 +10,9 @@
   background: rgba(15, 23, 42, 0.5);
 }
 .vb-legal-overlay[hidden] { display: none; }
+/* v11.5.2: 동의 창 위에서 약관 문서를 열었을 때 문서 창이 항상 위에 보이게 한다. */
+#vb-legal-overlay { z-index: 10060; }
+.vb-legal-dialog:focus { outline: none; }
 .vb-legal-dialog {
   width: 100%;
   max-width: 680px;

@@ -147,7 +147,8 @@ test('A-2, A-4, C-2, C-6: version parity, Design C color hygiene, and zero devel
   const majorMinor = pkg.version.split('.').slice(0, 2).join('.'); // e.g. 11.1
   const swTag = majorMinor.replace('.', '-'); // e.g. 11-1
 
-  assert.ok(rootHtml.includes(`<footer>VocaBridge v${majorMinor}</footer>`), 'index.html footer matches package.json major.minor');
+  // v11.5.2: index.html 푸터도 package.json 의 전체 버전(v11.5.1)과 일치시킨다.
+  assert.ok(rootHtml.includes(`<footer>VocaBridge v${pkg.version}</footer>`), 'index.html footer matches package.json version');
   assert.ok(readme.startsWith(`# VocaBridge v${majorMinor}`), 'README.md top heading matches package.json major.minor');
   assert.ok(stuSw.includes(`vocabridge-student-v${swTag}`), 'student/sw.js cache matches version');
   assert.ok(tutSw.includes(`vocabridge-tutor-v${swTag}`), 'tutor/sw.js cache matches version');

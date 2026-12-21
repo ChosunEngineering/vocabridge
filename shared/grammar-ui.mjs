@@ -340,7 +340,7 @@ const PART6_PASSAGES = [
 // VocaBridge v9.8: Step 0 영어 기본기 마스터 (지식의 적층 · 연계 · 확산 8강)
 // =========================================================================
 
-// VocaBridge v9.9: compromise@14 실시간 품사 태거(지연 로드 + 오프라인 폴백) & 입체 문장 도식
+// VocaBridge v9.9: compromise@14.14.0 실시간 품사 태거(정확 버전 고정 + SRI, 지연 로드 + 오프라인 폴백) & 입체 문장 도식
 let vbCompromiseLoading = false;
 function vbEnsureCompromise() {
   if (typeof window === 'undefined' || window.nlp || vbCompromiseLoading) return;
@@ -348,7 +348,10 @@ function vbEnsureCompromise() {
   vbCompromiseLoading = true;
   try {
     const sc = document.createElement('script');
-    sc.src = 'https://cdn.jsdelivr.net/npm/compromise@14/builds/compromise.min.js';
+    sc.src = 'https://cdn.jsdelivr.net/npm/compromise@14.14.0/builds/compromise.js';
+    // jsDelivr 동적 생성 파일이 아니라 npm 패키지에 포함된 원본 파일이며, 바이트가 npm tarball과 같음을 확인한 sha384 해시다.
+    sc.integrity = 'sha384-WXe7Q1sfiARVSu89UwBodEW/gztCqhXR/KHwATVAnFWxHsk6NSIaWL3RTpMhsTvQ';
+    sc.crossOrigin = 'anonymous';
     sc.async = true;
     sc.onload = () => { if (typeof render === 'function') render(); };
     document.head.appendChild(sc);

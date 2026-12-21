@@ -205,7 +205,7 @@ export function vbLegalSectionsHtml(kind) {
     const paras = (sec.paragraphs || []).map((p) => `<p>${vbLegalEsc(p)}</p>`).join('');
     let table = '';
     if (sec.table) {
-      const head = '<tr><th>받는 자</th><th>이전 국가</th><th>이전 항목</th><th>이용 목적</th><th>보유·이전 방법</th></tr>';
+      const head = '<tr><th scope="col">받는 자</th><th scope="col">이전 국가</th><th scope="col">이전 항목</th><th scope="col">이용 목적</th><th scope="col">보유·이전 방법</th></tr>';
       const rows = VB_LEGAL_CROSS_BORDER.map((r) => `<tr>${r.map((c) => `<td>${vbLegalEsc(c)}</td>`).join('')}</tr>`).join('');
       table = `<div class="vb-legal-table-wrap"><table class="vb-legal-table"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
     }
