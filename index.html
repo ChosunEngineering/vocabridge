@@ -1289,6 +1289,9 @@
         if (extraSearch) {
           try { sessionStorage.setItem(PENDING_SEARCH_KEY, extraSearch); } catch (e) {}
           history.replaceState(history.state, '', location.pathname);
+        } else {
+          // 쿼리 없이 깨끗한 주소로 다시 들어오면 이전에 보관해 둔 초대·방 코드를 비운다.
+          try { sessionStorage.removeItem(PENDING_SEARCH_KEY); } catch (e) {}
         }
         showInviteBanner(pendingInvite);
       } else {
@@ -1344,6 +1347,8 @@
         vbRoleClearAuth(role === 'tutor' ? 'student' : 'tutor');
         if (role === 'student' && pendingInvite) {
           try { sessionStorage.setItem(PENDING_INVITE_KEY, pendingInvite); } catch (e) {}
+        } else if (role === 'student') {
+          try { sessionStorage.removeItem(PENDING_INVITE_KEY); } catch (e) {}
         }
         location.replace(vbRoleDestination(role, { invite: pendingInvite, search: extraSearch }));
       }

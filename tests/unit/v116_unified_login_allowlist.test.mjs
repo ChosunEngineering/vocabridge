@@ -172,6 +172,9 @@ test('루트 화면(/): ?invite=CODE 를 보존해 로그인 후 학생 모드�
   assert.ok(rootHtml.includes("var PENDING_INVITE_KEY = 'vb_pending_invite_v1';"));
   assert.ok(rootHtml.includes('vbRoleDestination(role, { invite: pendingInvite, search: extraSearch })'));
   assert.ok(rootHtml.includes('showInviteBanner(pendingInvite)'));
+  // 쿼리 없는 깨끗한 루트 재방문에서는 예전 초대·방 코드 보관을 비운다.
+  assert.ok(rootHtml.includes('sessionStorage.removeItem(PENDING_SEARCH_KEY)'));
+  assert.ok(rootHtml.includes("sessionStorage.removeItem(PENDING_INVITE_KEY)"));
   // 학생 앱의 기존 자동 연결 경로(link_student_by_invite_code)는 그대로 유지된다.
   assert.ok(studentHtml.includes('rpc/link_student_by_invite_code'));
   assert.ok(studentHtml.includes('async function vbLinkStudentWithInvite('));
