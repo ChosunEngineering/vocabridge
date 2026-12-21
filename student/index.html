@@ -3200,6 +3200,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         students: defaultStudents,
         activeStudentName: '',
         reportStudentFilter: '전체',
+        ownerUserId: '', // v11.8.2: 이 상태의 계정 소유자(userId). 세션 userId 와 다르면 계정 종속 데이터를 초기화한다.
         cloudSync: { url: 'https://hvhnapepzrtnpxwvbmat.supabase.co', anonKey: 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC', lastSync: '' },
         words: [...BASE_WORDS],
         customWords: [],
@@ -3286,7 +3287,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               studentTab: parsed.studentTab === 'exam' ? 'inbox' : (parsed.studentTab || 'inbox'),
               activeExam: null,
               speakingId: null,
-              bankPage: 1
+              bankPage: 1,
+              ownerUserId: typeof parsed.ownerUserId === 'string' ? parsed.ownerUserId : ''
             });
           }
         }
@@ -3376,6 +3378,61 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
     let state = loadInitialState();
     rebuildWordIndexes();
+
+    // =========================================================================
+    // v11.8.2: 계정 종속 데이터 격리 (교사·학생 계정 전환/로그아웃 시 이전 계정 데이터 잔존 방지)
+    //  - ownerUserId/세션 userId 불일치 · 이전 버전 로그아웃 잔재 · 로그아웃 · 계정 전환 시
+    //    학생·시험·결과·학습기록·메모·전송 큐를 모두 비운다.
+    //  - 다크모드·글자크기·음성속도·필터 등 UI 환경설정과 기본 단어장 팩은 유지한다.
+    // =========================================================================
+    let vbAccountEpoch = 0;
+    function vbResetAccountScopedData() {
+      vbAccountEpoch += 1;
+      vbRoleResetAccountDataObject(state);
+      state.words = [...BASE_WORDS];
+      state.studyListIds = BASE_WORDS.slice(0, 100).map(w => w.id);
+      state.studyIndex = 0;
+      state.ownerUserId = '';
+      try {
+        if (typeof vbRoster !== 'undefined') {
+          vbRoster.loadedAt = 0; vbRoster.loading = false; vbRoster.error = ''; vbRoster.needsMigration = false; vbRoster.query = '';
+        }
+      } catch (e) {}
+      try { vbRoleClearAccountSideStorage(); } catch (e) {}
+      rebuildWordIndexes();
+    }
+    function vbAccountGuardOnBoot() {
+      const cfg = state.cloudSync || {};
+      const sessionUid = String(cfg.userId || '');
+      const ownerUid = String(state.ownerUserId || '');
+      const residue = typeof vbRoleIsLoggedOutResidue === 'function' && vbRoleIsLoggedOutResidue(state);
+      if ((sessionUid && ownerUid && sessionUid !== ownerUid) || residue) {
+        vbResetAccountScopedData();
+        state.ownerUserId = sessionUid;
+        saveState();
+        return true;
+      }
+      if (sessionUid && !ownerUid) {
+        state.ownerUserId = sessionUid;
+        saveState();
+      }
+      return false;
+    }
+    function vbApplyCloudSession(patch) {
+      const prev = state.cloudSync || {};
+      const prevUid = String(prev.userId || state.ownerUserId || '');
+      const nextUid = String((patch && patch.userId) || '');
+      const switched = Boolean(prevUid && nextUid && prevUid !== nextUid);
+      if (switched) {
+        vbResetAccountScopedData();
+        state.cloudSync = Object.assign({ url: prev.url, anonKey: prev.anonKey }, patch || {});
+      } else {
+        state.cloudSync = Object.assign({}, prev, patch || {});
+      }
+      if (nextUid) state.ownerUserId = nextUid;
+      try { vbSessionExpiredNotified = false; } catch (e) {}
+      return switched;
+    }
 
     // Option A: 비동기 확장 토익 PDF 팩 로더 (초기 렌더링 차단 없이 2,761개 신규 어휘·숙어·구동사·ETS 리뷰 병합)
     
@@ -3751,6 +3808,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           tutorTab: state.tutorTab,
           students: state.students,
           activeStudentName: state.activeStudentName,
+          ownerUserId: state.ownerUserId || (state.cloudSync && state.cloudSync.userId) || '',
           cloudSync: state.cloudSync,
           studentTab: state.studentTab,
           customWords: state.customWords,
@@ -8898,16 +8956,22 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           showToast('로그인 실패: 이메일 또는 비밀번호를 확인해 주세요.', 'error');
           return;
         }
+        const nextUserId = String(data.user.id || '');
+        const prevUserId = String((state.cloudSync && state.cloudSync.userId) || state.ownerUserId || '');
+        // v11.8.2: 다른 계정으로 로그인하면 이전 계정의 시험·결과·학습기록·메모를 즉시 초기화한다.
+        if (prevUserId && nextUserId && prevUserId !== nextUserId) vbResetAccountScopedData();
         state.cloudSync = {
           url,
           anonKey: key,
           email: data.user.email || email,
-          userId: data.user.id,
+          userId: nextUserId,
           accessToken: data.access_token,
           refreshToken: data.refresh_token || '',
           expiresAt: Date.now() + ((data.expires_in || 3600) * 1000),
           lastSync: nowLabel()
         };
+        state.ownerUserId = nextUserId;
+        vbSessionExpiredNotified = false;
         saveState();
         // v11.6: 서버(resolve_login_role)로 역할을 확정한다. 승인된 선생님이면 선생님 화면으로.
         const roleRes = await vbRoleResolveSession(state.cloudSync);
@@ -8942,6 +9006,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           headers: { apikey: prevAuth.anonKey, Authorization: `Bearer ${prevAuth.accessToken}` }
         }).catch(() => {});
       }
+      // v11.8.2: 토큰만 지우지 말고 시험·결과·학습기록·메모·전송 큐까지 완전히 초기화한다.
+      vbResetAccountScopedData();
       if (state.cloudSync) {
         delete state.cloudSync.authProvider;
         delete state.cloudSync.role;
@@ -8949,7 +9015,10 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         delete state.cloudSync.refreshToken;
         delete state.cloudSync.expiresAt;
         delete state.cloudSync.userId;
+        delete state.cloudSync.email;
+        delete state.cloudSync.linkedTeacher;
       }
+      vbSessionExpiredNotified = false;
       saveState();
       // v11.6: 다른 앱(선생님 화면)에 남아 있을 수 있는 로그인 세션도 같이 지운다.
       if (typeof vbRoleClearAuth === 'function') vbRoleClearAuth('tutor');
@@ -9429,6 +9498,45 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     //  - DOM/전역 state 에 의존하지 않는 순수 함수 + localStorage/fetch 헬퍼만 둔다.
 
     const VB_ROLE_STORAGE_KEYS = { student: 'vocabridge_student_v2', tutor: 'vocabridge_tutor_v2' };
+    // v11.8.2: 계정에 종속된 보조 저장소(전송 대기 큐·시험 임시답안·같은 브라우저 탭 간 버스).
+    // 다른 계정으로 전환되거나 로그아웃하면 반드시 비운다.
+    const VB_ACCOUNT_SIDE_STORAGE_KEYS = ['vocabridge_sync_queue_v1', 'vocabridge_exam_draft_v1', 'vocabridge_shared_bus_v1'];
+    // v11.8.2: 계정에 귀속되는 역할 저장소 필드와 초기값 팩토리.
+    // 다크모드·글자크기·음성속도 등 UI 환경설정 필드(이 목록에 없음)는 유지한다.
+    const VB_ACCOUNT_STATE_DEFAULTS = {
+      students: () => [],
+      activeStudentName: () => '',
+      reportStudentFilter: () => '전체',
+      reportShowAll: () => false,
+      assignments: () => [],
+      results: () => [],
+      selectedWordIds: () => [],
+      masteredIds: () => [],
+      starredIds: () => [],
+      fuzzyIds: () => [],
+      fsrs: () => ({}),
+      wordNotes: () => ({}),
+      grammarDrillAnswers: () => ({}),
+      grammarStats: () => null,
+      grammarSrs: () => ({ cards: {}, wrong: [] }),
+      grammarMocks: () => [],
+      grammarSession: () => null,
+      dailyLog: () => null,
+      part6Answers: () => ({}),
+      part6Idx: () => 0,
+      studySession: () => ({ 1: 0, 2: 0, 3: 0, 4: 0 }),
+      studyUndo: () => null,
+      studyRevealedId: () => null,
+      studyListIds: () => [],
+      studyIndex: () => 0,
+      customWords: () => [],
+      editedWords: () => ({}),
+      deletedWordIds: () => [],
+      inboxFilter: () => 'all',
+      activeExam: () => null,
+      speakingId: () => null,
+      exams: () => []
+    };
     const VB_ROLE_DEFAULT_SUPABASE_URL = 'https://hvhnapepzrtnpxwvbmat.supabase.co';
     const VB_ROLE_DEFAULT_SUPABASE_KEY = 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC';
     // v11.6.1 (M2): 로그인 역할 확인 요청이 멈춰도 화면이 영원히 숨은 채 남지 않도록 fetch 에 거는 시간 상한(ms).
@@ -9477,6 +9585,57 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       return q ? `?${q}` : '';
     }
 
+    /** 계정 종속 상태 필드의 새 기본값 객체를 만든다. */
+    function vbRoleAccountDataDefaults() {
+      const out = {};
+      Object.keys(VB_ACCOUNT_STATE_DEFAULTS).forEach((k) => {
+        const make = VB_ACCOUNT_STATE_DEFAULTS[k];
+        out[k] = typeof make === 'function' ? make() : make;
+      });
+      return out;
+    }
+
+    /** 저장소 객체에서 계정 종속 데이터를 모두 기본값으로 초기화한다(UI 설정은 유지). */
+    function vbRoleResetAccountDataObject(obj) {
+      if (!obj || typeof obj !== 'object') return obj;
+      const d = vbRoleAccountDataDefaults();
+      Object.keys(d).forEach((k) => { obj[k] = d[k]; });
+      obj.ownerUserId = '';
+      return obj;
+    }
+
+    /** 저장된 상태의 계정 소유자 ID(ownerUserId 우선, 없으면 이전 버전의 cloudSync.userId). */
+    function vbRoleStoredOwnerId(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      return String(obj.ownerUserId || (obj.cloudSync && obj.cloudSync.userId) || '');
+    }
+
+    /** 계정 종속 데이터가 하나라도 남아 있는지. */
+    function vbRoleHasAccountData(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      const arrKeys = ['students', 'assignments', 'results', 'selectedWordIds', 'masteredIds', 'starredIds', 'fuzzyIds', 'customWords', 'deletedWordIds', 'grammarMocks', 'exams'];
+      for (const k of arrKeys) if (Array.isArray(obj[k]) && obj[k].length > 0) return true;
+      const mapKeys = ['wordNotes', 'fsrs', 'grammarDrillAnswers', 'editedWords', 'part6Answers'];
+      for (const k of mapKeys) if (obj[k] && typeof obj[k] === 'object' && Object.keys(obj[k]).length > 0) return true;
+      if (obj.activeStudentName) return true;
+      if (obj.dailyLog || obj.grammarStats) return true;
+      return false;
+    }
+
+    /** 이전 버전이 로그아웃하면서 토큰만 지우고 남긴 흔적(이메일은 있는데 userId 없음). */
+    function vbRoleIsLoggedOutResidue(obj) {
+      const cs = obj && obj.cloudSync;
+      return !!(cs && !cs.userId && (cs.email || cs.authProvider));
+    }
+
+    /** 계정 종속 보조 저장소(전송 대기 큐·시험 임시답안·공유 버스)를 비운다. */
+    function vbRoleClearAccountSideStorage() {
+      try {
+        if (typeof localStorage === 'undefined') return;
+        VB_ACCOUNT_SIDE_STORAGE_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+      } catch (e) {}
+    }
+
     /** 해당 역할 앱의 저장 상태에서 cloudSync(로그인 세션)만 읽는다. */
     function vbRoleReadCloudSync(role) {
       try {
@@ -9503,9 +9662,24 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         } catch (e) {
           obj = {};
         }
-        // v11.6.1 (M4): 대상 역할로 옮기는 세션의 role 은 항상 그 역할로 정규화한다.
-        // (비승인 교사 세션을 학생 저장소로 옮길 때 계정 카드가 '교사'로 남지 않게 한다.)
-        obj.cloudSync = Object.assign({}, obj.cloudSync || {}, session || {}, { role: vbRoleNormalize(role) });
+        const nextUid = String((session && session.userId) || '');
+        const prevUid = vbRoleStoredOwnerId(obj);
+        // v11.8.2: 다른 계정(userId 불일치)으로 세션을 심거나, 이전 버전의 로그아웃 잔재가 남은 채
+        // 새 계정으로 로그인하면 이전 계정의 학생·시험·결과·메모·큐를 모두 비운다.
+        const switched = Boolean(nextUid && prevUid && nextUid !== prevUid);
+        const residue = Boolean(nextUid && !prevUid && vbRoleIsLoggedOutResidue(obj));
+        const prevCloud = obj.cloudSync || {};
+        if (switched || residue) {
+          vbRoleResetAccountDataObject(obj);
+          vbRoleClearAccountSideStorage();
+          // 이전 계정의 linkedTeacher 등 세션 부가 플래그가 새 계정으로 넘어가지 않게 기본 설정만 남긴다.
+          obj.cloudSync = Object.assign({ url: prevCloud.url, anonKey: prevCloud.anonKey }, session || {}, { role: vbRoleNormalize(role) });
+        } else {
+          // v11.6.1 (M4): 대상 역할로 옮기는 세션의 role 은 항상 그 역할로 정규화한다.
+          // (비승인 교사 세션을 학생 저장소로 옮길 때 계정 카드가 '교사'로 남지 않게 한다.)
+          obj.cloudSync = Object.assign({}, prevCloud, session || {}, { role: vbRoleNormalize(role) });
+        }
+        if (nextUid) obj.ownerUserId = nextUid;
         localStorage.setItem(key, JSON.stringify(obj));
         return true;
       } catch (e) {
@@ -9513,15 +9687,36 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       }
     }
 
-    /** 해당 역할 앱의 로그인 토큰만 지운다(학습 데이터는 유지). */
+    /** 해당 역할 앱의 로그인 토큰을 지우고 계정 종속 데이터도 함께 초기화한다(로그아웃·계정 전환). */
     function vbRoleClearAuth(role) {
       try {
         const key = VB_ROLE_STORAGE_KEYS[vbRoleNormalize(role)];
         const raw = localStorage.getItem(key);
         if (!raw) return false;
         const obj = JSON.parse(raw) || {};
+        if (obj.cloudSync) {
+          ['authProvider', 'role', 'accessToken', 'refreshToken', 'expiresAt', 'userId', 'email'].forEach((k) => delete obj.cloudSync[k]);
+        }
+        // v11.8.2: 토큰만 지우고 학생·시험·결과·메모를 남기지 않는다.
+        vbRoleResetAccountDataObject(obj);
+        vbRoleClearAccountSideStorage();
+        localStorage.setItem(key, JSON.stringify(obj));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /** v11.8.2: 토큰 만료 시 로그인 토큰만 지운다. ownerUserId·계정 데이터는 남겨
+     *  같은 계정으로 다시 로그인하면 이어 쓰고, 다른 계정이면 ownerUserId 불일치로 초기화되게 한다. */
+    function vbRoleClearAuthTokensOnly(role) {
+      try {
+        const key = VB_ROLE_STORAGE_KEYS[vbRoleNormalize(role)];
+        const raw = localStorage.getItem(key);
+        if (!raw) return false;
+        const obj = JSON.parse(raw) || {};
         if (!obj.cloudSync) return false;
-        ['authProvider', 'role', 'accessToken', 'refreshToken', 'expiresAt', 'userId'].forEach((k) => delete obj.cloudSync[k]);
+        ['authProvider', 'role', 'accessToken', 'refreshToken', 'expiresAt', 'userId', 'email'].forEach((k) => delete obj.cloudSync[k]);
         localStorage.setItem(key, JSON.stringify(obj));
         return true;
       } catch (e) {
@@ -10903,7 +11098,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         const roleRes = await vbRoleResolveSession(Object.assign({}, cfg, sess));
         sess.role = roleRes.ok ? roleRes.role : 'student';
         if (roleRes.session) Object.assign(sess, roleRes.session);
-        state.cloudSync = Object.assign({}, cfg, sess, { lastSync: nowLabel() });
+        // v11.8.2: 이전 세션과 userId 가 다르면 이전 계정 데이터를 초기화하고 새 세션을 반영한다.
+        vbApplyCloudSession(Object.assign({}, sess, { lastSync: nowLabel() }));
         saveState();
         if (roleRes.ok && sess.role === 'tutor') {
           // 승인된 선생님 이메일 → 선생님 화면으로 자동 분기한다.
@@ -10985,11 +11181,16 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               return;
             }
             if (data.access_token && data.user) {
+              const nextUserId = String(data.user.id || '');
+              const prevUserId = String((state.cloudSync && state.cloudSync.userId) || state.ownerUserId || '');
+              if (prevUserId && nextUserId && prevUserId !== nextUserId) vbResetAccountScopedData();
               state.cloudSync = {
-                url, anonKey: key, email: data.user.email || email, userId: data.user.id,
+                url, anonKey: key, email: data.user.email || email, userId: nextUserId,
                 accessToken: data.access_token, refreshToken: data.refresh_token || '',
                 expiresAt: Date.now() + ((data.expires_in || 3600) * 1000), lastSync: nowLabel()
               };
+              state.ownerUserId = nextUserId;
+              vbSessionExpiredNotified = false;
               saveState();
               document.getElementById('sync-password').value = '';
               const authLabel = document.getElementById('sync-auth-user');
@@ -11320,18 +11521,163 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
     function readSharedBus() {
       try {
+        const cfg = state.cloudSync || {};
         const raw = localStorage.getItem(SHARED_BUS_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.assignments) && Array.isArray(parsed.results)) return parsed;
+          if (parsed && Array.isArray(parsed.assignments) && Array.isArray(parsed.results)) {
+            // v11.8.2: 클라우드 로그인 상태에서는 현재 계정(ownerUserId)의 버스만 읽는다 (타 계정 혼입 차단).
+            const busOwner = String(parsed.ownerUserId || '');
+            const curOwner = (typeof isCloudAuthenticated === 'function' && isCloudAuthenticated() && cfg.userId) ? String(cfg.userId) : '';
+            if (curOwner) {
+              if (busOwner !== curOwner) return { assignments: [], results: [], ownerUserId: curOwner };
+            } else if (busOwner && busOwner !== String(cfg.userId || '')) {
+              return { assignments: [], results: [] };
+            }
+            return parsed;
+          }
         }
       } catch (e) {}
       return { assignments: [], results: [] };
     }
 
     function writeSharedBus(bus) {
-      try { localStorage.setItem(SHARED_BUS_KEY, JSON.stringify(bus)); } catch (e) {}
+      try {
+        const cfg = state.cloudSync || {};
+        const next = Object.assign({}, bus || {}, {
+          assignments: (bus && bus.assignments) || [],
+          results: (bus && bus.results) || [],
+          ownerUserId: String(cfg.userId || '')
+        });
+        localStorage.setItem(SHARED_BUS_KEY, JSON.stringify(next));
+      } catch (e) {}
       try { if (syncChannel) syncChannel.postMessage({ type: 'bus_updated', ts: Date.now() }); } catch (e) {}
+    }
+
+    // =========================================================================
+    // v11.8.2: 토큰 만료(401/403) 자동 복구 & 좀비 세션 정리
+    //  - 401/403 → refreshToken 으로 1회 갱신 후 재시도
+    //  - 갱신 실패 시 토큰만 정리(ownerUserId·계정 데이터는 보존) + 재로그인 토스트·배너
+    // =========================================================================
+    let vbRefreshInFlight = null;
+    let vbSessionExpiredNotified = false;
+
+    async function vbRefreshCloudTokenOnce() {
+      const cfg = state.cloudSync || {};
+      if (!cfg.url || !cfg.anonKey || !cfg.refreshToken) return false;
+      if (vbRefreshInFlight) return vbRefreshInFlight;
+      vbRefreshInFlight = (async () => {
+        try {
+          const res = await fetch(`${cfg.url}/auth/v1/token?grant_type=refresh_token`, {
+            method: 'POST',
+            headers: { apikey: cfg.anonKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: cfg.refreshToken })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) return false;
+          state.cloudSync.accessToken = data.access_token;
+          if (data.refresh_token) state.cloudSync.refreshToken = data.refresh_token;
+          const expiresIn = parseInt(data.expires_in || 3600, 10) || 3600;
+          state.cloudSync.expiresAt = Date.now() + (expiresIn * 1000);
+          saveState();
+          return true;
+        } catch (e) {
+          return false;
+        } finally {
+          vbRefreshInFlight = null;
+        }
+      })();
+      return vbRefreshInFlight;
+    }
+
+    function vbShowSessionExpiredBanner(message) {
+      try {
+        if (document.getElementById('vb-session-expired-bar')) return;
+        const bar = document.createElement('div');
+        bar.id = 'vb-session-expired-bar';
+        bar.setAttribute('role', 'alert');
+        bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9998;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;background:#17191E;color:#F8FAFC;font-size:12.5px;font-weight:700;text-align:center;';
+        const span = document.createElement('span');
+        span.textContent = message || '로그인이 만료됐어요. 다시 로그인해 주세요.';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btn-session-relogin';
+        btn.textContent = '다시 로그인';
+        btn.style.cssText = 'flex:none;min-height:30px;padding:0 10px;border-radius:8px;border:0;background:#3258C4;color:#fff;font-size:12px;font-weight:800;cursor:pointer;';
+        btn.addEventListener('click', () => location.replace('/'));
+        bar.appendChild(span); bar.appendChild(btn);
+        document.body.appendChild(bar);
+      } catch (e) {}
+    }
+
+    function vbHandleAuthExpired() {
+      const cfg = state.cloudSync || {};
+      if (!cfg.accessToken && !cfg.userId) return; // 이미 정리됨
+      try { if (typeof vbRoleClearAuthTokensOnly === 'function') vbRoleClearAuthTokensOnly(VB_HUB_ROLE); } catch (e) {}
+      try { if (typeof stopRealtimeSubscription === 'function') stopRealtimeSubscription(); } catch (e) {}
+      if (state.cloudSync) {
+        ['authProvider', 'role', 'accessToken', 'refreshToken', 'expiresAt', 'userId', 'email'].forEach((k) => { delete state.cloudSync[k]; });
+      }
+      // ownerUserId 와 계정 데이터는 보존: 같은 계정 재로그인 시 이어 쓰고, 다른 계정이면 ownerUserId 불일치로 초기화된다.
+      saveState();
+      setSyncState('로그인 만료 · 다시 로그인해 주세요');
+      const authLabel = document.getElementById('sync-auth-user');
+      if (authLabel) authLabel.textContent = '미로그인';
+      try { if (typeof vbRefreshConnectHub === 'function') vbRefreshConnectHub(); } catch (e) {}
+      if (!vbSessionExpiredNotified) {
+        vbSessionExpiredNotified = true;
+        showToast('로그인이 만료됐어요. 다시 로그인해 주세요.', 'error');
+        vbShowSessionExpiredBanner('로그인이 만료됐어요. 다시 로그인해 주세요.');
+      }
+    }
+
+    async function vbRetryAfter401() {
+      const refreshed = await vbRefreshCloudTokenOnce();
+      if (!refreshed) vbHandleAuthExpired();
+      return refreshed;
+    }
+
+    async function vbAuthedFetch(url, buildInit) {
+      const make = () => (typeof buildInit === 'function' ? buildInit() : buildInit);
+      let res = await fetch(url, make());
+      if (res.status === 401 || res.status === 403) {
+        const cfg = state.cloudSync || {};
+        if (cfg.refreshToken) {
+          const refreshed = await vbRefreshCloudTokenOnce();
+          if (refreshed) {
+            res = await fetch(url, make());
+            if (res.status === 401 || res.status === 403) vbHandleAuthExpired();
+            return res;
+          }
+        }
+        vbHandleAuthExpired();
+      }
+      return res;
+    }
+
+    function vbQueuedIdempotencyKeys(kind) {
+      const keys = new Set();
+      try {
+        (readSyncQueue() || []).forEach((item) => {
+          if (!item || (kind && item.kind !== kind)) return;
+          if (item.idempotencyKey) keys.add(String(item.idempotencyKey));
+        });
+      } catch (e) {}
+      return keys;
+    }
+
+    function vbQueuedResultRefs() {
+      const refs = new Set();
+      try {
+        (readSyncQueue() || []).forEach((item) => {
+          if (!item || item.kind !== 'result') return;
+          const p = item.payload || {};
+          if (p.id) refs.add('id:' + p.id);
+          if (p.cloudAssignmentId) refs.add('ca:' + p.cloudAssignmentId);
+          if (item.idempotencyKey) refs.add('key:' + item.idempotencyKey);
+        });
+      } catch (e) {}
+      return refs;
     }
 
     async function ensureCloudStudentId(assignObj, cfg) {
@@ -11351,7 +11697,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         return { ok: true, studentId: stu.cloudId };
       }
       // Auto-sync single unambiguous local student to Supabase students table to obtain authoritative UUID
-      const sRes = await fetch(`${cfg.url}/rest/v1/students`, {
+      const vbCall = (u, makeInit) => (typeof vbAuthedFetch === 'function' ? vbAuthedFetch(u, makeInit) : fetch(u, typeof makeInit === 'function' ? makeInit() : makeInit));
+      const sRes = await vbCall(`${cfg.url}/rest/v1/students`, () => ({
         method: 'POST',
         headers: getAuthHeaders({ Prefer: 'return=representation' }),
         body: JSON.stringify({
@@ -11361,7 +11708,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           memo: stu.memo || '',
           target_score: stu.targetScore || ''
         })
-      });
+      }));
       if (!sRes.ok) {
         showToast('클라우드 학생 동기화에 실패해 온라인 배정을 중단했습니다. 다시 시도해 주세요.', 'error');
         return { ok: false, missingStudentId: true };
@@ -11386,7 +11733,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       }
       const wordsSnap = resolveAssignmentWords(assignObj);
       const idempKey = assignObj.idempotencyKey || ('asg:' + assignObj.id);
-      const res = await fetch(`${cfg.url}/rest/v1/assignments`, {
+      const res = await vbAuthedFetch(`${cfg.url}/rest/v1/assignments`, () => ({
         method: 'POST',
         headers: getAuthHeaders({ Prefer: 'return=representation,resolution=ignore-duplicates' }),
         body: JSON.stringify({
@@ -11406,7 +11753,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           status: 'assigned',
           idempotency_key: idempKey
         })
-      });
+      }));
       if (res.status === 401 || res.status === 403) {
         setSyncState('로그인 만료 또는 권한 오류 (재로그인 필요)');
         showToast('인증이 만료되었거나 권한이 없습니다. 클라우드 설정에서 다시 로그인해 주세요.', 'error');
@@ -11425,21 +11772,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       const cfg = state.cloudSync || {};
       if (!cfg.url || !cfg.anonKey || !cfg.refreshToken) return isCloudAuthenticated();
       if (cfg.expiresAt && Date.now() < cfg.expiresAt - 120000) return true;
-      try {
-        const res = await fetch(`${cfg.url}/auth/v1/token?grant_type=refresh_token`, {
-          method: 'POST',
-          headers: { apikey: cfg.anonKey, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh_token: cfg.refreshToken })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.access_token) {
-          state.cloudSync.accessToken = data.access_token;
-          if (data.refresh_token) state.cloudSync.refreshToken = data.refresh_token;
-          state.cloudSync.expiresAt = Date.now() + ((data.expires_in || 3600) * 1000);
-          saveState();
-          return true;
-        }
-      } catch (e) {}
+      // v11.8.2: 만료 임박·만료 시 토큰 1회 갱신(vbRefreshCloudTokenOnce 로 동시 요청 합치기).
+      const ok = await vbRefreshCloudTokenOnce();
+      if (ok) return true;
       return isCloudAuthenticated();
     }
 
@@ -11454,24 +11789,37 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       }
       const idempKey = record.idempotencyKey || ('res:' + cloudAsgId + ':' + (cfg.userId || record.studentName));
       // P0-2 Fail-Closed: Submit strictly to server-verified Edge Function (NO direct client REST insert fallback!)
-      const efRes = await fetch(`${cfg.url}/functions/v1/submit-exam`, {
+      const submitBody = JSON.stringify({
+        assignment_id: cloudAsgId,
+        answers: (record.details || []).map(d => ({
+          itemId: d.itemId || d.wordId,
+          wordId: d.wordId,
+          userAns: d.userAns,
+          latencySec: d.latencySec || null
+        })),
+        tab_leave_count: record.tabLeaveCount || 0,
+        avg_latency_sec: record.avgLatencySec || null,
+        progress_report: record.report || null,
+        idempotency_key: idempKey
+      });
+      let efRes = await fetch(`${cfg.url}/functions/v1/submit-exam`, {
         method: 'POST',
         headers: getAuthHeaders(),
-        body: JSON.stringify({
-          assignment_id: cloudAsgId,
-          answers: (record.details || []).map(d => ({
-            itemId: d.itemId || d.wordId,
-            wordId: d.wordId,
-            userAns: d.userAns,
-            latencySec: d.latencySec || null
-          })),
-          tab_leave_count: record.tabLeaveCount || 0,
-          avg_latency_sec: record.avgLatencySec || null,
-          progress_report: record.report || null,
-          idempotency_key: idempKey
-        })
+        body: submitBody
       });
+      // v11.8.2: 401 이면 refreshToken 으로 1회 갱신 후 같은 요청을 재시도한다.
+      if (efRes.status === 401 && cfg.refreshToken && typeof vbRetryAfter401 === 'function') {
+        const refreshed = await vbRetryAfter401();
+        if (refreshed) {
+          efRes = await fetch(`${cfg.url}/functions/v1/submit-exam`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: submitBody
+          });
+        }
+      }
       if (efRes.status === 401 || efRes.status === 403) {
+        if (typeof vbHandleAuthExpired === 'function') vbHandleAuthExpired();
         setSyncState('로그인 만료 또는 제출 권한 없음');
         showToast('인증이 만료되었거나 본인 배정 시험이 아닙니다. 다시 로그인해 주세요.', 'error');
         return { ok: false, authError: true, status: efRes.status };
@@ -11599,6 +11947,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             ? await postAssignmentToCloud(item.payload)
             : await postResultToCloud(item.payload);
           if (!out.ok && out.authError) {
+            // v11.8.2: 토큰 갱신까지 실패한 경우 좀비 세션을 정리하고 재로그인을 안내한다.
+            if (typeof vbHandleAuthExpired === 'function') vbHandleAuthExpired();
             remaining.push(item);
             break;
           }
@@ -11748,6 +12098,31 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       return { assignments: sorted, changed };
     }
 
+    /**
+     * v11.8.2: 서버(SSOT) 응답에 없는 클라우드 시험을 로컬에서 제거한다.
+     *  - 전송 대기(syncQueue) 항목과 이 기기에서만 쓰는 로컬 시험(코드 입력 등)은 보존한다.
+     */
+    function vbPruneStaleCloudAssignments(list, rows, opts) {
+      const o = opts || {};
+      if (!Array.isArray(list)) return { list: [], removed: 0 };
+      if (!Array.isArray(rows) || o.complete === false) return { list: list.slice(), removed: 0 };
+      const serverIds = new Set(rows.map(r => (r && r.id != null) ? String(r.id) : '').filter(Boolean));
+      const pending = o.pendingKeys instanceof Set ? o.pendingKeys : new Set(o.pendingKeys || []);
+      let removed = 0;
+      const kept = list.filter(a => {
+        if (!a) return false;
+        const isCloud = String(a.id || '').startsWith('cloud-') || Boolean(a.cloudId);
+        if (!isCloud) return true;
+        const cid = a.cloudId ? String(a.cloudId) : String(a.id || '').replace(/^cloud-/, '');
+        if (serverIds.has(cid)) return true;
+        const key = a.idempotencyKey || ('asg:' + a.id);
+        if (pending.has(key)) return true;
+        removed += 1;
+        return false;
+      });
+      return { list: kept, removed };
+    }
+
     /** v11.7.2: 포커스 복귀·탭 복귀·받은 시험 탭 전환 시 1.5초 쿨다운으로 즉시 동기화한다. */
     function vbRequestImmediateSync(reason = '') {
       if (typeof state === 'undefined' || state.role !== 'student') return;
@@ -11770,6 +12145,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     async function pullAutoSync(silent = true) {
       if (syncLoading) return;
       let changed = false;
+      const epochAtStart = (typeof vbAccountEpoch === 'number') ? vbAccountEpoch : 0;
+      const vbApiFetch = (u, makeInit) => (typeof vbAuthedFetch === 'function' ? vbAuthedFetch(u, makeInit) : fetch(u, typeof makeInit === 'function' ? makeInit() : makeInit));
       const firstLoadPending = state.role === 'student' && state.assignments.length === 0;
       syncLoading = true;
       if (firstLoadPending && state.studentTab === 'inbox') {
@@ -11815,7 +12192,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           try {
             const headers = getAuthHeaders();
             if (state.role === 'student') {
-              const res = await fetch(`${cfg.url}/rest/v1/assignments?select=*&order=created_at.desc&limit=25`, { headers });
+              const res = await vbApiFetch(`${cfg.url}/rest/v1/assignments?select=*&order=created_at.desc&limit=25`, () => ({ headers: getAuthHeaders() }));
+              // v11.8.2: 응답 도중 계정이 전환됐으면 이전 계정 데이터를 버린다.
+              if (epochAtStart !== ((typeof vbAccountEpoch === 'number') ? vbAccountEpoch : 0)) return;
               if (res.status === 401 || res.status === 403) {
                 setSyncState('로그인 만료 (재로그인 필요)');
               } else if (res.ok) {
@@ -11841,6 +12220,13 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
                   });
                   state.assignments = merged.assignments;
                   if (merged.changed) changed = true;
+                  // v11.8.2: 서버(SSOT)에서 삭제된 클라우드 시험은 로컬 유령으로 남기지 않는다.
+                  //  - 응답이 전체 목록(limit 미만)일 때만 정리하고, 전송 대기(syncQueue)·로컬 전용 시험은 보존.
+                  if (rows.length < 25) {
+                    const pendingKeys = (typeof vbQueuedIdempotencyKeys === 'function') ? vbQueuedIdempotencyKeys('assignment') : new Set();
+                    const pruned = vbPruneStaleCloudAssignments(state.assignments, rows, { pendingKeys });
+                    if (pruned.removed > 0) { state.assignments = pruned.list; changed = true; }
+                  }
                   setSyncState('동기화 완료 (' + nowLabel().slice(11) + ')');
                 }
               }
@@ -11880,6 +12266,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               }
             }
           } catch (err) {
+            if (epochAtStart !== ((typeof vbAccountEpoch === 'number') ? vbAccountEpoch : 0)) return;
             setSyncState('동기화 실패 (네트워크 확인)');
             if (!silent) showToast('서버 동기화에 실패했습니다. 네트워크 상태를 확인해 주세요.', 'error');
           }
@@ -27241,6 +27628,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     /* @vb-shared:nav-ui:end */
 
     // Initial boot
+    // v11.8.2: 부팅 시 계정 소유자(ownerUserId)·세션 userId 불일치 및 로그아웃 잔재를 먼저 격리한다.
+    vbAccountGuardOnBoot();
     render();
     vbNavInit(); // v8.1 뒤로가기: 창 닫기 / 이전 화면·앱 종료 안내창 (shared/nav-ui.mjs)
     pullAutoSync(true);
@@ -27266,8 +27655,48 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     }
 
     // Safe PWA Service Worker Registration (Production HTTPS / Localhost only)
+    // v11.8.2: 새 SW 활성화(controllerchange) 시 구버전 화면이 남지 않도록 1회 자동 새로고침(무한 루프 방지 플래그).
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      const VB_SW_RELOAD_KEY = 'vb_sw_reload_once_v1';
+      const vbShowSwUpdateBar = (message) => {
+        const html = '새 업데이트가 준비됐어요. 아래 버튼을 누르면 바로 적용됩니다.';
+        const text = message || html;
+        const existing = document.getElementById('vb-sw-update-bar');
+        if (existing) {
+          const span = existing.querySelector('span');
+          if (span) span.textContent = text;
+          return;
+        }
+        const bar = document.createElement('div');
+        bar.id = 'vb-sw-update-bar';
+        bar.className = 'vb-sw-update-bar';
+        bar.setAttribute('role', 'status');
+        bar.innerHTML = '<span></span><div style="display:flex;align-items:center;gap:4px;"><button type="button" class="pri" id="vb-sw-reload-btn">지금 새로고침</button><button type="button" class="cls" id="vb-sw-close-btn" aria-label="닫기">닫기</button></div>';
+        const span = bar.querySelector('span');
+        if (span) span.textContent = text;
+        document.body.appendChild(bar);
+        document.getElementById('vb-sw-reload-btn')?.addEventListener('click', () => location.reload());
+        document.getElementById('vb-sw-close-btn')?.addEventListener('click', () => bar.remove());
+      };
+      let vbSwHadController = Boolean(navigator.serviceWorker.controller);
+      const vbApplyNewVersionOnce = () => {
+        if (!vbSwHadController) { vbSwHadController = true; return; } // 첫 설치: 새로고침 불필요
+        let already = '0';
+        try { already = sessionStorage.getItem(VB_SW_RELOAD_KEY) || '0'; } catch (e) {}
+        if (already === '1') { vbShowSwUpdateBar('새 버전이 준비됐어요. 아래 버튼을 누르면 바로 적용됩니다.'); return; }
+        // 시험 응시 중에는 답안 유실을 막기 위해 자동 새로고침하지 않고 안내만 띄운다.
+        if (state.role !== 'tutor' && state.activeExam && !state.activeExam.finished) {
+          vbShowSwUpdateBar('새 버전이 준비됐어요. 시험이 끝나면 아래 버튼으로 새로고침해 주세요.');
+          return;
+        }
+        try { sessionStorage.setItem(VB_SW_RELOAD_KEY, '1'); } catch (e) {}
+        location.reload();
+      };
+      if (navigator.serviceWorker.addEventListener) {
+        navigator.serviceWorker.addEventListener('controllerchange', vbApplyNewVersionOnce);
+      }
       window.addEventListener('load', () => {
+        try { sessionStorage.removeItem(VB_SW_RELOAD_KEY); } catch (e) {}
         navigator.serviceWorker.register('./sw.js').then((reg) => {
           if (!reg) return;
           reg.addEventListener('updatefound', () => {
@@ -27275,16 +27704,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             if (!nw) return;
             nw.addEventListener('statechange', () => {
               if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                if (!document.getElementById('vb-sw-update-bar')) {
-                  const bar = document.createElement('div');
-                  bar.id = 'vb-sw-update-bar';
-                  bar.className = 'vb-sw-update-bar';
-                  bar.setAttribute('role', 'status');
-                  bar.innerHTML = '<span>새 업데이트가 준비됐어요. 아래 버튼을 누르면 바로 적용됩니다.</span><div style="display:flex;align-items:center;gap:4px;"><button type="button" class="pri" id="vb-sw-reload-btn">지금 새로고침</button><button type="button" class="cls" id="vb-sw-close-btn" aria-label="닫기">닫기</button></div>';
-                  document.body.appendChild(bar);
-                  document.getElementById('vb-sw-reload-btn')?.addEventListener('click', () => location.reload());
-                  document.getElementById('vb-sw-close-btn')?.addEventListener('click', () => bar.remove());
-                }
+                vbShowSwUpdateBar('새 업데이트가 준비됐어요. 아래 버튼을 누르면 바로 적용됩니다.');
               }
             });
           });

@@ -313,15 +313,16 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
 }
 
 test('v11.8.1: 빌드·버전·문서·테스트 목록이 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.1');
+  assert.equal(pkg.version, '11.8.2');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v1181_day_filter_and_compact_ui.test.mjs'));
-  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-1';"));
-  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-1';"));
-  assert.ok(read('index.html').includes('<footer>VocaBridge v11.8.1</footer>'));
+  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-2';"));
+  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-2';"));
+  assert.ok(read('index.html').includes('<footer>VocaBridge v11.8.2</footer>'));
   const readme = read('README.md');
-  assert.ok(readme.startsWith('# VocaBridge v11.8.1'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.2'));
   assert.ok(readme.includes('v1181_day_filter_and_compact_ui.test.mjs'));
+  assert.ok(readme.includes('v1182_account_isolation.test.mjs'));
   const gemini = read('GEMINI.md');
-  assert.ok(gemini.includes('v11.8.1'));
+  assert.ok(gemini.includes('v11.8.2'));
   assert.ok(gemini.includes('getWordsForCurrentScope'));
 });
