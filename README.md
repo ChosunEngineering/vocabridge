@@ -1,3 +1,12 @@
+# VocaBridge v11.7.2 — 학생 받은 시험 UX 개편 · 최신순 정렬 · 즉시 동기화
+
+## v11.7.2 변경 사항 (받은 시험 최상단 배치 · 서버 상태 동기화 · 포커스/탭 복귀 즉시 동기화)
+- **받은 시험 최상단 배치 (`student/index.html` `renderStudentInbox`)**: 중단된 시험 임시 저장 배너 바로 아래에 `받은 시험`을 올리고, `내 이름`·`6자리 실시간 방 코드`·`시험 요청 코드(VB-...)` 보조 카드는 그 아래로 내렸습니다. `오늘의 학습` → `내 약점 · 오답 요약` → `자율 토익 Part 5 어휘 실전 연습` 순서로 이어지며 기존 DOM ID·데이터 속성(`#student-name-input`, `#btn-save-student-name`, `#student-room-code-input`, `#btn-join-peer-room`, `#student-code-input`, `#btn-import-test-code`, `#btn-manual-refresh-sync`, `data-start-exam`, `data-study-assignment`, `data-jump-grammar`)은 그대로 유지합니다.
+- **최신순 정렬 및 기존 항목 서버 상태 반영 (`pullAutoSync`)**: `/rest/v1/assignments?select=*&order=created_at.desc&limit=25` 응답을 `unshift`로 넣어 순서가 뒤집히던 버그를 고쳤습니다. `vbSortAssignments`로 **미응시 먼저·같은 상태 안에서는 최신순(`createdAt desc`)**으로 정규화하고, 이미 로컬에 있는 시험도 서버 `status`가 `submitted`로 바뀌었거나 제목·메모·마감일·모드·문항 스냅샷·단어 목록이 갱신됐으면 반영합니다(로컬에서 막 제출한 `completed`는 서버의 이전 `assigned` 응답으로 되돌리지 않음).
+- **즉시 동기화 트리거 + 로딩 상태**: 앱 부팅·로그인 직후 외에 **창 포커스 복귀(`window.focus`)**, **탭 복귀(`visibilitychange === 'visible'`)**, **`받은 시험` 탭 클릭/전환** 시 `VB_IMMEDIATE_SYNC_COOLDOWN_MS = 1500` 쿨다운으로 즉시 `pullAutoSync(true)`를 호출합니다. `syncLoading` 플래그를 추적해 처음 불러오는 동안(`state.assignments.length === 0 && syncLoading`)에는 "도착한 시험 요청이 없습니다." 대신 `선생님이 보낸 시험을 불러오는 중...` 로딩 표시를 보여 줍니다.
+- **받은 시험 헤더 새로고침·상태 구분**: `받은 시험` 제목 옆에 동기화 상태 뱃지(`#student-inbox-sync-badge`)와 바로 누를 수 있는 `새로고침` 버튼(`#btn-manual-refresh-sync`)을 두고, 상태 칩 필터 **전체 / 미응시 / 완료**와 그룹 헤더(`새 시험 요청 · 미응시` → `응시 완료`)로 미응시와 완료 시험을 한눈에 구분합니다.
+- **검증**: `npm run sync -- --check`, `npm test`, `npm run build`, `npm run test:oauth` 통과 + v11.7.2 회귀 테스트(`tests/unit/v1172_student_inbox_sync.test.mjs`) 추가. Playwright 실브라우저로 로컬 `dist`와 라이브 `https://vocabridge.vercel.app/student/`의 데스크톱(1280×800)·모바일(390×844) 배치·로딩·새로고침·미응시/완료 구분·최신순·0콘솔/페이지에러를 확인했습니다.
+
 # VocaBridge v11.7.1 — 시험 제출 DB RPC service_role 판별 수정 · 클라이언트 서버 오류 처리
 
 ## v11.7.1 변경 사항 (시험 제출 500 오류 수정 · 서버 오류 안내 정확화)

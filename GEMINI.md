@@ -2,7 +2,7 @@
 
 > 이 파일은 Gemini CLI / Gemini Code Assist가 VocaBridge 작업을 이어받기 위한 컨텍스트 파일입니다.
 > 저장소 루트에 `GEMINI.md`로 두면 Gemini CLI가 자동으로 읽습니다.
-> 기준 시점: 2026-12-21, v11.7.1 (시험 제출 DB RPC service_role GUC 수정 · 클라이언트 서버 오류 처리), package.json version 11.7.1
+> 기준 시점: 2026-12-21, v11.7.2 (학생 받은 시험 UX 개편 · 최신순 정렬 · 즉시 동기화), package.json version 11.7.2
 
 ---
 
@@ -139,6 +139,7 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 
 | 버전 | 날짜 | 내용 | PR |
 |---|---|---|---|
+| v11.7.2 | 2026-12-21 | 학생 받은 시험 UX·즉시 동기화: `받은 시험`을 임시 저장 배너 바로 아래 최상단으로 올리고 내 이름·방 코드·시험 코드는 보조 카드로 이동, 미응시 먼저·최신순 정렬(`vbSortAssignments`)과 `created_at.desc` 역순 버그 수정, 기존 시험의 서버 `submitted`→`completed`·내용 갱신 반영, 창 포커스/탭 복귀/받은 시험 탭 클릭 시 1.5초 쿨다운 즉시 동기화(`vbRequestImmediateSync`), 첫 로딩 표시(`syncLoading`), 헤더 동기화 상태 뱃지·새로고침 버튼·전체/미응시/완료 필터 칩 | |
 | v11.7.1 | 2026-12-21 | 시험 제출 500 수정: 마이그레이션 011(4개 함수 service_role JWT GUC를 `request.jwt.claims` JSON + `auth.role()` 이중 호환으로 교체, 운영 적용 완료), 클라이언트 `postResultToCloud`/`autoPushResult` 서버 오류(HTTP status·error) 구분·409 중복 성공 처리·5xx 제한 재시도·`submitExam` 전송 전 토스트 정정 | |
 | v11.7.0 | 2026-12-21 | 교재 부록 워드북(Vol.1~4 · Unit 01~16) 카테고리 추가: `grammar-wordbook-pack.json` 446개(핵심 어휘 299·관용표현 147) 전수 추출·`bookSource`/`bookVol`/`bookUnit` 메타, 단어장 Vol/Unit 칩 필터, `#assign-modal` 출제 범위·카테고리 선택(현재 선택·필터 결과·교재 워드북 전체·Vol.1~4·Unit 01~16)과 미리보기·단어 수 즉시 갱신 | |
 | v11.6.1 | 2026-12-21 | QA 결함 수정: M1 허브 첫 로드 초대코드 자동 로딩, M2 `resolve_login_role` 6초 타임아웃+가드 fail-closed, M3 앱 부팅 시 동의 기록 재시도(`syncedAt`), M4 학생 전환 역할 정규화, L1~L7(루트 다크 CSS·pageshow busy·500 안내·터치 타깃·온보딩 Esc·날짜 입력·`?code=` 정리) | |

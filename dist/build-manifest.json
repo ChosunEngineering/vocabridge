@@ -1,11 +1,11 @@
 {
-  "builtAt": "2026-12-21T07:14:44.424Z",
-  "version": "11.7.1",
+  "builtAt": "2026-12-21T07:51:25.879Z",
+  "version": "11.7.2",
   "files": [
     {
       "file": "index.html",
       "bytes": 85723,
-      "sha256": "582ae3c645496af1"
+      "sha256": "75c29c4c9823f2f8"
     },
     {
       "file": "tutor/index.html",
@@ -24,7 +24,7 @@
     {
       "file": "tutor/sw.js",
       "bytes": 1791,
-      "sha256": "7c971712eed77fe5"
+      "sha256": "ee62be3f9d036dc5"
     },
     {
       "file": "tutor/icon-192.png",
@@ -53,11 +53,11 @@
     },
     {
       "file": "student/index.html",
-      "bytes": 2208769,
-      "sha256": "73135c9a6ce8297f",
+      "bytes": 2225467,
+      "sha256": "6a5b20e9a3cce92e",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 34616
+        "cssBytes": 35349
       }
     },
     {
@@ -68,7 +68,7 @@
     {
       "file": "student/sw.js",
       "bytes": 1793,
-      "sha256": "8b1767ac9e086732"
+      "sha256": "63461dc66cd8d29f"
     },
     {
       "file": "student/icon-192.png",
