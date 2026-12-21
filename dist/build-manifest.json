@@ -1,19 +1,19 @@
 {
-  "builtAt": "2026-12-21T07:51:25.879Z",
-  "version": "11.7.2",
+  "builtAt": "2026-12-21T09:58:48.464Z",
+  "version": "11.8.0",
   "files": [
     {
       "file": "index.html",
       "bytes": 85723,
-      "sha256": "75c29c4c9823f2f8"
+      "sha256": "508aac3fe0099d85"
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2248981,
-      "sha256": "99ed2e96878da149",
+      "bytes": 2279964,
+      "sha256": "c174e92080651f5c",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 35812
+        "cssBytes": 35852
       }
     },
     {
@@ -23,8 +23,8 @@
     },
     {
       "file": "tutor/sw.js",
-      "bytes": 1791,
-      "sha256": "ee62be3f9d036dc5"
+      "bytes": 1822,
+      "sha256": "da4979eed4c5ef7b"
     },
     {
       "file": "tutor/icon-192.png",
@@ -52,12 +52,17 @@
       "sha256": "c9bd4127d3594a38"
     },
     {
+      "file": "tutor/data/toeic-122p-pack.json",
+      "bytes": 1597829,
+      "sha256": "de5acb6d87b46498"
+    },
+    {
       "file": "student/index.html",
-      "bytes": 2225467,
-      "sha256": "6a5b20e9a3cce92e",
+      "bytes": 2256934,
+      "sha256": "40f84f5fa594fa3e",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 35349
+        "cssBytes": 35522
       }
     },
     {
@@ -67,8 +72,8 @@
     },
     {
       "file": "student/sw.js",
-      "bytes": 1793,
-      "sha256": "63461dc66cd8d29f"
+      "bytes": 1824,
+      "sha256": "249ac0c7fbb5b577"
     },
     {
       "file": "student/icon-192.png",
@@ -94,6 +99,11 @@
       "file": "student/data/grammar-wordbook-pack.json",
       "bytes": 295679,
       "sha256": "c9bd4127d3594a38"
+    },
+    {
+      "file": "student/data/toeic-122p-pack.json",
+      "bytes": 1597829,
+      "sha256": "de5acb6d87b46498"
     },
     {
       "file": "vercel.json",

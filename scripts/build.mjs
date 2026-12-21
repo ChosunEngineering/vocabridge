@@ -75,7 +75,7 @@ fs.mkdirSync(path.join(dist, 'tutor'), { recursive: true });
 fs.mkdirSync(path.join(dist, 'student'), { recursive: true });
 
 // v10.2: 아이콘·학습 데이터(data/*.json)도 함께 내보낸다. 빠지면 서비스워커 설치(cache.addAll)가 실패해 오프라인이 깨진다.
-const APP_FILES = ['index.html', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'data/toeic-pdf-pack.json', 'data/corpus-tiers.json', 'data/grammar-wordbook-pack.json'];
+const APP_FILES = ['index.html', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'data/toeic-pdf-pack.json', 'data/corpus-tiers.json', 'data/grammar-wordbook-pack.json', 'data/toeic-122p-pack.json'];
 const copyList = [
   'index.html',
   ...APP_FILES.map((f) => `tutor/${f}`),
@@ -106,6 +106,18 @@ for (const rel of copyList) {
   fs.writeFileSync(dst, buf);
   const sha256 = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
   manifestEntries.push({ file: rel, bytes: buf.length, sha256, ...(tailwind ? { tailwind } : {}) });
+}
+
+// v11.8: shared/toeic-122p-pack.json(단일 원본)이 tutor/student/data 와 dist 양쪽에 같은 내용으로 포함됐는지 확인한다.
+{
+  const sharedPack = path.join(root, 'shared', 'toeic-122p-pack.json');
+  if (fs.existsSync(sharedPack)) {
+    const sh = fs.readFileSync(sharedPack);
+    for (const rel of ['tutor/data/toeic-122p-pack.json', 'student/data/toeic-122p-pack.json', 'dist/tutor/data/toeic-122p-pack.json', 'dist/student/data/toeic-122p-pack.json']) {
+      const f = path.join(root, rel);
+      if (!fs.existsSync(f) || !fs.readFileSync(f).equals(sh)) throw new Error(`toeic-122p-pack.json mismatch: ${rel}`);
+    }
+  }
 }
 
 // v11.4: 이용약관·개인정보처리방침 공개 페이지 (/legal/)
