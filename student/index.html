@@ -2101,49 +2101,71 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     </div>
   </div>
 
-  <!-- VocaBridge v9.7: 직관적 계정 · 교사 · 학습그룹 연결 허브 (기존 ID 100% 보존) -->
+  <!-- VocaBridge v11.5.2: 컴팩트 동기화 허브 — 로그인 후에는 선생님 연결 상태와 보조 입력(접힘)만 -->
   <div id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden" style="word-break:keep-all;">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden" style="word-break:keep-all;">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h2 id="sync-modal-title" class="text-base font-black text-slate-900">계정 · 선생님 · 학습그룹 연결</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">로그인부터 선생님 연결, 6자리 학습그룹 입장까지 한곳에서 관리합니다.</p>
+          <h2 id="sync-modal-title" class="text-base font-black text-slate-900">로그인 · 선생님 연결</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Google로 로그인하면 받은 시험과 학습 기록이 자동으로 동기화됩니다.</p>
         </div>
         <button id="close-sync-modal" type="button" aria-label="닫기" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="px-5 pt-3.5 pb-2 bg-slate-50/80 border-b border-slate-200/80 space-y-3">
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="p-2 rounded-xl bg-white border border-slate-200/80">
-            <div class="text-[10px] font-bold text-slate-400">① 내 계정</div>
-            <div id="hub-stat-account" class="text-[11px] font-extrabold text-slate-800 truncate mt-0.5">미로그인</div>
-          </div>
-          <div class="p-2 rounded-xl bg-white border border-slate-200/80">
-            <div class="text-[10px] font-bold text-slate-400">② 선생님 연결</div>
-            <div id="hub-stat-link" class="text-[11px] font-extrabold text-slate-800 truncate mt-0.5">미연결</div>
-          </div>
-          <div class="p-2 rounded-xl bg-white border border-slate-200/80">
-            <div class="text-[10px] font-bold text-slate-400">③ 학습 그룹</div>
-            <div id="hub-stat-group" class="text-[11px] font-extrabold text-slate-800 truncate mt-0.5">미참여</div>
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-200/70">
-          <button type="button" data-hub-tab="account" class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm">① 로그인</button>
-          <button type="button" data-hub-tab="link" class="py-1.5 px-2 rounded-lg text-xs font-extrabold text-slate-600">② 선생님 연결</button>
-          <button type="button" data-hub-tab="group" class="py-1.5 px-2 rounded-lg text-xs font-extrabold text-slate-600">③ 학습 그룹</button>
-        </div>
-      </div>
-
       <form id="sync-form" class="p-5 overflow-y-auto space-y-4">
-        <div id="sync-status-banner" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-between gap-2">
+        <div id="sync-status-banner" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-700 flex items-center justify-between gap-2">
           <span id="sync-status-label">상태: 로컬 모드 (클라우드 미연동)</span>
           <button id="btn-flush-sync-queue" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600 text-white">대기 재전송</button>
         </div>
 
-        <!-- TAB 1: ACCOUNT -->
-        <div data-hub-panel="account" class="space-y-3">
+        <!-- 로그인 전 -->
+        <div id="hub-panel-guest" class="space-y-3">
+          <div id="hub-inapp-browser-banner" class="vb-inapp-banner" hidden>
+            <div class="vb-inapp-banner-title">앱 안 화면에서는 Google 로그인이 막힐 수 있어요</div>
+            <div><b id="hub-inapp-browser-name">카카오톡</b> 등 앱 안에서는 오른쪽 위 메뉴(<b>⋮</b> 또는 <b>⋯</b>)에서 <b>다른 브라우저로 열기</b>(Safari · Chrome)를 눌러 열어 주세요.</div>
+            <div class="vb-inapp-banner-actions">
+              <button id="btn-copy-current-url" type="button" class="vb-inapp-copy-btn">현재 링크 복사</button>
+            </div>
+          </div>
+          <div id="hub-pending-invite-banner" class="hidden p-3 rounded-2xl bg-[#EEF2FB] border border-[#C9D6F5] text-xs font-bold text-[#17191E]">
+            선생님 초대가 도착했어요! 아래 <b>Google</b>로 로그인하면 선생님 반에 바로 연결됩니다.
+          </div>
+          <div data-vb-guest-only class="vb-oauth-grid vb-oauth-single" role="group" aria-label="Google 계정으로 로그인">
+            <button id="btn-oauth-google" type="button" data-oauth-provider="google" class="vb-oauth-btn vb-oauth-google">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+              <span class="vb-oauth-label">Google로 계속하기</span>
+            </button>
+            <button id="btn-oauth-kakao" type="button" data-oauth-provider="kakao" class="vb-oauth-btn vb-oauth-kakao" hidden data-vb-auth-off>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.77 1.86 5.2 4.66 6.58-.15.53-.98 3.4-1.01 3.62 0 0-.02.17.09.23.11.07.24.02.24.02.32-.04 3.7-2.43 4.28-2.84.57.08 1.15.12 1.74.12 5.52 0 10-3.48 10-7.78S17.52 3 12 3z"/></svg>
+              <span class="vb-oauth-label">카카오로 계속하기</span>
+            </button>
+          </div>
+          <p data-vb-guest-only class="vb-oauth-note">Google 계정으로 바로 시작합니다. 처음이면 계정이 자동으로 만들어지고, 비밀번호는 따로 만들 필요가 없습니다.</p>
+
+          <div data-vb-guest-only data-vb-auth-off hidden class="space-y-2">
+            <div class="flex items-center gap-2 py-0.5 text-[10px] font-bold text-slate-400">
+              <span class="flex-1 h-px bg-slate-200"></span><span>또는 이메일로 로그인 · 가입</span><span class="flex-1 h-px bg-slate-200"></span>
+            </div>
+            <label class="block text-xs font-extrabold text-slate-800" for="sync-email">이메일 계정 로그인 또는 새 계정 만들기</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="sync-email" aria-label="이메일" type="email" autocomplete="email" placeholder="이메일 주소" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white" />
+              <input id="sync-password" aria-label="비밀번호" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button id="btn-auth-login" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#17191E] text-white hover:opacity-90">로그인</button>
+              <button id="btn-auth-signup" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90">회원가입</button>
+              <button id="btn-auth-logout" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50">로그아웃</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span id="sync-auth-user" class="text-[11px] font-semibold text-slate-500">미로그인</span>
+          </div>
+        </div>
+
+        <!-- 로그인 후 -->
+        <div id="hub-panel-student" class="space-y-3" hidden>
           <div id="vb-account-card" class="vb-account-card" hidden>
             <div id="vb-account-avatar" class="vb-account-avatar" aria-hidden="true">?</div>
             <div class="min-w-0">
@@ -2152,113 +2174,60 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             </div>
             <button type="button" class="vb-account-logout" data-vb-logout>로그아웃</button>
           </div>
-          <div class="space-y-2">
-            <div id="hub-inapp-browser-banner" class="vb-inapp-banner" hidden>
-              <div class="vb-inapp-banner-title">앱 안 화면에서는 Google 로그인이 막힐 수 있어요</div>
-              <div><b id="hub-inapp-browser-name">카카오톡</b> 등 앱 안에서는 오른쪽 위 메뉴(<b>⋮</b> 또는 <b>⋯</b>)에서 <b>다른 브라우저로 열기</b>(Safari · Chrome)를 눌러 열어 주세요.</div>
-              <div class="vb-inapp-banner-actions">
-                <button id="btn-copy-current-url" type="button" class="vb-inapp-copy-btn">현재 링크 복사</button>
-              </div>
-            </div>
-            <div id="hub-pending-invite-banner" class="hidden p-3 rounded-2xl bg-[#EEF2FB] border border-[#C9D6F5] text-xs font-bold text-[#17191E]">
-              선생님 초대가 도착했어요! 아래 <b>Google</b>로 로그인하면 선생님 반에 바로 연결됩니다.
-            </div>
-            <div data-vb-guest-only class="vb-oauth-grid vb-oauth-single" role="group" aria-label="Google 계정으로 로그인">
-              <button id="btn-oauth-google" type="button" data-oauth-provider="google" class="vb-oauth-btn vb-oauth-google">
-                <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                <span class="vb-oauth-label">Google로 계속하기</span>
-              </button>
-              <button id="btn-oauth-kakao" type="button" data-oauth-provider="kakao" class="vb-oauth-btn vb-oauth-kakao" hidden data-vb-auth-off>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.77 1.86 5.2 4.66 6.58-.15.53-.98 3.4-1.01 3.62 0 0-.02.17.09.23.11.07.24.02.24.02.32-.04 3.7-2.43 4.28-2.84.57.08 1.15.12 1.74.12 5.52 0 10-3.48 10-7.78S17.52 3 12 3z"/></svg>
-                <span class="vb-oauth-label">카카오로 계속하기</span>
-              </button>
-            </div>
-            <p data-vb-guest-only class="vb-oauth-note">Google 계정으로 바로 시작합니다. 처음이면 계정이 자동으로 만들어지고, 비밀번호는 따로 만들 필요가 없습니다.</p>
-            <div data-vb-guest-only class="vb-legal-links">
-              <button type="button" data-vb-legal="terms">이용약관</button><span aria-hidden="true">·</span>
-              <button type="button" data-vb-legal="privacy">개인정보처리방침</button>
-              <span class="vb-legal-note">만 14세 미만은 법정대리인의 동의가 필요합니다. 로그인 전에 확인해 주세요.</span>
-            </div>
-            <div data-vb-guest-only data-vb-auth-off hidden class="flex items-center gap-2 py-0.5 text-[10px] font-bold text-slate-400">
-              <span class="flex-1 h-px bg-slate-200"></span><span>또는 이메일로 로그인 · 가입</span><span class="flex-1 h-px bg-slate-200"></span>
-            </div>
+          <div id="hub-invite-ready-banner" class="hidden p-3 rounded-2xl bg-[#EEF2FB] border border-[#3258C4] text-xs font-bold text-[#17191E]">
+            선생님 초대코드가 자동으로 채워졌어요. 아래 <b>연결</b> 버튼을 누르면 바로 연결됩니다.
           </div>
-
-          <div class="space-y-2">
-            <label data-vb-guest-only data-vb-auth-off hidden class="block text-xs font-extrabold text-slate-800" for="sync-email">이메일 계정 로그인 또는 새 계정 만들기</label>
-            <div data-vb-guest-only data-vb-auth-off hidden class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="sync-email" aria-label="이메일" type="email" autocomplete="email" placeholder="이메일 주소" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white" />
-              <input id="sync-password" aria-label="비밀번호" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white" />
+          <div class="p-3.5 rounded-2xl bg-[#F3F6FC] border border-[#C9D6F5] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-[#17191E]">선생님 연결</div>
+              <span id="hub-student-link-status" class="text-[11px] font-extrabold text-slate-600">미연결</span>
             </div>
-            <div data-vb-guest-only data-vb-auth-off hidden class="flex flex-wrap items-center gap-2 pt-1">
-              <button id="btn-auth-login" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#17191E] text-white hover:opacity-90">로그인</button>
-              <button id="btn-auth-signup" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90">회원가입</button>
-              <button id="btn-auth-logout" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50">로그아웃</button>
-            </div>
-            <div class="flex items-center justify-between pt-1">
-              <span id="sync-auth-user" class="text-[11px] font-semibold text-slate-500">미로그인</span>
-              <button type="button" data-hub-tab="link" class="text-[11px] font-extrabold text-[#3258C4] hover:underline">다음: ② 선생님 연결 →</button>
-            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">선생님이 보낸 초대 링크를 열면 로그인 직후 반에 자동으로 연결됩니다.</p>
           </div>
-
-          <details id="sync-advanced-box" class="pt-2 border-t border-slate-100">
-            <summary class="cursor-pointer text-[11px] font-bold text-slate-500 hover:text-slate-800">고급 서버 설정 (관리자 · 최초 1회 키 입력)</summary>
-            <div class="mt-2.5 space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="sync-url">서버 주소 (Project URL)</label>
-                  <input id="sync-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-2.5 py-2 text-[11px] font-mono border border-slate-300 rounded-lg bg-white" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="sync-key">클라우드 키 (Anon Key)</label>
-                  <input id="sync-key" type="password" placeholder="eyJhbGciOi..." class="w-full px-2.5 py-2 text-[11px] font-mono border border-slate-300 rounded-lg bg-white" />
-                </div>
+          <details id="hub-student-invite-box" class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3">
+            <summary class="cursor-pointer text-[11px] font-extrabold text-slate-600 select-none">초대코드 직접 입력 (선생님께 받은 12자리 코드)</summary>
+            <div class="mt-2.5 space-y-2">
+              <div class="flex gap-2">
+                <input id="sync-invite-code" type="text" maxlength="200" placeholder="12자리 코드 또는 초대 링크" class="flex-1 min-w-0 px-3 py-2 text-xs font-mono uppercase border border-slate-300 rounded-xl bg-white" />
+                <button id="btn-link-invite-code" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90 shrink-0">연결</button>
               </div>
-              <div class="flex justify-end">
-                <button type="submit" class="px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#17191E] text-white">서버 설정 저장</button>
-              </div>
+              <p class="text-[11px] text-slate-500">초대 링크를 붙여넣어도 코드만 자동으로 정리됩니다.</p>
             </div>
           </details>
+          <details id="hub-student-group-box" class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3">
+            <summary class="cursor-pointer text-[11px] font-extrabold text-slate-600 select-none">학습 그룹 코드로 입장 (6자리)</summary>
+            <div class="mt-2.5 space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input id="modal-group-name-input" type="text" maxlength="24" placeholder="그룹 별칭 (선택)" class="sm:col-span-5 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
+                <input id="modal-group-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="6자리 코드" class="sm:col-span-4 px-3 py-2 text-xs font-mono tracking-widest border border-slate-300 rounded-xl bg-white" />
+                <button id="btn-modal-join-group" type="button" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs font-extrabold bg-[#17191E] text-white hover:opacity-90">입장</button>
+              </div>
+              <div id="hub-student-group-list" class="space-y-1.5"></div>
+            </div>
+          </details>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <button id="btn-sync-now" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F3F6FC] text-[#3258C4] border border-[#C9D6F5] hover:opacity-90">지금 시험·기록 동기화</button>
+          </div>
         </div>
 
-        <!-- TAB 2: TEACHER LINK -->
-        <div data-hub-panel="link" class="hidden space-y-3">
-          <div class="p-3.5 rounded-2xl bg-[#F3F6FC] border border-[#C9D6F5] space-y-1">
-            <div class="text-xs font-extrabold text-[#17191E]">선생님 반에 1회만 연결하면 시험·성적이 자동 연동됩니다</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">로그인 후 선생님께 받은 <b>12자리 초대코드</b>나 <b>초대 메시지·링크</b>를 그대로 붙여넣고 연결을 눌러 주세요.</p>
-          </div>
-          <div id="hub-invite-ready-banner" class="hidden p-3 rounded-2xl bg-[#EEF2FB] border border-[#3258C4] text-xs font-bold text-[#17191E]">
-            선생님 초대코드가 자동으로 채워졌어요. 아래 <b>선생님과 연결</b> 버튼을 누르면 바로 연결됩니다.
-          </div>
-          <div class="space-y-2">
-            <label class="block text-xs font-extrabold text-slate-800" for="sync-invite-code">선생님 12자리 초대코드 (또는 초대 링크 붙여넣기)</label>
-            <div class="flex gap-2">
-              <input id="sync-invite-code" type="text" maxlength="200" placeholder="예: A1B2C3D4E5F6 또는 초대 링크" class="flex-1 px-3 py-2 text-xs font-mono uppercase border border-slate-300 rounded-xl bg-white" />
-              <button id="btn-link-invite-code" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90 shrink-0">선생님과 연결</button>
+        <details id="sync-advanced-box" class="pt-2 border-t border-slate-100">
+          <summary class="cursor-pointer text-[11px] font-bold text-slate-500 hover:text-slate-800">고급 서버 설정 (관리자 · 최초 1회 키 입력)</summary>
+          <div class="mt-2.5 space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="sync-url">서버 주소 (Project URL)</label>
+                <input id="sync-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-2.5 py-2 text-[11px] font-mono border border-slate-300 rounded-lg bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1" for="sync-key">클라우드 키 (Anon Key)</label>
+                <input id="sync-key" type="password" placeholder="eyJhbGciOi..." class="w-full px-2.5 py-2 text-[11px] font-mono border border-slate-300 rounded-lg bg-white" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#17191E] text-white">서버 설정 저장</button>
             </div>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-            <button id="btn-sync-now" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F3F6FC] text-[#3258C4] border border-[#C9D6F5] hover:opacity-90">지금 시험·기록 동기화</button>
-            <button type="button" data-hub-tab="group" class="text-[11px] font-extrabold text-[#3258C4] hover:underline">③ 학습 그룹 입장 →</button>
-          </div>
-        </div>
-
-        <!-- TAB 3: STUDY GROUP -->
-        <div data-hub-panel="group" class="hidden space-y-3.5">
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-            <div class="text-xs font-extrabold text-slate-900">6자리 코드로 학습 그룹(실시간 스터디 방) 바로 입장</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">클라우드 로그인 없이도 선생님이나 스터디장이 열어 둔 <b>6자리 번호</b>만 입력하면 실시간 시험·피드백 방에 합류합니다.</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="modal-group-name-input" type="text" maxlength="24" placeholder="그룹 별칭 (예: 토익 800반)" class="sm:col-span-5 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
-            <input id="modal-group-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="6자리 코드" class="sm:col-span-4 px-3 py-2 text-xs font-mono tracking-widest border border-slate-300 rounded-xl bg-white" />
-            <button id="btn-modal-join-group" type="button" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs font-extrabold bg-[#17191E] text-white hover:opacity-90">그룹 입장</button>
-          </div>
-          <div class="space-y-1.5">
-            <div class="text-[11px] font-extrabold text-slate-600">내 저장된 학습 그룹 (원클릭 재입장)</div>
-            <div id="hub-student-group-list" class="space-y-1.5"></div>
-          </div>
-        </div>
+        </details>
 
         <div class="vb-legal-links" style="padding:4px 2px 0;">
           <button type="button" data-vb-legal="terms">이용약관</button><span aria-hidden="true">·</span>
@@ -2327,7 +2296,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
   </div>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[10070] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
     // =========================================================================
@@ -7936,26 +7905,29 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     function vbSaveStudyGroups(arr) {
       try { localStorage.setItem(VB_STUDY_GROUPS_KEY, JSON.stringify((arr || []).slice(0, 12))); } catch (e) {}
     }
+    // v11.5.2: 3탭 동기화 허브를 컴팩트하게 개편 — 보조 입력은 접힌 details 로 정리하고, 요청 시에만 펼친다.
     function vbSetHubTab(tabName) {
-      const active = ['account', 'link', 'group'].includes(tabName) ? tabName : 'account';
-      document.querySelectorAll('[data-hub-tab]').forEach((b) => {
-        if (!b.closest('#sync-modal')) return;
-        const isOn = b.getAttribute('data-hub-tab') === active;
-        if (b.parentElement && b.parentElement.classList.contains('grid')) {
-          b.className = isOn
-            ? 'py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm'
-            : 'py-1.5 px-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900';
-        }
-      });
-      document.querySelectorAll('[data-hub-panel]').forEach((p) => {
-        p.classList.toggle('hidden', p.getAttribute('data-hub-panel') !== active);
-      });
+      if (tabName === 'group') {
+        const box = document.getElementById('hub-student-group-box');
+        if (box) box.open = true;
+        const m = document.getElementById('sync-modal');
+        if (box && m && !m.classList.contains('hidden')) setTimeout(() => { try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 50);
+      } else if (tabName === 'link') {
+        const box = document.getElementById('hub-student-invite-box');
+        if (box) box.open = true;
+        const input = document.getElementById('sync-invite-code');
+        if (input) { try { input.focus(); } catch (e) {} }
+      }
       vbRenderHubDynamicLists();
     }
     function vbRefreshConnectHub() {
       const cfg = state.cloudSync || {};
       const authed = Boolean(cfg.email && cfg.accessToken);
       vbRenderAccountCard(cfg);
+      const guestPanel = document.getElementById('hub-panel-guest');
+      const studentPanel = document.getElementById('hub-panel-student');
+      if (guestPanel) guestPanel.hidden = authed;
+      if (studentPanel) studentPanel.hidden = !authed;
       const groups = vbLoadStudyGroups();
       const activeCode = (typeof liveRoomCode !== 'undefined' && liveRoomCode) ? liveRoomCode : '';
       const dot = document.getElementById('vb-connect-dot');
@@ -7972,22 +7944,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           lbl.textContent = '로그인 · 연결';
         }
       }
-      const sAcc = document.getElementById('hub-stat-account');
-      if (sAcc) sAcc.textContent = authed ? cfg.email.split('@')[0] : '미로그인';
-      const sLink = document.getElementById('hub-stat-link');
-      if (sLink) {
-        if (VB_HUB_ROLE === 'tutor') {
-          const n = (state.students || []).length;
-          sLink.textContent = `${n}명 등록`;
-        } else {
-          sLink.textContent = (cfg.linkedTeacher || (state.exams && state.exams.some((x) => x.cloudSynced))) ? '연결됨' : '미연결';
-        }
-      }
-      const sGrp = document.getElementById('hub-stat-group');
-      if (sGrp) {
-        if (activeCode) sGrp.textContent = `방 ${activeCode}`;
-        else if (groups.length) sGrp.textContent = `${groups[0].name}`;
-        else sGrp.textContent = VB_HUB_ROLE === 'tutor' ? '미개설' : '미참여';
+      const linked = Boolean(cfg.linkedTeacher || (state.exams && state.exams.some((x) => x.cloudSynced)));
+      const statusEl = document.getElementById('hub-student-link-status');
+      if (statusEl) {
+        statusEl.textContent = linked ? '연결됨' : '미연결';
+        statusEl.className = linked ? 'text-[11px] font-extrabold text-emerald-700' : 'text-[11px] font-extrabold text-slate-600';
       }
       const inAppBanner = document.getElementById('hub-inapp-browser-banner');
       if (inAppBanner) {
@@ -8077,6 +8038,37 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
     // VocaBridge v10.0: Google · 카카오 OAuth 로그인 + 문자(SMS)/카카오톡/이메일 초대 송·수신 + 로그인 후 자동 반 연결
     const VB_PENDING_INVITE_KEY = 'vb_pending_invite_v1';
+
+    /** v11.5.2: 초대 코드로 선생님 반에 연결한다. 로그인 직후 자동 연결과 수동 [연결] 버튼이 같이 쓴다. */
+    async function vbLinkStudentWithInvite(rawCode, opts = {}) {
+      const code = vbNormalizeInviteCode(rawCode);
+      if (!code || !isCloudAuthenticated()) return { ok: false, reason: 'not_ready' };
+      const cfg = state.cloudSync || {};
+      try {
+        const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/rest/v1/rpc/link_student_by_invite_code`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ p_invite_code: code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data || data.ok !== true) {
+          return { ok: false, status: res.status, error: data && data.error };
+        }
+        state.cloudSync.linkedTeacher = true;
+        saveState();
+        try { sessionStorage.removeItem(VB_PENDING_INVITE_KEY); } catch (e) {}
+        document.getElementById('hub-invite-ready-banner')?.classList.add('hidden');
+        document.getElementById('hub-pending-invite-banner')?.classList.add('hidden');
+        const box = document.getElementById('hub-student-invite-box');
+        if (box) box.open = false;
+        vbRefreshConnectHub();
+        if (!opts.silent) showToast(opts.successMessage || '선생님 반에 자동으로 연결되었습니다!', 'success');
+        if (typeof pullAutoSync === 'function') pullAutoSync(false);
+        return { ok: true, data };
+      } catch (e) {
+        return { ok: false, network: true };
+      }
+    }
 
     function vbBuildInviteMessage(targetName, code, link, isGroup) {
       if (isGroup) {
@@ -9647,21 +9639,13 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         let pendingCode = '';
         try { pendingCode = vbNormalizeInviteCode(sessionStorage.getItem(VB_PENDING_INVITE_KEY) || ''); } catch (e) {}
         if (VB_HUB_ROLE === 'student' && pendingCode) {
-          try { sessionStorage.removeItem(VB_PENDING_INVITE_KEY); } catch (e) {}
-          const lRes = await fetch(`${url}/rest/v1/rpc/link_student_by_invite_code`, {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({ p_invite_code: pendingCode })
-          });
-          const lData = await lRes.json().catch(() => ({}));
-          if (lRes.ok && lData && lData.ok === true) {
-            state.cloudSync.linkedTeacher = true;
-            saveState();
-            vbRefreshConnectHub();
-            showToast('선생님 반에 자동으로 연결되었습니다!', 'success');
-            if (typeof pullAutoSync === 'function') pullAutoSync(false);
-          } else {
-            showToast('초대 코드로 연결하지 못했어요. 계정 메뉴의 \'선생님 연결\'에서 초대코드를 다시 확인해 주세요.', 'error');
+          const linked = await vbLinkStudentWithInvite(pendingCode, { successMessage: '선생님 반에 자동으로 연결되었습니다!' });
+          if (!linked.ok) {
+            const el = document.getElementById('sync-invite-code');
+            if (el) el.value = pendingCode;
+            document.getElementById('hub-invite-ready-banner')?.classList.remove('hidden');
+            vbOpenConnectHub('link');
+            showToast('초대 코드로 자동 연결하지 못했어요. 코드를 확인한 뒤 [연결]을 눌러 주세요.', 'error');
           }
         }
       } catch (e) {
@@ -9876,32 +9860,36 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           const roomInvite = vbLiveParseInvite(location.search);
           const rm = roomInvite.code;
           const grp = roomInvite.group;
-          liveRoomInviteToken = roomInvite.token;
           if (inv) {
             const el = document.getElementById('sync-invite-code');
             if (el) el.value = inv;
             try { sessionStorage.setItem(VB_PENDING_INVITE_KEY, inv); } catch (e2) {}
-            const banner = document.getElementById('hub-pending-invite-banner');
-            if (banner) banner.classList.remove('hidden');
-            const readyBanner = document.getElementById('hub-invite-ready-banner');
-            if (readyBanner) readyBanner.classList.remove('hidden');
-            setTimeout(() => {
-              const authedNow = isCloudAuthenticated();
-              vbOpenConnectHub(authedNow ? 'link' : 'account');
-              if (authedNow) {
-                document.getElementById('btn-link-invite-code')?.focus();
-                showToast('선생님 초대코드를 자동으로 채웠어요. 열린 창의 [선생님과 연결] 버튼을 눌러 주세요.', 'info');
+            history.replaceState({}, '', location.pathname);
+            // v11.5.2: 초대 링크로 들어오면 — 이미 로그인했으면 즉시 자동 연결, 미로그인이면 로그인 직후 자동 연결.
+            // (liveRoomInviteToken 등 뒤에서 선언되는 let 변수는 스크립트 평가가 끝난 뒤인 이 콜백에서 다룬다.)
+            setTimeout(async () => {
+              try { liveRoomInviteToken = roomInvite.token; } catch (e3) {}
+              if (isCloudAuthenticated()) {
+                const linked = await vbLinkStudentWithInvite(inv, { successMessage: '선생님 반에 자동으로 연결되었습니다!' });
+                if (!linked.ok) {
+                  document.getElementById('hub-invite-ready-banner')?.classList.remove('hidden');
+                  vbOpenConnectHub('link');
+                  showToast('초대 코드로 자동 연결하지 못했어요. 코드를 확인한 뒤 [연결]을 눌러 주세요.', 'error');
+                }
               } else {
+                const banner = document.getElementById('hub-pending-invite-banner');
+                if (banner) banner.classList.remove('hidden');
+                vbOpenConnectHub('account');
                 showToast('선생님 초대가 도착했어요! Google로 로그인하면 선생님 반에 바로 연결됩니다.', 'info');
               }
             }, 300);
-            history.replaceState({}, '', location.pathname);
           } else if (rm.length === 6) {
             const cEl = document.getElementById('modal-group-code-input');
             const nEl = document.getElementById('modal-group-name-input');
             if (cEl) cEl.value = rm;
             if (nEl && grp) nEl.value = grp;
             setTimeout(() => {
+              try { liveRoomInviteToken = roomInvite.token; } catch (e3) {}
               vbOpenConnectHub('group');
               showToast(`${grp || '학습 그룹'}(${rm}) 초대 링크로 접속했습니다. [그룹 입장]을 눌러주세요.`, 'info');
             }, 300);
@@ -9945,28 +9933,14 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         const code = vbNormalizeInviteCode(codeInput ? codeInput.value : '');
         if (codeInput && code) codeInput.value = code;
         if (!code) { showToast('선생님께 받은 초대 코드를 입력해 주세요.', 'error'); return; }
-        try {
-          const res = await fetch(`${state.cloudSync.url}/rest/v1/rpc/link_student_by_invite_code`, {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({ p_invite_code: code })
-          });
-          const resData = await res.json().catch(() => ({}));
-          if (!res.ok || !resData || resData.ok !== true) {
-            const msg = resData && resData.error === 'rate_limited'
-              ? '초대 코드 입력 실패가 5회를 초과했습니다. 15분 후 다시 시도해 주세요.'
-              : '유효하지 않거나 만료/이미 사용된 초대 코드입니다. 공백 없이 12자리 코드를 다시 확인해 주세요.';
-            showToast(msg, 'error');
-            return;
-          }
-          state.cloudSync.linkedTeacher = true;
-          saveState();
-          document.getElementById('hub-invite-ready-banner')?.classList.add('hidden');
-          vbRefreshConnectHub();
-          showToast('선생님 반에 계정이 연결되었습니다!', 'success');
-          pullAutoSync(false);
-        } catch (err) {
-          showToast('초대 코드 연결에 실패했습니다. 코드를 다시 확인해 주세요.', 'error');
+        const r = await vbLinkStudentWithInvite(code, { successMessage: '선생님 반에 계정이 연결되었습니다!' });
+        if (!r.ok) {
+          if (r.network) { showToast('초대 코드 연결에 실패했습니다. 코드를 다시 확인해 주세요.', 'error'); return; }
+          if (r.reason === 'not_ready') { showToast('먼저 학생 계정으로 로그인해 주세요.', 'error'); return; }
+          const msg = r.error === 'rate_limited'
+            ? '초대 코드 입력 실패가 5회를 초과했습니다. 15분 후 다시 시도해 주세요.'
+            : '유효하지 않거나 만료/이미 사용된 초대 코드입니다. 공백 없이 12자리 코드를 다시 확인해 주세요.';
+          showToast(msg, 'error');
         }
       });
     }
