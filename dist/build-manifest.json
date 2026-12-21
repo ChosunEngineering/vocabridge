@@ -1,11 +1,11 @@
 {
-  "builtAt": "2026-12-21T01:37:47.029Z",
+  "builtAt": "2026-12-21T01:52:41.261Z",
   "version": "11.6.0",
   "files": [
     {
       "file": "index.html",
-      "bytes": 79675,
-      "sha256": "18eaac95964510a9"
+      "bytes": 79991,
+      "sha256": "abf41e8af444d000"
     },
     {
       "file": "tutor/index.html",
