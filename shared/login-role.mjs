@@ -8,6 +8,8 @@
 export const VB_ROLE_STORAGE_KEYS = { student: 'vocabridge_student_v2', tutor: 'vocabridge_tutor_v2' };
 export const VB_ROLE_DEFAULT_SUPABASE_URL = 'https://hvhnapepzrtnpxwvbmat.supabase.co';
 export const VB_ROLE_DEFAULT_SUPABASE_KEY = 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC';
+// v11.6.1 (M2): 로그인 역할 확인 요청이 멈춰도 화면이 영원히 숨은 채 남지 않도록 fetch 에 거는 시간 상한(ms).
+export const VB_ROLE_RESOLVE_TIMEOUT_MS = 6000;
 
 export function vbRoleNormalize(role) {
   return role === 'tutor' ? 'tutor' : 'student';
@@ -78,7 +80,9 @@ export function vbRoleMergeSession(role, session) {
     } catch (e) {
       obj = {};
     }
-    obj.cloudSync = Object.assign({}, obj.cloudSync || {}, session || {});
+    // v11.6.1 (M4): 대상 역할로 옮기는 세션의 role 은 항상 그 역할로 정규화한다.
+    // (비승인 교사 세션을 학생 저장소로 옮길 때 계정 카드가 '교사'로 남지 않게 한다.)
+    obj.cloudSync = Object.assign({}, obj.cloudSync || {}, session || {}, { role: vbRoleNormalize(role) });
     localStorage.setItem(key, JSON.stringify(obj));
     return true;
   } catch (e) {
@@ -102,13 +106,42 @@ export function vbRoleClearAuth(role) {
   }
 }
 
+/**
+ * v11.6.1 (M2): 시간 상한이 있는 fetch.
+ * - AbortController 로 요청을 끊고, fetch 구현이 signal 을 무시하더라도 예약 거부로 시간 초과를 보장한다.
+ */
+async function vbRoleFetchWithTimeout(url, opts, timeoutMs) {
+  const ms = Math.max(1, Number(timeoutMs) || VB_ROLE_RESOLVE_TIMEOUT_MS);
+  const init = Object.assign({}, opts || {});
+  let controller = null;
+  let timer = null;
+  if (typeof AbortController !== 'undefined') {
+    controller = new AbortController();
+    init.signal = controller.signal;
+  }
+  const work = fetch(url, init);
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      try { if (controller) controller.abort(); } catch (e) {}
+      const err = new Error('resolve_login_role timeout');
+      err.name = 'AbortError';
+      reject(err);
+    }, ms);
+  });
+  try {
+    return await Promise.race([work, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 /** resolve_login_role RPC 호출. */
-export async function vbRolePostResolveRpc(url, key, accessToken) {
-  const res = await fetch(`${String(url).replace(/\/+$/, '')}/rest/v1/rpc/resolve_login_role`, {
+export async function vbRolePostResolveRpc(url, key, accessToken, timeoutMs) {
+  const res = await vbRoleFetchWithTimeout(`${String(url).replace(/\/+$/, '')}/rest/v1/rpc/resolve_login_role`, {
     method: 'POST',
     headers: { apikey: key, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
     body: '{}'
-  });
+  }, timeoutMs);
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
 }
@@ -126,18 +159,21 @@ export async function vbRoleResolveSession(cfg) {
   let accessToken = c.accessToken;
   let session = null;
   let r;
+  let timedOut = false;
+  const timeoutMs = Number(c.timeoutMs) || VB_ROLE_RESOLVE_TIMEOUT_MS;
   try {
-    r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+    r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken, timeoutMs);
   } catch (e) {
-    return { ok: false, role: 'student', status: 0, session: null, data: null };
+    timedOut = Boolean(e && e.name === 'AbortError');
+    return { ok: false, role: 'student', status: 0, session: null, data: null, timedOut };
   }
   if ((r.status === 401 || r.status === 403) && c.refreshToken) {
     try {
-      const res = await fetch(`${String(c.url).replace(/\/+$/, '')}/auth/v1/token?grant_type=refresh_token`, {
+      const res = await vbRoleFetchWithTimeout(`${String(c.url).replace(/\/+$/, '')}/auth/v1/token?grant_type=refresh_token`, {
         method: 'POST',
         headers: { apikey: c.anonKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh_token: c.refreshToken })
-      });
+      }, timeoutMs);
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.access_token) {
         accessToken = data.access_token;
@@ -146,7 +182,7 @@ export async function vbRoleResolveSession(cfg) {
           refreshToken: data.refresh_token || c.refreshToken,
           expiresAt: Date.now() + ((parseInt(data.expires_in || 3600, 10) || 3600) * 1000)
         };
-        r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+        r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken, timeoutMs);
       }
     } catch (e) {
       // 갱신 실패 → 아래에서 원래 실패 결과를 그대로 돌려준다.

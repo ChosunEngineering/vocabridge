@@ -30,6 +30,11 @@
   th, td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
   th { background:#f5f7fb; }
   footer { max-width:860px; margin:0 auto; color:var(--sub); font-size:12px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
+  /* v11.6.1 (L4): 모바일에서 뒤로가기 링크와 목차 탭의 터치 영역을 44px 로 넓힌다. */
+  @media (max-width: 640px) {
+    header.top a { display:inline-flex; align-items:center; min-height:44px; padding:8px 4px; }
+    nav.tabs a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px; }
+  }
   /* v11.5.2: 시스템 다크 모드에서도 약관 공개 페이지를 읽기 편하게 보정한다. */
   @media (prefers-color-scheme: dark) {
     :root { --bg:#0b1220; --card:#111827; --ink:#f8fafc; --sub:#a7b3c4; --line:#334155; --accent:#8fa8ee; }
