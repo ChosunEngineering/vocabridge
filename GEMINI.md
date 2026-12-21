@@ -2,7 +2,7 @@
 
 > 이 파일은 Gemini CLI / Gemini Code Assist가 VocaBridge 작업을 이어받기 위한 컨텍스트 파일입니다.
 > 저장소 루트에 `GEMINI.md`로 두면 Gemini CLI가 자동으로 읽습니다.
-> 기준 시점: 2026-12-21, v11.8.0 (『토익 영단어』 122쪽 PDF 전수 추출 · 전체 단어 카테고리 2단계 정리), package.json version 11.8.0
+> 기준 시점: 2026-12-21, v11.8.1 (DAY 1·2·3 빈 결과 버그 수정 · 상단 카테고리 필터 3단 컴팩트 개편), package.json version 11.8.1
 
 ---
 
@@ -140,6 +140,7 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 
 | 버전 | 날짜 | 내용 | PR |
 |---|---|---|---|
+| v11.8.1 | 2026-12-21 | DAY 1·2·3 빈 결과 버그 수정: `getWordsForCurrentScope()` 스코프 기준 DAY 30개 슬라이스, `vbScopeMaxDay()`/`vbDaySelectOptionsHtml()` 동적 DAY 옵션·`vbNormalizeDayFilter()` 자동 리셋, `day-range-modal` 스코프 기준 출제(`vbDayScopeInfo()`·`vbDayRangePool()`·`#day-range-scope-note`), 상단 필터 3단 컴팩트 개편(`#bank-group-tabs` 모바일 2×2, `#t122-section-select`·`#t122-topic-select`/`#t122-sub-select`·`#core-category-select`·`#wordbook-vol-select`/`#wordbook-unit-select`), 품사 `기타` 배지 숨김(`vbHideGenericPos()`), `v1181_day_filter_and_compact_ui.test.mjs` 추가 | |
 | v11.8.0 | 2026-12-21 | 『토익 영단어』 122쪽 PDF 전수 추출(4,346개: 어휘 3,479 + 관용표현 867, 주제별 01~20·관용표현·DAY 21~23·기출 날짜별·기출 리뷰·실전 정리) → `shared/toeic-122p-pack.json` + `scripts/build_toeic_122p_pack.py`, 단어장 상위 그룹(전체/기본 핵심/토익 영단어 122p/교재 워드북)→세부 카테고리 2단계 UI·`vbFilterPanelHtml`, `#assign-modal` 상위 그룹+세부 범위 2단계, `sync-shared.mjs` DATA_FILES·`build.mjs` APP_FILES에 `data/toeic-122p-pack.json` 추가, SW 캐시 `v11-8-0`, `v118_toeic_master_categories.test.mjs` | |
 | v11.7.2 | 2026-12-21 | 학생 받은 시험 UX·즉시 동기화: `받은 시험`을 임시 저장 배너 바로 아래 최상단으로 올리고 내 이름·방 코드·시험 코드는 보조 카드로 이동, 미응시 먼저·최신순 정렬(`vbSortAssignments`)과 `created_at.desc` 역순 버그 수정, 기존 시험의 서버 `submitted`→`completed`·내용 갱신 반영, 창 포커스/탭 복귀/받은 시험 탭 클릭 시 1.5초 쿨다운 즉시 동기화(`vbRequestImmediateSync`), 첫 로딩 표시(`syncLoading`), 헤더 동기화 상태 뱃지·새로고침 버튼·전체/미응시/완료 필터 칩 | |
 | v11.7.1 | 2026-12-21 | 시험 제출 500 수정: 마이그레이션 011(4개 함수 service_role JWT GUC를 `request.jwt.claims` JSON + `auth.role()` 이중 호환으로 교체, 운영 적용 완료), 클라이언트 `postResultToCloud`/`autoPushResult` 서버 오류(HTTP status·error) 구분·409 중복 성공 처리·5xx 제한 재시도·`submitExam` 전송 전 토스트 정정 | |

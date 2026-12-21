@@ -2029,6 +2029,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         </button>
       </div>
       <form id="day-range-form" class="p-5 space-y-4">
+        <p id="day-range-scope-note" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 rounded-xl px-3 py-2 leading-relaxed break-words"></p>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1" for="dr-start">시작 DAY</label>
@@ -2956,74 +2957,56 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       let coreCount = 0;
       for (let i = 0; i < state.words.length; i++) { if (CORE_CATEGORIES.indexOf(state.words[i].category) >= 0) coreCount++; }
       const wbCount = vbWordbookCount(state.words, '전체', '전체');
-      const gbtn = (id, label, cnt) => `<button type="button" role="tab" aria-selected="${group === id}" data-filter-group="${id}" class="${vbFCls(group === id)}">${esc(label)} <span class="vb-pill-n">${cnt.toLocaleString()}</span></button>`;
-      let html = '<div class="vb-scroll-x items-center gap-1.5 -mx-1 px-1 py-0.5" id="bank-group-tabs" role="tablist" aria-label="단어장 그룹">'
+      const gbtn = (id, label, cnt) => `<button type="button" role="tab" aria-selected="${group === id}" data-filter-group="${id}" class="${vbFCls(group === id)} inline-flex items-center justify-center w-full sm:w-auto" style="height:32px;padding:0 10px;font-size:12px">${esc(label)} <span class="vb-pill-n">${cnt.toLocaleString()}</span></button>`;
+      // v11.8.1: 6단 스택 → ① 그룹 탭(모바일 2×2) ② 세부 필터 1줄 바 ③ 검색·DAY·난이도 3단으로 압축
+      let html = '<div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 -mx-1 px-1 py-0.5" id="bank-group-tabs" role="tablist" aria-label="단어장 그룹">'
         + gbtn('all', '전체', total)
         + gbtn('core', '기본 핵심', coreCount)
-        + gbtn('toeic122', '토익 영단어 122p', all122)
+        + gbtn('toeic122', '토익 122p', all122)
         + gbtn('wordbook', '교재 워드북', wbCount)
         + '</div>';
       if (group === 'core') {
         const cur = state.filterCategory || '전체';
         const cats = ['전체'].concat(CORE_CATEGORIES);
-        html += '<div id="core-category-filter" class="vb-scroll-x items-center gap-1.5 -mx-1 px-1 py-0.5">'
+        html += '<div id="core-category-filter" class="flex items-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50 px-2.5 py-2">'
+          + '<label class="text-[11px] font-bold text-indigo-800 shrink-0" for="core-category-select">세부 카테고리</label>'
+          + `<select id="core-category-select" aria-label="기본 핵심 세부 카테고리" class="${vbFFieldCls()}" style="height:36px;flex:1 1 140px;min-width:0">`
           + cats.map(cat => {
               const on = cur === cat;
               const cnt = cat === '전체' ? coreCount : (catCountCache[cat] || 0);
-              return `<button type="button" data-filter-cat="${esc(cat)}" class="${vbFCls(on)}">${esc(cat.replace(/^TOEIC /, ''))} <span class="vb-pill-n">${cnt.toLocaleString()}</span></button>`;
+              return `<option value="${esc(cat)}" data-filter-cat="${esc(cat)}"${on ? ' selected' : ''}>${esc(cat.replace(/^TOEIC /, ''))} (${cnt.toLocaleString()}개)</option>`;
             }).join('')
+          + '</select>'
           + '</div>';
       } else if (group === 'toeic122') {
         const sec = state.filter122Section || 'topic';
         const inc = state.filter122IncludeIdioms !== false;
-        html += '<div id="toeic122-filter" class="rounded-2xl border border-indigo-100 bg-indigo-50 p-3 space-y-2.5">';
-        html += '<div class="vb-scroll-x items-center gap-1.5">'
-          + TOEIC122_SECTIONS.map(s => `<button type="button" data-122-section="${s.id}" class="${vbFCls(sec === s.id)}">${esc(s.label)} <span class="vb-pill-n">${vbToeic122Count(state.words, s.id, '전체', inc).toLocaleString()}</span></button>`).join('')
-          + '</div>';
+        const secOpts = TOEIC122_SECTIONS.map(s => `<option value="${s.id}" data-toeic122-section="${s.id}"${sec === s.id ? ' selected' : ''}>${esc(s.label)}</option>`).join('');
+        html += '<div id="toeic122-filter" class="flex flex-wrap items-center gap-1.5 rounded-2xl border border-indigo-100 bg-indigo-50 px-2.5 py-2">';
+        html += `<select id="t122-section-select" aria-label="122p 섹션" class="${vbFFieldCls()}" style="height:36px;flex:1 1 130px;min-width:0">${secOpts}</select>`;
         if (sec === 'topic') {
           const topic = state.filter122Topic || '전체';
-          const shownCount = vbToeic122Count(state.words, 'topic', topic, inc);
-          const label = topic === '전체' ? '주제별 01~20 전체' : topic;
-          html += '<div class="flex flex-wrap items-center gap-2">'
-            + '<label class="text-[11px] font-bold text-indigo-800" for="t122-topic-select">주제</label>'
-            + `<select id="t122-topic-select" aria-label="122p 주제 카테고리" class="${vbFFieldCls()}">`
-            + `<option value="전체"${topic === '전체' ? ' selected' : ''}>전체 (${vbToeic122Count(state.words, 'topic', '전체', inc)}개)</option>`
-            + TOEIC122_TOPICS.map(t => `<option value="${esc(t)}"${topic === t ? ' selected' : ''}>${esc(t)} (${vbToeic122Count(state.words, 'topic', t, inc)}개)</option>`).join('')
-            + '</select>'
-            + `<label class="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-800 whitespace-nowrap"><input id="t122-include-idioms" type="checkbox" class="accent-indigo-600"${inc ? ' checked' : ''} /> 관용표현 포함</label>`
-            + '</div>';
-          html += '<div class="flex flex-wrap items-center justify-between gap-2">'
-            + `<p class="text-[11px] font-semibold text-indigo-800 break-words">${esc(label)} · ${shownCount.toLocaleString()}개 <span class="font-medium text-indigo-700">(관용표현 ${inc ? '포함' : '제외'})</span></p>`
-            + `<button id="btn-toeic122-assign" type="button" class="${vbFBtnPrimaryCls()}" style="height:36px;padding:0 12px;font-size:12px">이 범위로 시험 만들기</button>`
-            + '</div>';
-        } else if (sec === 'idioms') {
-          const n = vbToeic122Count(state.words, 'idioms', '전체', inc);
-          html += '<div class="flex flex-wrap items-center justify-between gap-2">'
-            + `<p class="text-[11px] font-semibold text-indigo-800 break-words">관용표현 전체 · ${n.toLocaleString()}개 <span class="font-medium text-indigo-700">(주제별 + DAY별 관용표현)</span></p>`
-            + `<button id="btn-toeic122-assign" type="button" class="${vbFBtnPrimaryCls()}" style="height:36px;padding:0 12px;font-size:12px">이 범위로 시험 만들기</button>`
-            + '</div>';
-        } else {
+          html += `<select id="t122-topic-select" aria-label="122p 주제 카테고리" class="${vbFFieldCls()}" style="height:36px;flex:1 1 130px;min-width:0">`
+            + `<option value="전체"${topic === '전체' ? ' selected' : ''}>주제 전체 (${vbToeic122Count(state.words, 'topic', '전체', inc).toLocaleString()})</option>`
+            + TOEIC122_TOPICS.map(t => `<option value="${esc(t)}"${topic === t ? ' selected' : ''}>${esc(t)} (${vbToeic122Count(state.words, 'topic', t, inc).toLocaleString()})</option>`).join('')
+            + '</select>';
+        } else if (sec !== 'idioms') {
           const sub = state.filter122Sub || '전체';
           const opts = ['전체'].concat(TOEIC122_SUBCATS[sec] || []);
-          const info = TOEIC122_SECTIONS.find(s => s.id === sec) || { label: sec };
-          const shownCount = vbToeic122Count(state.words, sec, sub, inc);
-          html += '<div class="flex flex-wrap items-center gap-2">'
-            + '<label class="text-[11px] font-bold text-indigo-800" for="t122-sub-select">세부 카테고리</label>'
-            + `<select id="t122-sub-select" aria-label="122p 세부 카테고리" class="${vbFFieldCls()}">`
-            + opts.map(x => `<option value="${esc(x)}"${sub === x ? ' selected' : ''}>${x === '전체' ? '전체' : esc(x)} (${vbToeic122Count(state.words, sec, x, inc)}개)</option>`).join('')
-            + '</select>'
-            + '</div>';
-          html += '<div class="flex flex-wrap items-center justify-between gap-2">'
-            + `<p class="text-[11px] font-semibold text-indigo-800 break-words">${esc(info.label)}${sub !== '전체' ? ' · ' + esc(sub) : ''} · ${shownCount.toLocaleString()}개</p>`
-            + `<button id="btn-toeic122-assign" type="button" class="${vbFBtnPrimaryCls()}" style="height:36px;padding:0 12px;font-size:12px">이 범위로 시험 만들기</button>`
-            + '</div>';
+          html += `<select id="t122-sub-select" aria-label="122p 세부 카테고리" class="${vbFFieldCls()}" style="height:36px;flex:1 1 130px;min-width:0">`
+            + opts.map(x => `<option value="${esc(x)}"${sub === x ? ' selected' : ''}>${x === '전체' ? '전체' : esc(x)} (${vbToeic122Count(state.words, sec, x, inc).toLocaleString()})</option>`).join('')
+            + '</select>';
         }
+        if (sec === 'topic' || sec === 'day') {
+          html += `<label class="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-800 whitespace-nowrap shrink-0"><input id="t122-include-idioms" type="checkbox" class="accent-indigo-600"${inc ? ' checked' : ''} /> 관용표현 포함</label>`;
+        }
+        html += `<button id="btn-toeic122-assign" type="button" aria-label="이 범위로 시험 만들기" class="${vbFBtnPrimaryCls()} shrink-0" style="height:36px;padding:0 12px;font-size:12px">시험 만들기</button>`;
         html += '</div>';
       }
       return html;
     }
 
-    const CATEGORIES = [
+        const CATEGORIES = [
       '전체',
       WORDBOOK_CATEGORY,
       'TOEIC Part 5·6 (문법·어휘)',
@@ -5277,21 +5260,21 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
     const WORDS_PER_DAY = 30;
 
-    function getFilteredWords() {
-      const q = state.searchQuery.trim().toLowerCase();
-      let pool = state.words;
-      if (state.filterDay !== '전체') {
-        const dayNum = parseInt(state.filterDay, 10);
-        if (!isNaN(dayNum) && dayNum >= 1) {
-          const s = (dayNum - 1) * WORDS_PER_DAY;
-          pool = state.words.slice(s, s + WORDS_PER_DAY);
-        }
-      }
-      return pool.filter(w => {
+    // v11.8.1: 현재 상위 그룹 + 세부 카테고리/섹션/관용표현/유닛 필터만 적용한 스코프 단어.
+    //   검색·DAY·난이도는 적용하지 않는다. DAY는 반드시 이 스코프 안에서 30개씩 다시 나눈다.
+    function getWordsForCurrentScope() {
+      return state.words.filter(w => {
         if (state.filterCategory !== '전체' && w.category !== state.filterCategory) return false;
         if (state.filterCategory === WORDBOOK_CATEGORY && !vbWordbookMatches(w, state.filterBookVol || '전체', state.filterBookUnit || '전체')) return false;
         if (state.filterGroup === 'toeic122' && !vbToeic122Matches(w)) return false;
         if (state.filterGroup === 'core' && CORE_CATEGORIES.indexOf(w.category) < 0) return false;
+        return true;
+      });
+    }
+
+    function getFilteredWords() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let pool = getWordsForCurrentScope().filter(w => {
         if (state.filterDifficulty !== '전체' && w.difficulty !== state.filterDifficulty) return false;
         if (q) {
           const hay = w._sb || computeSearchBlob(w);
@@ -5299,9 +5282,81 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         }
         return true;
       });
+      if (state.filterDay !== '전체') {
+        const dayNum = parseInt(state.filterDay, 10);
+        if (!isNaN(dayNum) && dayNum >= 1) {
+          const s = (dayNum - 1) * WORDS_PER_DAY;
+          pool = pool.slice(s, s + WORDS_PER_DAY);
+        }
+      }
+      return pool;
     }
 
-    function formatTime(sec) {
+    function vbScopeMaxDay() {
+      return Math.ceil(getWordsForCurrentScope().length / WORDS_PER_DAY);
+    }
+
+    function vbNormalizeDayFilter() {
+      if (state.filterDay === '전체') return '전체';
+      const maxDay = vbScopeMaxDay();
+      const d = parseInt(state.filterDay, 10);
+      if (isNaN(d) || d < 1 || d > maxDay) state.filterDay = '전체';
+      return state.filterDay;
+    }
+
+    function vbDaySelectOptionsHtml() {
+      const maxDay = vbScopeMaxDay();
+      const cur = state.filterDay === '전체' ? '전체' : String(state.filterDay);
+      let html = `<option value="전체"${cur === '전체' ? ' selected' : ''}>DAY 전체 (${maxDay}일)</option>`;
+      for (let i = 1; i <= maxDay; i++) {
+        const d = String(i);
+        html += `<option value="${d}"${cur === d ? ' selected' : ''}>DAY ${d}</option>`;
+      }
+      return html;
+    }
+
+    function vbDayRangePool(words, sDay, eDay) {
+      const startIdx = Math.max(0, (sDay - 1) * WORDS_PER_DAY);
+      const endIdx = Math.min(words.length, eDay * WORDS_PER_DAY);
+      return words.slice(startIdx, endIdx);
+    }
+
+    function vbDayScopeInfo() {
+      const words = getWordsForCurrentScope();
+      const maxDay = Math.max(1, Math.ceil(words.length / WORDS_PER_DAY));
+      let label = '전체';
+      const group = vbCurrentFilterGroup();
+      if (group === 'wordbook') {
+        const fVol = state.filterBookVol || '전체';
+        const fUnit = state.filterBookUnit || '전체';
+        const info = WORDBOOK_UNITS.find(u => u.unit === fUnit);
+        label = '교재 워드북' + (info ? ' · ' + info.unitTitle : (fVol !== '전체' ? ' · ' + fVol : ''));
+      } else if (group === 'toeic122') {
+        const sec = state.filter122Section || 'topic';
+        const secInfo = TOEIC122_SECTIONS.find(s => s.id === sec);
+        let bit = secInfo ? secInfo.label : sec;
+        if (sec === 'topic') {
+          const t = state.filter122Topic || '전체';
+          if (t !== '전체') bit += ' · ' + t;
+        } else if (sec !== 'idioms') {
+          const sub = state.filter122Sub || '전체';
+          if (sub !== '전체') bit += ' · ' + sub;
+        }
+        if ((sec === 'topic' || sec === 'day') && state.filter122IncludeIdioms === false) bit += ' · 관용표현 제외';
+        label = '토익 영단어 122p · ' + bit;
+      } else if (group === 'core') {
+        const c = state.filterCategory && state.filterCategory !== '전체' ? ' · ' + state.filterCategory.replace(/^TOEIC /, '') : '';
+        label = '기본 핵심' + c;
+      }
+      return { words, maxDay, label };
+    }
+
+    function vbHideGenericPos(pos) {
+      const p = String(pos || '').trim();
+      return !p || p === '기타';
+    }
+
+        function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
@@ -5875,6 +5930,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     const BANK_PAGE_SIZE = 24;
 
     function renderTutorBank() {
+      vbNormalizeDayFilter();
       const filtered = getFilteredWords();
       const totalPages = Math.max(1, Math.ceil(filtered.length / BANK_PAGE_SIZE));
       if (state.bankPage > totalPages) state.bankPage = totalPages;
@@ -5926,67 +5982,54 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             </div>
           </div>
 
-          <!-- Category Filter: 상위 그룹(전체 / 기본 핵심 / 토익 영단어 122p / 교재 워드북) → 세부 카테고리 (v11.8) -->
-          ${vbFilterPanelHtml()}
+          <!-- Category Filter: 상위 그룹 → 세부 필터 1줄 → 검색·DAY·난이도 (v11.8.1 compact) -->
+          <div class="space-y-2">
+            ${vbFilterPanelHtml()}
 
-          ${vbCurrentFilterGroup() === 'wordbook' ? (() => {
-            const fVol = state.filterBookVol || '전체';
-            const fUnit = state.filterBookUnit || '전체';
-            const unitInfo = WORDBOOK_UNITS.find(u => u.unit === fUnit);
-            const shownCount = getFilteredWords().length;
-            const scopeLabel = unitInfo ? unitInfo.unitTitle : (fVol !== '전체' ? fVol : '교재 워드북 전체');
-            const pillCls = (on) => 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ' + (on ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300');
-            return `
-          <div id="wordbook-unit-filter" class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3 space-y-2.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-bold text-indigo-800 mr-0.5">Vol.</span>
-              <button type="button" data-book-vol="전체" class="${pillCls(fVol === '전체')}">Vol. 전체 (${vbWordbookCount(state.words, '전체', '전체')})</button>
-              ${WORDBOOK_VOLS.map(v => `<button type="button" data-book-vol="${v}" class="${pillCls(fVol === v)}">${v} (${vbWordbookCount(state.words, v, '전체')})</button>`).join('')}
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-bold text-indigo-800 mr-0.5">Unit</span>
-              <button type="button" data-book-unit="전체" class="${pillCls(fUnit === '전체')}">전체</button>
-              ${WORDBOOK_UNITS.filter(u => fVol === '전체' || u.vol === fVol).map(u => `<button type="button" data-book-unit="${u.unit}" title="${esc(u.unitTitle)}" aria-label="${esc(u.unitTitle)} 단원" class="${pillCls(fUnit === u.unit)}">${vbWordbookUnitCode(u.unit)} (${vbWordbookCount(state.words, '전체', u.unit)})</button>`).join('')}
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="text-[11px] font-semibold text-indigo-800 break-words">${esc(scopeLabel)} · ${shownCount}개 <span class="font-medium text-indigo-700">(핵심 어휘 + 관용표현)</span></p>
-              <button id="btn-wordbook-assign" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">이 범위로 시험 만들기</button>
-            </div>
-          </div>`;
-          })() : ''}
+            ${vbCurrentFilterGroup() === 'wordbook' ? (() => {
+              const fVol = state.filterBookVol || '전체';
+              const fUnit = state.filterBookUnit || '전체';
+              return `
+            <div id="wordbook-unit-filter" class="flex flex-wrap items-center gap-1.5 bg-indigo-50 border border-indigo-100 rounded-2xl px-2.5 py-2">
+              <select id="wordbook-vol-select" aria-label="교재 워드북 Vol." class="${vbFFieldCls()} !py-0" style="height:36px;flex:0 1 94px;min-width:0">
+                <option value="전체" data-book-vol="전체"${fVol === '전체' ? ' selected' : ''}>Vol. 전체 (${vbWordbookCount(state.words, '전체', '전체')})</option>
+                ${WORDBOOK_VOLS.map(v => `<option value="${v}" data-book-vol="${v}"${fVol === v ? ' selected' : ''}>${v} (${vbWordbookCount(state.words, v, '전체')})</option>`).join('')}
+              </select>
+              <select id="wordbook-unit-select" aria-label="교재 워드북 Unit" class="${vbFFieldCls()} !py-0" style="height:36px;flex:1 1 118px;min-width:0">
+                <option value="전체" data-book-unit="전체"${fUnit === '전체' ? ' selected' : ''}>Unit 전체 (${vbWordbookCount(state.words, fVol, '전체')})</option>
+                ${WORDBOOK_UNITS.filter(u => fVol === '전체' || u.vol === fVol).map(u => `<option value="${u.unit}" data-book-unit="${u.unit}"${fUnit === u.unit ? ' selected' : ''}>${esc(u.unitTitle)} (${vbWordbookCount(state.words, '전체', u.unit)})</option>`).join('')}
+              </select>
+              <button id="btn-wordbook-assign" type="button" class="${vbFBtnPrimaryCls()} shrink-0" style="height:36px;padding:0 12px;font-size:12px;flex:none">시험 만들기</button>
+            </div>`;
+            })() : ''}
 
-          <!-- Search & Quick Selection Toolbar -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="flex flex-1 flex-wrap items-center gap-2">
-              <div class="relative flex-1 min-w-0 basis-full sm:basis-auto">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="bank-search-input" aria-label="단어 검색" aria-keyshortcuts="/" type="text" value="${esc(state.searchQuery)}" placeholder="영단어, 뜻, 전치사(with, for...), 문법 검색..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <!-- Search & Quick Selection Toolbar -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div class="flex flex-1 flex-wrap items-center gap-2">
+                <div class="relative flex-1 min-w-0 basis-full sm:basis-auto">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="bank-search-input" aria-label="단어 검색" aria-keyshortcuts="/" type="text" value="${esc(state.searchQuery)}" placeholder="영단어, 뜻, 전치사(with, for...), 문법 검색..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <select id="bank-day-select" aria-label="DAY 선택" class="min-w-0 flex-1 sm:flex-none px-2.5 !py-0 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" style="height:36px">${vbDaySelectOptionsHtml()}</select>
+                <select id="bank-diff-select" aria-label="난이도 선택" class="min-w-0 flex-1 sm:flex-none px-3 !py-0 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" style="height:36px">
+                  <option value="전체" ${state.filterDifficulty === '전체' ? 'selected' : ''}>난이도 전체</option>
+                  <option value="필수" ${state.filterDifficulty === '필수' ? 'selected' : ''}>필수</option>
+                  <option value="빈출" ${state.filterDifficulty === '빈출' ? 'selected' : ''}>빈출</option>
+                  <option value="고난도" ${state.filterDifficulty === '고난도' ? 'selected' : ''}>고난도</option>
+                </select>
               </div>
-              <select id="bank-day-select" aria-label="DAY 선택" class="min-w-0 flex-1 sm:flex-none px-2.5 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="전체" ${state.filterDay === '전체' ? 'selected' : ''}>DAY 전체 (${Math.ceil(state.words.length / WORDS_PER_DAY)}일)</option>
-                ${Array.from({ length: Math.ceil(state.words.length / WORDS_PER_DAY) }, (_, i) => {
-                  const d = String(i + 1);
-                  return `<option value="${d}" ${state.filterDay === d ? 'selected' : ''}>DAY ${d} (${i * WORDS_PER_DAY + 1}~${Math.min((i + 1) * WORDS_PER_DAY, state.words.length)})</option>`;
-                }).join('')}
-              </select>
-              <select id="bank-diff-select" aria-label="난이도 선택" class="min-w-0 flex-1 sm:flex-none px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="전체" ${state.filterDifficulty === '전체' ? 'selected' : ''}>난이도 전체</option>
-                <option value="필수" ${state.filterDifficulty === '필수' ? 'selected' : ''}>필수</option>
-                <option value="빈출" ${state.filterDifficulty === '빈출' ? 'selected' : ''}>빈출</option>
-                <option value="고난도" ${state.filterDifficulty === '고난도' ? 'selected' : ''}>고난도</option>
-              </select>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="btn-select-filtered" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">현재 페이지 선택</button>
-              <button id="btn-select-all-filtered" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">결과 전체 선택</button>
-              <button id="btn-select-random10" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">랜덤 10개</button>
-              <button id="btn-select-random20" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">랜덤 20개</button>
-              <button id="btn-select-random30" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">랜덤 30개</button>
-              <button id="btn-clear-selection" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100">선택 해제</button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btn-select-filtered" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">현재 페이지 선택</button>
+                <button id="btn-select-all-filtered" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">결과 전체 선택</button>
+                <button id="btn-select-random10" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">랜덤 10개</button>
+                <button id="btn-select-random20" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">랜덤 20개</button>
+                <button id="btn-select-random30" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">랜덤 30개</button>
+                <button id="btn-clear-selection" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100">선택 해제</button>
+              </div>
             </div>
           </div>
 
-          <!-- Word Cards Grid -->
+                    <!-- Word Cards Grid -->
           ${filtered.length === 0 ? `
             <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
               <p class="text-sm font-semibold text-slate-600">조건에 맞는 단어가 없습니다.</p>
@@ -6020,7 +6063,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
                           </div>
                           <div class="flex items-center gap-1">
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${diffColor}">${esc(w.difficulty)}</span>
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${esc(w.pos)}</span>
+                            ${vbHideGenericPos(w.pos) ? '' : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${esc(w.pos)}</span>`}
                           </div>
                         </div>
                         <p class="text-sm font-semibold text-slate-800 mt-1">${esc(w.meaning)}</p>
@@ -7580,9 +7623,21 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
       const openDayBtn = document.getElementById('btn-open-day-modal');
       if (openDayBtn) openDayBtn.addEventListener('click', () => {
-        const maxDay = Math.max(1, Math.ceil(state.words.length / WORDS_PER_DAY));
-        document.getElementById('dr-start').max = String(maxDay);
-        document.getElementById('dr-end').max = String(maxDay);
+        const scopeInfo = vbDayScopeInfo();
+        const maxDay = scopeInfo.maxDay;
+        const startEl = document.getElementById('dr-start');
+        const endEl = document.getElementById('dr-end');
+        startEl.max = String(maxDay);
+        endEl.max = String(maxDay);
+        let sv = parseInt(startEl.value, 10) || 1;
+        let ev = parseInt(endEl.value, 10) || Math.min(3, maxDay);
+        if (sv < 1 || sv > maxDay) sv = 1;
+        if (ev < 1 || ev > maxDay) ev = maxDay;
+        if (ev < sv) ev = sv;
+        startEl.value = String(sv);
+        endEl.value = String(ev);
+        const note = document.getElementById('day-range-scope-note');
+        if (note) note.textContent = `출제 범위: ${scopeInfo.label} · ${scopeInfo.words.length.toLocaleString()}개 · DAY 1 ~ ${maxDay}`;
         const m = document.getElementById('day-range-modal');
         m.classList.remove('hidden'); m.classList.add('flex');
       });
@@ -7758,25 +7813,28 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           render();
         });
       });
-      document.querySelectorAll('[data-filter-cat]').forEach(btn => {
-        btn.addEventListener('click', () => {
+      // v11.8.1: 세부 카테고리·122p 섹션/주제·워드북 Vol/Unit 은 컴팩트 드롭다운 하나로 통합
+      const coreCatSel = document.getElementById('core-category-select');
+      if (coreCatSel) {
+        coreCatSel.addEventListener('change', (e) => {
           state.filterGroup = 'core';
-          state.filterCategory = btn.getAttribute('data-filter-cat');
+          state.filterCategory = e.target.value;
           state.bankPage = 1;
           render();
         });
-      });
-      document.querySelectorAll('[data-122-section]').forEach(btn => {
-        btn.addEventListener('click', () => {
+      }
+      const t122SectionSel = document.getElementById('t122-section-select');
+      if (t122SectionSel) {
+        t122SectionSel.addEventListener('change', (e) => {
           state.filterGroup = 'toeic122';
           state.filterCategory = TOEIC122_CATEGORY;
-          state.filter122Section = btn.getAttribute('data-122-section');
+          state.filter122Section = e.target.value;
           if (state.filter122Section === 'topic') state.filter122Topic = '전체';
           else state.filter122Sub = '전체';
           state.bankPage = 1;
           render();
         });
-      });
+      }
       const t122TopicSel = document.getElementById('t122-topic-select');
       if (t122TopicSel) {
         t122TopicSel.addEventListener('change', (e) => {
@@ -7808,9 +7866,10 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           openAssignModal();
         });
       }
-      document.querySelectorAll('[data-book-vol]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const v = btn.getAttribute('data-book-vol');
+      const wbVolSel = document.getElementById('wordbook-vol-select');
+      if (wbVolSel) {
+        wbVolSel.addEventListener('change', (e) => {
+          const v = e.target.value;
           state.filterBookVol = v;
           if (v !== '전체' && state.filterBookUnit !== '전체') {
             const info = WORDBOOK_UNITS.find(u => u.unit === state.filterBookUnit);
@@ -7819,10 +7878,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           state.bankPage = 1;
           render();
         });
-      });
-      document.querySelectorAll('[data-book-unit]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const u = btn.getAttribute('data-book-unit');
+      }
+      const wbUnitSel = document.getElementById('wordbook-unit-select');
+      if (wbUnitSel) {
+        wbUnitSel.addEventListener('change', (e) => {
+          const u = e.target.value;
           state.filterBookUnit = u;
           if (u !== '전체') {
             const info = WORDBOOK_UNITS.find(x => x.unit === u);
@@ -7831,7 +7891,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           state.bankPage = 1;
           render();
         });
-      });
+      }
       const wbAssignBtn = document.getElementById('btn-wordbook-assign');
       if (wbAssignBtn) {
         wbAssignBtn.addEventListener('click', () => {
@@ -7841,7 +7901,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           openAssignModal();
         });
       }
-      const selAllFilteredBtn = document.getElementById('btn-select-all-filtered');
+            const selAllFilteredBtn = document.getElementById('btn-select-all-filtered');
       if (selAllFilteredBtn) {
         selAllFilteredBtn.addEventListener('click', () => {
           const ids = getFilteredWords().map(w => w.id);
@@ -8681,9 +8741,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       if (eDay < sDay) [sDay, eDay] = [eDay, sDay];
       const count = parseInt(document.getElementById('dr-count').value, 10) || 30;
       const priority = document.getElementById('dr-priority').value;
-      const startIdx = Math.max(0, (sDay - 1) * WORDS_PER_DAY);
-      const endIdx = Math.min(state.words.length, eDay * WORDS_PER_DAY);
-      let rangePool = state.words.slice(startIdx, endIdx);
+      const scopeInfo = vbDayScopeInfo();
+      const maxDay = scopeInfo.maxDay;
+      sDay = Math.max(1, Math.min(maxDay, sDay));
+      eDay = Math.max(1, Math.min(maxDay, eDay));
+      let rangePool = vbDayRangePool(scopeInfo.words, sDay, eDay);
       if (rangePool.length === 0) {
         showToast('선택한 DAY 범위에 단어가 없습니다.', 'error');
         return;
@@ -8703,7 +8765,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       state.selectedWordIds = picked;
       saveState();
       closeDayModal();
-      document.getElementById('af-title').value = `DAY ${sDay}~${eDay} 핵심 영단어 테스트 (${picked.length}문항)`;
+      document.getElementById('af-title').value = `${scopeInfo.label === '전체' ? '' : '[' + scopeInfo.label + '] '}DAY ${sDay}~${eDay} 핵심 영단어 테스트 (${picked.length}문항)`;
       openAssignModal();
       render();
     });

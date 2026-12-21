@@ -1,3 +1,14 @@
+# VocaBridge v11.8.1 — DAY 1·2·3 빈 결과 버그 수정 · 상단 카테고리 필터 컴팩트 개편
+
+## v11.8.1 변경 사항 (DAY 필터 스코프 기준 재계산 · 3단 컴팩트 필터 UI · 품사 '기타' 배지 숨김)
+- **DAY 1·2·3 빈 결과 버그 수정 (`tutor/index.html`, `student/index.html`)**: 원인은 `getFilteredWords()`가 카테고리 필터를 적용하기 전에 `state.words` 맨 앞에서 `(dayNum-1)*30` 구간을 먼저 잘라낸 것이었습니다. 이제 **`getWordsForCurrentScope()`**(현재 상위 그룹 + 세부 카테고리/섹션/관용표현/유닛 필터만 적용, 검색·DAY·난이도 제외)를 먼저 구하고, 그 스코프 안에서 검색·난이도를 적용한 뒤 DAY 30개 슬라이스를 적용합니다. 토익 122p·기본 핵심·교재 워드북 어느 카테고리에서도 DAY 1·2·3이 0건이 되지 않습니다.
+- **`#bank-day-select` 유령 DAY 제거**: 옵션을 `Math.ceil(state.words.length / WORDS_PER_DAY)`가 아니라 **`vbScopeMaxDay()`(`getWordsForCurrentScope().length / 30`)** 로 생성합니다. 토익 122p 01. 채용(81개)은 DAY 1~3만, 교재 워드북(446개)은 DAY 1~15만 표시하며, 선택 중이던 DAY가 새 스코프 범위를 넘으면 `vbNormalizeDayFilter()`가 자동으로 `DAY 전체`로 리셋합니다.
+- **DAY로 출제 모달(`day-range-modal`) 스코프 기준 출제**: `vbDayScopeInfo()`가 현재 카테고리 스코프의 단어 수·`maxDay`·라벨(예: `토익 영단어 122p · 주제별 01~20 · 01. 채용`, `교재 워드북 · U03 품사 2 · 형용사`)을 계산해 모달 안 `#day-range-scope-note`에 `출제 범위: … · 81개 · DAY 1 ~ 3` 한 줄로 표시하고, 제출 시에도 `vbDayRangePool(scopeInfo.words, sDay, eDay)`로 실제 그 스코프에서 DAY 범위를 추출합니다.
+- **상단 카테고리 필터 3단 컴팩트 개편**: 기존 6단 스택을 ① 상위 그룹 탭(모바일 2×2 그리드 `grid-cols-2 sm:flex sm:flex-wrap`, `전체 / 기본 핵심 / 토익 122p / 교재 워드북`) ② 세부 필터 1줄 바 ③ 검색·DAY·난이도+빠른 선택으로 압축했습니다. 토익 122p는 6개 섹션 칩 줄과 중복 요약 문구를 없애고 `#t122-section-select` + `#t122-topic-select`/`#t122-sub-select` + `#t122-include-idioms` + `#btn-toeic122-assign`만 한 바에 배치했습니다. 기본 핵심은 `#core-category-select` 드롭다운, 교재 워드북은 `#wordbook-vol-select` + `#wordbook-unit-select` 드롭다운 1줄 바로 정리했습니다. 기존 `v117`/`v118` 핵심 ID·데이터 속성(`#wordbook-unit-filter`, `#bank-group-tabs`, `#t122-topic-select`, `#t122-include-idioms`, `#btn-toeic122-assign`, `#af-scope-group`, `#af-scope` 등)은 그대로 유지합니다.
+- **품사 '기타' 배지 숨김**: 122p 팩에서 품사가 `기타`인 항목이 목록을 채우던 문제를 `vbHideGenericPos()`로 정리해, 단어장 행/상세(교사)와 단어 카드(학생)에서 `pos === '기타'`면 품사 배지를 렌더링하지 않습니다.
+- **회귀 테스트**: `tests/unit/v1181_day_filter_and_compact_ui.test.mjs` 추가 — 세 스코프 DAY 1·2·3 비어 있지 않음, 스코프별 DAY 옵션 수 동적 제한·초과 시 리셋, `day-range-modal` 스코프 출제, 컴팩트 UI·품사 '기타' 숨김 검증. 기존 버전 하드코딩 테스트(v114·v117·v1171·v1172·v118)도 `11.8.1`로 갱신.
+- **검증**: `npm run sync -- --check`, `npm test`, `npm run build`, `npm run test:oauth` 통과. Playwright 실브라우저로 로컬·라이브 데스크톱(1280×800)·모바일(390×844)에서 토익 122p/교재 워드북 DAY 1·2·3 표시, 상단 필터 가로 넘침 0건·높이 단축, 콘솔/페이지 에러 0건을 확인했습니다.
+
 # VocaBridge v11.8.0 — 『토익 영단어』 122쪽 PDF 전수 추출 · 전체 단어 카테고리 2단계 정리
 
 ## v11.8.0 변경 사항 (122쪽 토익 영단어 4,346개 추가 · 카테고리 체계 재정비 · 시험 출제 범위 2단계 선택)

@@ -178,6 +178,7 @@ function makeHarness(html, packItems) {
   const sbSrc = extractFn(html, 'function computeSearchBlob(w) {');
   const computeSearchBlob = new Function(`${sbSrc}; return computeSearchBlob;`)();
   const gfSrc = extractFn(html, 'function getFilteredWords() {');
+  const scopeSrc = extractFn(html, 'function getWordsForCurrentScope() {');
   const mockCore = [
     { id: 'w1', word: 'findings', pos: '명사 (n.)', category: 'TOEIC Part 5·6 (문법·어휘)', difficulty: '필수', meaning: '조사 결과', prepositions: [], exampleEn: '' },
     { id: 'pdf-1', word: 'submit', pos: '동사 (v.)', category: 'TOEIC Part 7 (독해·비즈니스)', difficulty: '빈출', meaning: '제출하다', prepositions: [], exampleEn: '' },
@@ -198,13 +199,19 @@ function makeHarness(html, packItems) {
   };
   const wordByIdMap = new Map(words.map((w) => [w.id, w]));
   for (const w of words) w._sb = computeSearchBlob(w);
-  const getFilteredWords = new Function('state', 'computeSearchBlob', 'WORDBOOK_CATEGORY', 'vbWordbookMatches', 'vbToeic122Matches', 'CORE_CATEGORIES', `
+  // v11.8.1: getFilteredWords 는 getWordsForCurrentScope 안에서 검색·난이도·DAY 를 적용한다.
+  let logicRef = null;
+  const getWordsForCurrentScope = new Function('state', 'WORDBOOK_CATEGORY', 'vbWordbookMatches', 'vbToeic122Matches', 'CORE_CATEGORIES', `
+    ${scopeSrc}
+    return getWordsForCurrentScope;
+  `)(state, '교재 워드북 (U01~16)', () => false, (w) => logicRef.vbToeic122Matches(w), CORE_CATEGORIES);
+  const getFilteredWords = new Function('state', 'computeSearchBlob', 'WORDS_PER_DAY', 'getWordsForCurrentScope', `
     ${gfSrc}
     return getFilteredWords;
-  `)(state, computeSearchBlob, '교재 워드북 (U01~16)', () => false, (w) => logic.vbToeic122Matches(w), CORE_CATEGORIES);
-  // logic 생성 전에 위 함수가 참조하는 logic.vbToeic122Matches 를 임시로 연결
+  `)(state, computeSearchBlob, 30, getWordsForCurrentScope);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const logic = loadLogic(html)(state, getFilteredWords, esc, wordByIdMap);
+  logicRef = logic;
   return { state, logic, getFilteredWords, computeSearchBlob };
 }
 
@@ -377,7 +384,7 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
 }
 
 test('v11.8.0: 빌드·공유 동기화·서비스워커·버전·문서가 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.0');
+  assert.equal(pkg.version, '11.8.1');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v118_toeic_master_categories.test.mjs'));
   assert.ok(buildScript.includes("'data/toeic-122p-pack.json'"));
   assert.ok(buildScript.includes('sharedPack') && buildScript.includes('toeic-122p-pack.json mismatch'));
@@ -385,17 +392,17 @@ test('v11.8.0: 빌드·공유 동기화·서비스워커·버전·문서가 일�
   assert.ok(syncScript.includes('tutor/data') && syncScript.includes('student/data'));
   const tutorSw = read('tutor/sw.js');
   const studentSw = read('student/sw.js');
-  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-0';"));
-  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-0';"));
+  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-1';"));
+  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-1';"));
   assert.ok(tutorSw.includes("'./data/toeic-122p-pack.json'"));
   assert.ok(studentSw.includes("'./data/toeic-122p-pack.json'"));
   const rootHtml = read('index.html');
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.0</footer>'));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.1</footer>'));
   const readme = read('README.md');
-  assert.ok(readme.startsWith('# VocaBridge v11.8.0'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.1'));
   assert.ok(readme.includes('v118_toeic_master_categories.test.mjs'));
   assert.ok(readme.includes('4,346'));
   const gemini = read('GEMINI.md');
-  assert.ok(gemini.includes('v11.8.0'));
+  assert.ok(gemini.includes('v11.8.1'));
   assert.ok(gemini.includes('toeic-122p-pack.json'));
 });
