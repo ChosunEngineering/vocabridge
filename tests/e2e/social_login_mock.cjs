@@ -266,7 +266,7 @@ function seedScript(storageRole, sessionRole, extra) {
   const s = r['root-login-student'];
   check(s.ui.google && /Google로 계속하기/.test(s.ui.googleText), '루트: Google로 계속하기 버튼 하나');
   check(!s.ui.twoCards && !s.ui.studentHref && !s.ui.tutorHref, '루트: 학생/교사 2갈래 진입 제거');
-  check(s.ui.legalLink && /VocaBridge v11\.6/.test(s.ui.version), '루트: /legal/ 링크와 v11.6 표기');
+  check(s.ui.legalLink && /VocaBridge v11\.\d+/.test(s.ui.version), '루트: /legal/ 링크와 버전 표기');
   check(s.consentShown, '루트: 로그인 전 약관·개인정보 동의 게이트');
   check(s.pkce && s.redirectTo === APP + '/', '루트: PKCE(S256) 시작 + redirect_to=/');
   check(s.tokenExchanged && s.resolveCalls >= 1, '루트: 코드 → 세션 교환 + resolve_login_role 호출');

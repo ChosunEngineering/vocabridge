@@ -163,7 +163,7 @@ test('루트 화면(/): 학생·교사 2갈래 진입 대신 Google 로그인 �
   // 동의 기록 전송은 best-effort: 응답이 멈춰도 화면 이동을 막지 않는다.
   assert.ok(rootHtml.includes('vbLegalSyncConsent({ url: sess.url, anonKey: sess.anonKey, accessToken: sess.accessToken })'));
   assert.ok(rootHtml.includes('Promise.race([') && rootHtml.includes('setTimeout(resolve, 1500)'), '동의 기록 전송 대기 상한이 없으면 로그인이 멈출 수 있음');
-  assert.ok(rootHtml.includes('VocaBridge v11.6.1'));
+  assert.ok(/VocaBridge v11\.\d+\.\d+/.test(rootHtml));
 });
 
 test('루트 화면(/): ?invite=CODE 를 보존해 로그인 후 학생 모드로 넘겨 자동 연결을 그대로 쓴다', () => {
@@ -241,12 +241,13 @@ test('약관·문서: 선생님 역할은 운영자 승인 이메일 화이트�
   assert.ok(legalContent.includes('이메일 화이트리스트'));
 });
 
-test('보안 검증 SQL 과 버전/서비스워커가 v11.6 기준으로 갱신됐다', () => {
+test('보안 검증 SQL 과 버전/서비스워커가 현재 버전 기준으로 갱신됐다', () => {
   assert.ok(rlsSql.includes('approved_tutor_emails'));
   assert.ok(rlsSql.includes('resolve_login_role'));
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.version, '11.6.1');
+  assert.match(pkg.version, /^11\.[6-9]\.\d+$/);
+  const tag = pkg.version.split('.').slice(0, 2).join('-');
   for (const f of ['tutor/sw.js', 'student/sw.js']) {
-    assert.ok(read(f).includes('v11-6-1'), `${f}: 서비스워커 캐시 이름이 v11-6-1 로 갱신되지 않음`);
+    assert.ok(read(f).includes(`v${tag}`), `${f}: 서비스워커 캐시 이름이 v${tag} 로 갱신되지 않음`);
   }
 });

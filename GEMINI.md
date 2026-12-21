@@ -2,7 +2,7 @@
 
 > 이 파일은 Gemini CLI / Gemini Code Assist가 VocaBridge 작업을 이어받기 위한 컨텍스트 파일입니다.
 > 저장소 루트에 `GEMINI.md`로 두면 Gemini CLI가 자동으로 읽습니다.
-> 기준 시점: 2026-12-21, v11.6.1 (v11.6 통합 로그인 + QA 결함 M1~M4·L1~L7 수정), package.json version 11.6.1
+> 기준 시점: 2026-12-21, v11.7.0 (교재 부록 워드북 Vol.1~4 · Unit 01~16 카테고리와 시험 출제 범위 선택), package.json version 11.7.0
 
 ---
 
@@ -86,6 +86,7 @@ vocabridge/
 | 기능 | 위치 |
 |---|---|
 | 단어 3,589개, 토익 분류(관용표현 포함) | 각 앱 `index.html` 안 데이터, `data/toeic-pdf-pack.json`, `data/corpus-tiers.json` |
+| 교재 부록 워드북(Vol.1~4 · Unit 01~16, 446개 = 핵심 어휘 299 + 관용표현 147) | `data/grammar-wordbook-pack.json`, 각 앱 `index.html`(`WORDBOOK_CATEGORY`·`WORDBOOK_UNITS`·`loadGrammarWordbookPack`·`vbWordbookMatches`/`vbWordbookScopeIds`, 모달 `#af-scope`) |
 | 분류 목록 `CAT_LIST` (index 6 = '관용표현') | 각 앱 `index.html` |
 | 예전 저장 분류 자동 이전 `LEGACY_CAT_MAP` | 각 앱 `index.html` |
 | 예문 빈칸 = Part 5식 보기(같은 형태), '모름' 상수 `VB_DONT_KNOW`, `vbIsDontKnow`, `vbExamDontKnowBtn` | `shared/vocab-forms.mjs` |
@@ -138,6 +139,7 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 
 | 버전 | 날짜 | 내용 | PR |
 |---|---|---|---|
+| v11.7.0 | 2026-12-21 | 교재 부록 워드북(Vol.1~4 · Unit 01~16) 카테고리 추가: `grammar-wordbook-pack.json` 446개(핵심 어휘 299·관용표현 147) 전수 추출·`bookSource`/`bookVol`/`bookUnit` 메타, 단어장 Vol/Unit 칩 필터, `#assign-modal` 출제 범위·카테고리 선택(현재 선택·필터 결과·교재 워드북 전체·Vol.1~4·Unit 01~16)과 미리보기·단어 수 즉시 갱신 | |
 | v11.6.1 | 2026-12-21 | QA 결함 수정: M1 허브 첫 로드 초대코드 자동 로딩, M2 `resolve_login_role` 6초 타임아웃+가드 fail-closed, M3 앱 부팅 시 동의 기록 재시도(`syncedAt`), M4 학생 전환 역할 정규화, L1~L7(루트 다크 CSS·pageshow busy·500 안내·터치 타깃·온보딩 Esc·날짜 입력·`?code=` 정리) | |
 | v11.6 | 2026-12-21 | 통합 첫 화면 로그인(Google 하나 + 약관 동의 게이트 + `/legal/`), 로그인 후 `resolve_login_role()` 자동 모드 분기, `/tutor/` 가드, 선생님 이메일 화이트리스트(마이그레이션 010, 셀프 온보딩 UI 제거), 약관 1.1 | |
 | v11.5 | 2026-12-10 | 1단어 카드 화면 맞춤(휴대폰에서 평가 버튼이 뜻을 덮던 문제), FSRS 직전 평가 안내, 시험 답안 현황·응시 중 탭 숨김·나가기/이어서 응시, 미응답 카운트 버그, 오답 복습 동선, 쉐도잉 화면, 영작 철자 제안 정확도, 한국어 조사 처리, 어휘 데이터 오타·깨진 셀 정제, 오답 보기 품질 | |

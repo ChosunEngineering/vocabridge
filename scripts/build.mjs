@@ -75,7 +75,7 @@ fs.mkdirSync(path.join(dist, 'tutor'), { recursive: true });
 fs.mkdirSync(path.join(dist, 'student'), { recursive: true });
 
 // v10.2: 아이콘·학습 데이터(data/*.json)도 함께 내보낸다. 빠지면 서비스워커 설치(cache.addAll)가 실패해 오프라인이 깨진다.
-const APP_FILES = ['index.html', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'data/toeic-pdf-pack.json', 'data/corpus-tiers.json'];
+const APP_FILES = ['index.html', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'data/toeic-pdf-pack.json', 'data/corpus-tiers.json', 'data/grammar-wordbook-pack.json'];
 const copyList = [
   'index.html',
   ...APP_FILES.map((f) => `tutor/${f}`),
