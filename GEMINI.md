@@ -128,7 +128,7 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 ## 6. Supabase
 
 - 운영 프로젝트 ref: `hvhnapepzrtnpxwvbmat` (공개 URL의 일부일 뿐 비밀 아님. 키는 여기 적지 않음)
-- 마이그레이션은 `supabase/migrations/` 001 → 010 순서. **009까지 운영 적용 완료(2026-12-21 확인). 010(`010_v116_tutor_email_allowlist.sql`)은 v11.6 배포 시 적용 필요** — `approved_tutor_emails`(RLS·비공개), `resolve_login_role()`, `become_tutor()` 화이트리스트 잠금. 초기 목록은 비어 있고, 운영자가 SQL 편집기에서 직접 이메일을 등록합니다.
+- 마이그레이션은 `supabase/migrations/` 001 → 010 순서. **009·010 모두 운영 적용 완료(2026-12-21)** — `approved_tutor_emails`(RLS·비공개, 초기 0건), `resolve_login_role()`, `become_tutor()` 화이트리스트 잠금. 운영자가 SQL 편집기에서 직접 선생님 이메일을 등록합니다.
 - 새 마이그레이션은 `010_...sql`처럼 번호를 이어 추가하고, 운영 적용은 Supabase SQL 편집기에서 실행합니다. 적용 전 백업(`pg_dump`) 안내를 같이 주세요.
 - 서버 학생 수 한도: 없음(v11.4에서 004 quota 트리거 해제). `subscriptions`·`billing_webhook_events` 테이블은 이력 보존용으로만 남아 있습니다.
 - RLS 격리 검증 SQL: `tests/security/rls_verification.sql`, 스테이징 검증: `scripts/verify_staging.sh`.

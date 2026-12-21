@@ -15,7 +15,7 @@
     ```
   - 앱의 `[선생님으로 시작하기]` 셀프 온보딩 UI와 `rpc/become_tutor` 직접 호출을 모두 제거했습니다. `become_tutor()` RPC는 **화이트리스트에 있는 이메일만** `'tutor'` 로 승격하고, 없으면 `{ok:false, role:'student', error:'tutor_email_not_approved'}` 를 돌려주며 예전에 교사였던 계정도 학생으로 되돌립니다.
 - **약관 개정**: 제3조의 "선생님 역할은 이용자가 앱에서 직접 개설" 문구를 운영자 승인 이메일 화이트리스트 기준으로 바꿔 약관 버전을 `1.1`(개인정보 `1.0`)로 올렸습니다. 기존 기기에서는 다음 로그인 때 한 번 다시 동의를 받습니다.
-- **운영 DB 적용 필요**: `supabase/migrations/010_v116_tutor_email_allowlist.sql` (적용 전 `pg_dump` 백업 권장). 적용 전에는 `resolve_login_role` 이 없어 로그인 후 기본값(학생)으로만 이동하고 `/tutor/` 가드는 통합 로그인으로 보냅니다.
+- **운영 DB 적용**: `supabase/migrations/010_v116_tutor_email_allowlist.sql` — 운영 Supabase에 2026-12-21 적용 완료(테이블 0건·RLS 켜짐·정책 0개·RPC 3개 생성 확인). 선생님 계정은 운영자가 `approved_tutor_emails` 에 직접 등록합니다.
 - **검증**: 단위 166개 + 회귀 39개 = **205개 통과**(v11.6 신규 11개: 역할 분기·화이트리스트 010·통합 로그인·초대 코드 보존·`/tutor/` 가드·약관 문구). `npm run test:oauth` 통합 로그인 모의 **32항목 통과**(루트 로그인 → `/student/`·`/tutor/`, 초대 자동 연결, `/tutor/` 가드, 오류 복귀).
 
 ## v11.5 변경 사항
