@@ -314,6 +314,11 @@ html.dark .vb-s0-ltab.is-on,html.dark .vb-s0-abtn.on{background:#3258C4;border-c
 .vb-queue-chips{display:flex;flex-wrap:wrap;gap:5px}
 .vb-queue-chips button{border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;cursor:pointer}
 .vb-queue-chips button.on{border-color:#3258C4;background:#EEF2FB;color:#1E3A8A}
+/* v11.6.1 (L4): 모바일 터치 타깃 최소 높이 — 단서·정렬 칩, 시험·결과 코드 안내 펼침 */
+@media (max-width: 640px) {
+  .vb-cue-seg button, .vb-queue-chips button { min-height: 38px; padding-top: 8px; padding-bottom: 8px; }
+  summary.vb-code-summary { min-height: 40px; padding: 12px 2px; }
+}
 .vb-masked-word{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;font-weight:800;letter-spacing:.08em;color:#3258C4;padding:6px 0}
 .vb-pos-coach{padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-left:3px solid #3258C4;display:flex;flex-direction:column;gap:6px}
 .vb-pos-coach b.hd{font-size:12.5px;font-weight:800;color:#17191E}

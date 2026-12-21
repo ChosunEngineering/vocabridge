@@ -1322,6 +1322,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     .vb-queue-chips{display:flex;flex-wrap:wrap;gap:5px}
     .vb-queue-chips button{border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;cursor:pointer}
     .vb-queue-chips button.on{border-color:#3258C4;background:#EEF2FB;color:#1E3A8A}
+    /* v11.6.1 (L4): 모바일 터치 타깃 최소 높이 — 단서·정렬 칩, 시험·결과 코드 안내 펼침 */
+    @media (max-width: 640px) {
+      .vb-cue-seg button, .vb-queue-chips button { min-height: 38px; padding-top: 8px; padding-bottom: 8px; }
+      summary.vb-code-summary { min-height: 40px; padding: 12px 2px; }
+    }
     .vb-masked-word{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;font-weight:800;letter-spacing:.08em;color:#3258C4;padding:6px 0}
     .vb-pos-coach{padding:12px 14px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-left:3px solid #3258C4;display:flex;flex-direction:column;gap:6px}
     .vb-pos-coach b.hd{font-size:12.5px;font-weight:800;color:#17191E}
@@ -2012,7 +2017,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
+        <!-- v11.6.1 (L6): 모바일에서는 마감 기한 입력이 한 줄 전체를 써서 연도가 잘리지 않게 한다. -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1" for="af-time">제한 시간 (분)</label>
             <input id="af-time" type="number" min="1" max="60" value="10" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -2021,9 +2027,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             <label class="block text-xs font-semibold text-slate-700 mb-1" for="af-pass">합격 점수 (100점 만점)</label>
             <input id="af-pass" type="number" min="50" max="100" value="80" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <div>
+          <div class="col-span-2 sm:col-span-1">
             <label class="block text-xs font-semibold text-slate-700 mb-1" for="af-due">마감 기한</label>
-            <input id="af-due" type="date" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="af-due" type="date" class="w-full min-w-0 px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
@@ -5970,7 +5976,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
                    </div>`;
             })()}
             <details class="pt-2 border-t border-slate-100">
-              <summary class="text-xs font-semibold text-slate-500 cursor-pointer hover:text-indigo-600 select-none">자동 동기화가 안 될 때: 결과 코드(VBR-...) 직접 입력하기</summary>
+              <summary class="vb-code-summary text-xs font-semibold text-slate-500 cursor-pointer hover:text-indigo-600 select-none">자동 동기화가 안 될 때: 결과 코드(VBR-...) 직접 입력하기</summary>
               <div class="mt-2 flex flex-col sm:flex-row gap-2">
                 <input id="tutor-result-code-input" aria-label="결과 회신 코드" type="text" placeholder="학생이 보낸 결과 회신 코드(VBR-...) 붙여넣기" class="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 <button id="btn-import-result-code" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shrink-0">결과 코드 등록</button>
@@ -8427,7 +8433,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         const roleRes = await vbRoleResolveSession(state.cloudSync);
         if (!roleRes.ok || roleRes.role !== 'tutor') {
           vbRevealTutorPage();
-          if (roleRes.ok) { vbRoleMergeSession('student', state.cloudSync); vbRoleClearAuth('tutor'); location.replace('/student/'); }
+          // v11.6.1 (M4): 학생으로 확정됐으면 옮기는 세션의 역할을 'student' 로 정규화한다.
+          if (roleRes.ok) { state.cloudSync.role = 'student'; vbRoleMergeSession('student', state.cloudSync); vbRoleClearAuth('tutor'); location.replace('/student/'); }
           else { vbRoleClearAuth('tutor'); location.replace('/'); }
           return;
         }
@@ -8516,6 +8523,15 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         if (emptyEl) emptyEl.hidden = false;
       }
     }
+    // v11.6.1 (M1): 허브를 열거나 교사 부팅 시 서버 명단을 아직 불러오지 않았으면 바로 불러온다.
+    // 학생 관리 탭을 먼저 열지 않아도 서버 초대 코드와 [초대 링크 1탭 복사] 버튼이 채워진다.
+    function vbEnsureRosterForHub() {
+      if (!isCloudAuthenticated() || vbRoster.loadedAt || vbRoster.loading || vbRoster.needsMigration || vbRoster.error) return;
+      Promise.resolve(vbRosterRefresh(true)).then(() => {
+        const m = document.getElementById('sync-modal');
+        if (m && !m.classList.contains('hidden')) vbRefreshConnectHub();
+      }).catch(() => {});
+    }
     function vbRefreshConnectHub() {
       const cfg = state.cloudSync || {};
       const authed = Boolean(cfg.email && cfg.accessToken);
@@ -8547,6 +8563,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         if (nm && isInApp) nm.textContent = vbInAppBrowserLabel(navigator.userAgent);
       }
       vbRenderHubDynamicLists();
+      vbEnsureRosterForHub();
     }
     function vbRenderHubDynamicLists() {
       if (VB_HUB_ROLE !== 'tutor') return;
@@ -8877,6 +8894,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     const VB_ROLE_STORAGE_KEYS = { student: 'vocabridge_student_v2', tutor: 'vocabridge_tutor_v2' };
     const VB_ROLE_DEFAULT_SUPABASE_URL = 'https://hvhnapepzrtnpxwvbmat.supabase.co';
     const VB_ROLE_DEFAULT_SUPABASE_KEY = 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC';
+    // v11.6.1 (M2): 로그인 역할 확인 요청이 멈춰도 화면이 영원히 숨은 채 남지 않도록 fetch 에 거는 시간 상한(ms).
+    const VB_ROLE_RESOLVE_TIMEOUT_MS = 6000;
 
     function vbRoleNormalize(role) {
       return role === 'tutor' ? 'tutor' : 'student';
@@ -8947,7 +8966,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         } catch (e) {
           obj = {};
         }
-        obj.cloudSync = Object.assign({}, obj.cloudSync || {}, session || {});
+        // v11.6.1 (M4): 대상 역할로 옮기는 세션의 role 은 항상 그 역할로 정규화한다.
+        // (비승인 교사 세션을 학생 저장소로 옮길 때 계정 카드가 '교사'로 남지 않게 한다.)
+        obj.cloudSync = Object.assign({}, obj.cloudSync || {}, session || {}, { role: vbRoleNormalize(role) });
         localStorage.setItem(key, JSON.stringify(obj));
         return true;
       } catch (e) {
@@ -8971,13 +8992,42 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       }
     }
 
+    /**
+     * v11.6.1 (M2): 시간 상한이 있는 fetch.
+     * - AbortController 로 요청을 끊고, fetch 구현이 signal 을 무시하더라도 예약 거부로 시간 초과를 보장한다.
+     */
+    async function vbRoleFetchWithTimeout(url, opts, timeoutMs) {
+      const ms = Math.max(1, Number(timeoutMs) || VB_ROLE_RESOLVE_TIMEOUT_MS);
+      const init = Object.assign({}, opts || {});
+      let controller = null;
+      let timer = null;
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        init.signal = controller.signal;
+      }
+      const work = fetch(url, init);
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          try { if (controller) controller.abort(); } catch (e) {}
+          const err = new Error('resolve_login_role timeout');
+          err.name = 'AbortError';
+          reject(err);
+        }, ms);
+      });
+      try {
+        return await Promise.race([work, timeout]);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     /** resolve_login_role RPC 호출. */
-    async function vbRolePostResolveRpc(url, key, accessToken) {
-      const res = await fetch(`${String(url).replace(/\/+$/, '')}/rest/v1/rpc/resolve_login_role`, {
+    async function vbRolePostResolveRpc(url, key, accessToken, timeoutMs) {
+      const res = await vbRoleFetchWithTimeout(`${String(url).replace(/\/+$/, '')}/rest/v1/rpc/resolve_login_role`, {
         method: 'POST',
         headers: { apikey: key, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
         body: '{}'
-      });
+      }, timeoutMs);
       const data = await res.json().catch(() => ({}));
       return { ok: res.ok, status: res.status, data };
     }
@@ -8995,18 +9045,21 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       let accessToken = c.accessToken;
       let session = null;
       let r;
+      let timedOut = false;
+      const timeoutMs = Number(c.timeoutMs) || VB_ROLE_RESOLVE_TIMEOUT_MS;
       try {
-        r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+        r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken, timeoutMs);
       } catch (e) {
-        return { ok: false, role: 'student', status: 0, session: null, data: null };
+        timedOut = Boolean(e && e.name === 'AbortError');
+        return { ok: false, role: 'student', status: 0, session: null, data: null, timedOut };
       }
       if ((r.status === 401 || r.status === 403) && c.refreshToken) {
         try {
-          const res = await fetch(`${String(c.url).replace(/\/+$/, '')}/auth/v1/token?grant_type=refresh_token`, {
+          const res = await vbRoleFetchWithTimeout(`${String(c.url).replace(/\/+$/, '')}/auth/v1/token?grant_type=refresh_token`, {
             method: 'POST',
             headers: { apikey: c.anonKey, 'Content-Type': 'application/json' },
             body: JSON.stringify({ refresh_token: c.refreshToken })
-          });
+          }, timeoutMs);
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.access_token) {
             accessToken = data.access_token;
@@ -9015,7 +9068,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               refreshToken: data.refresh_token || c.refreshToken,
               expiresAt: Date.now() + ((parseInt(data.expires_in || 3600, 10) || 3600) * 1000)
             };
-            r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+            r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken, timeoutMs);
           }
         } catch (e) {
           // 갱신 실패 → 아래에서 원래 실패 결과를 그대로 돌려준다.
@@ -9883,11 +9936,13 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       return record;
     }
 
-    function vbLegalMarkSynced(at) {
+    function vbLegalMarkSynced(at, forUserId) {
       const store = vbLegalConsentStore();
       const rec = vbLegalLoadConsent();
       if (!store || !rec) return null;
       const next = Object.assign({}, rec, { syncedAt: at || Date.now() });
+      if (forUserId) next.syncedFor = String(forUserId);
+      else delete next.syncedFor;
       try { store.setItem(VB_LEGAL_CONSENT_KEY, JSON.stringify(next)); } catch (e) {}
       return next;
     }
@@ -9911,11 +9966,34 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         });
         if (!res.ok) return { ok: false, status: res.status };
         const data = await res.json().catch(() => ({}));
-        vbLegalMarkSynced(Date.now());
+        vbLegalMarkSynced(Date.now(), conf.userId || '');
         return { ok: true, data };
       } catch (e) {
         return { ok: false, error: String(e && e.message) };
       }
+    }
+
+    /**
+     * v11.6.1 (M3): 로컬 동의 기록이 서버(user_consents)로 아직 전송되지 않았는지 판단한다.
+     * - syncedAt 이 없으면 미동기화(루트의 1.5초 제한으로 끊겼을 수 있음).
+     * - 다른 계정으로 동기화한 기록(syncedFor 불일치)도 다시 보낸다.
+     */
+    function vbLegalConsentNeedsSync(conf, rec) {
+      const r = rec === undefined ? vbLegalLoadConsent() : rec;
+      if (!conf || !conf.url || !conf.accessToken || !r) return false;
+      if (!r.syncedAt) return true;
+      if (conf.userId && r.syncedFor && String(r.syncedFor) !== String(conf.userId)) return true;
+      return false;
+    }
+
+    /**
+     * v11.6.1 (M3): 앱 부팅 시 미동기화 동의 기록을 백그라운드로 재시도한다.
+     * 성공하면 vbLegalSyncConsent 안에서 syncedAt(과 syncedFor)을 기록한다.
+     */
+    async function vbLegalSyncConsentIfNeeded(cfg) {
+      const conf = cfg || (typeof state !== 'undefined' && state && state.cloudSync ? state.cloudSync : null);
+      if (!vbLegalConsentNeedsSync(conf)) return { ok: false, skipped: true };
+      return vbLegalSyncConsent(conf);
     }
 
     function vbLegalEsc(s) {
@@ -10254,31 +10332,49 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
     async function vbGuardTutorPage() {
       const cfg = state.cloudSync || {};
-      if (!isCloudAuthenticated()) { location.replace('/'); return false; }
-      const res = await vbRoleResolveSession(cfg);
-      if (res.session) Object.assign(state.cloudSync, res.session);
-      if (res.ok && res.role === 'tutor') {
-        state.cloudSync.role = 'tutor';
-        saveState();
+      if (!isCloudAuthenticated()) { vbRevealTutorPage(); location.replace('/'); return false; }
+      try {
+        let res;
+        try {
+          // v11.6.1 (M2): vbRoleResolveSession 은 6초 시간 상한이 있어 무응답이어도 여기서 멈추지 않는다.
+          res = await vbRoleResolveSession(cfg);
+        } catch (e) {
+          res = { ok: false, role: 'student', status: 0, session: null, data: null };
+        }
+        if (res.session) Object.assign(state.cloudSync, res.session);
+        if (res.ok && res.role === 'tutor') {
+          state.cloudSync.role = 'tutor';
+          saveState();
+          vbRevealTutorPage();
+          if (typeof vbRefreshConnectHub === 'function') vbRefreshConnectHub();
+          // v11.6.1 (M3): 루트에서 끊겼을 수 있는 동의 기록을 앱 부팅 시 백그라운드로 재시도한다.
+          if (typeof vbLegalSyncConsentIfNeeded === 'function') vbLegalSyncConsentIfNeeded();
+          return true;
+        }
         vbRevealTutorPage();
-        if (typeof vbRefreshConnectHub === 'function') vbRefreshConnectHub();
-        return true;
+        if (res.ok) {
+          // 승인된 선생님 이메일이 아니다 → 학생 화면으로. 세션 역할을 'student' 로 정규화해 계정 카드 표기도 맞춘다 (M4).
+          state.cloudSync.role = 'student';
+          vbRoleMergeSession('student', state.cloudSync);
+          vbRoleClearAuth('tutor');
+          location.replace('/student/');
+        } else if (res.status === 401 || res.status === 403) {
+          vbRoleClearAuth('tutor');
+          location.replace('/');
+        } else {
+          // 서버 확인 불가(네트워크·타임아웃·서버 오류) → 선생님 권한을 주지 않고 통합 로그인으로 돌려보낸다 (M2·L3).
+          const notice = res.status === 0
+            ? '서버에 연결하지 못해 선생님 권한을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.'
+            : '서버 오류(HTTP ' + res.status + ')로 선생님 권한을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.';
+          try { sessionStorage.setItem('vb_root_notice_v1', notice); } catch (e) {}
+          if (res.status === 0) showToast('서버에 연결하지 못해 선생님 권한을 확인할 수 없어요.', 'error');
+          location.replace('/');
+        }
+        return false;
+      } finally {
+        // 어떤 경로로 끝나든 숨김 상태(vb-role-checking)를 반드시 해제한다.
+        vbRevealTutorPage();
       }
-      vbRevealTutorPage();
-      if (res.ok) {
-        // 승인된 선생님 이메일이 아니다 → 학생 화면으로. 이 브라우저의 세션을 학생 앱에도 반영한다.
-        vbRoleMergeSession('student', state.cloudSync);
-        vbRoleClearAuth('tutor');
-        location.replace('/student/');
-      } else if (res.status === 401 || res.status === 403) {
-        vbRoleClearAuth('tutor');
-        location.replace('/');
-      } else {
-        // 서버 확인 불가(네트워크·미적용) → 선생님 권한을 주지 않는다.
-        if (res.status === 0) showToast('서버에 연결하지 못해 선생님 권한을 확인할 수 없어요.', 'error');
-        location.replace('/');
-      }
-      return false;
     }
 
     async function vbHandleOAuthCallback() {
@@ -10287,7 +10383,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       let rec = null;
       try { rec = JSON.parse(sessionStorage.getItem(VB_OAUTH_PKCE_KEY) || 'null'); } catch (e) { rec = null; }
       // ?code= 는 이 탭에서 시작한 PKCE 로그인일 때만 처리한다 (다른 용도의 code 파라미터 보호)
-      if (ret.kind === 'code' && !rec) return;
+      // v11.6.1 (L7): 처리하지 않는 복귀 주소라도 code·state 같은 OAuth 파라미터는 주소창에서 정리한다.
+      if (ret.kind === 'code' && !rec) {
+        try { history.replaceState(history.state, '', vbStripOAuthParams(location)); } catch (e) {}
+        return;
+      }
       try { sessionStorage.removeItem(VB_OAUTH_PKCE_KEY); } catch (e) {}
       history.replaceState(history.state, '', vbStripOAuthParams(location));
       const provider = (rec && rec.provider) || '';
@@ -10326,11 +10426,13 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         setSyncState('소셜 로그인 완료 · 동기화 중');
         vbRefreshConnectHub();
         render();
-        if (typeof vbLegalSyncConsent === 'function') vbLegalSyncConsent();
+        // v11.6.1 (M3): 아직 서버에 전송되지 않은 동의 기록만 보낸다.
+        if (typeof vbLegalSyncConsentIfNeeded === 'function') vbLegalSyncConsentIfNeeded();
         if (!roleRes.ok || sess.role !== 'tutor') {
           // 승인된 선생님 계정이 아니면 선생님 화면을 주지 않는다 → 학생 화면(또는 통합 로그인)으로 보낸다.
           vbRevealTutorPage();
           if (roleRes.ok) {
+            state.cloudSync.role = 'student';
             vbRoleMergeSession('student', state.cloudSync);
             vbRoleClearAuth('tutor');
             location.replace('/student/');
@@ -11006,6 +11108,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             const roleRes = await vbRoleResolveSession(cfg);
             if (roleRes.session) Object.assign(cfg, roleRes.session);
             if (roleRes.ok && roleRes.role !== 'tutor') {
+              cfg.role = 'student';
               vbRoleMergeSession('student', cfg);
               vbRoleClearAuth('tutor');
               location.replace('/student/');

@@ -54,11 +54,13 @@ export function vbLegalSaveConsent(fields) {
   return record;
 }
 
-export function vbLegalMarkSynced(at) {
+export function vbLegalMarkSynced(at, forUserId) {
   const store = vbLegalConsentStore();
   const rec = vbLegalLoadConsent();
   if (!store || !rec) return null;
   const next = Object.assign({}, rec, { syncedAt: at || Date.now() });
+  if (forUserId) next.syncedFor = String(forUserId);
+  else delete next.syncedFor;
   try { store.setItem(VB_LEGAL_CONSENT_KEY, JSON.stringify(next)); } catch (e) {}
   return next;
 }
@@ -82,11 +84,34 @@ export async function vbLegalSyncConsent(cfg) {
     });
     if (!res.ok) return { ok: false, status: res.status };
     const data = await res.json().catch(() => ({}));
-    vbLegalMarkSynced(Date.now());
+    vbLegalMarkSynced(Date.now(), conf.userId || '');
     return { ok: true, data };
   } catch (e) {
     return { ok: false, error: String(e && e.message) };
   }
+}
+
+/**
+ * v11.6.1 (M3): 로컬 동의 기록이 서버(user_consents)로 아직 전송되지 않았는지 판단한다.
+ * - syncedAt 이 없으면 미동기화(루트의 1.5초 제한으로 끊겼을 수 있음).
+ * - 다른 계정으로 동기화한 기록(syncedFor 불일치)도 다시 보낸다.
+ */
+export function vbLegalConsentNeedsSync(conf, rec) {
+  const r = rec === undefined ? vbLegalLoadConsent() : rec;
+  if (!conf || !conf.url || !conf.accessToken || !r) return false;
+  if (!r.syncedAt) return true;
+  if (conf.userId && r.syncedFor && String(r.syncedFor) !== String(conf.userId)) return true;
+  return false;
+}
+
+/**
+ * v11.6.1 (M3): 앱 부팅 시 미동기화 동의 기록을 백그라운드로 재시도한다.
+ * 성공하면 vbLegalSyncConsent 안에서 syncedAt(과 syncedFor)을 기록한다.
+ */
+export async function vbLegalSyncConsentIfNeeded(cfg) {
+  const conf = cfg || (typeof state !== 'undefined' && state && state.cloudSync ? state.cloudSync : null);
+  if (!vbLegalConsentNeedsSync(conf)) return { ok: false, skipped: true };
+  return vbLegalSyncConsent(conf);
 }
 
 function vbLegalEsc(s) {

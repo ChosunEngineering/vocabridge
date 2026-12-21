@@ -30,10 +30,9 @@
     .vb-root-links a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
     .vb-root-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
     footer { margin-top: 16px; color: var(--sub); font-size: 12px; text-align: center; }
-    @media (prefers-color-scheme: dark) {
-      .vb-oauth-google { background: #131314; color: #e3e3e3; border-color: #8e918f; }
-      .vb-oauth-note, .vb-root-age-note, .vb-root-status { color: #94a3b8; }
-      .vb-root-status.is-error { color: #f08a80; }
+    /* v11.6.1 (L4): 모바일에서 약관 링크 터치 영역을 44px 로 넓힌다. */
+    @media (max-width: 640px) {
+      .vb-root-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 10px; }
     }
     /* @vb-shared-css:social-auth:begin */
     /* VocaBridge v10.2 — 소셜 로그인 버튼 (Google · 카카오 브랜드 가이드 색상) */
@@ -236,6 +235,14 @@
       .vb-legal-overlay { padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
     }
     /* @vb-shared-css:legal-ui:end */
+    /* v11.6.1 (L1): 다크 모드 규칙은 공용 CSS 뒤에 두어야 Google 버튼·안내문에 실제로 적용된다.
+       (앞에 두면 같은 명시도의 뒤쪽 .vb-oauth-google · .vb-oauth-note 규칙이 덮어쓴다.) */
+    @media (prefers-color-scheme: dark) {
+      .vb-oauth-google { background: #131314; color: #e3e3e3; border-color: #8e918f; box-shadow: none; }
+      .vb-oauth-google:hover { background: #1f2023; }
+      .vb-oauth-note, .vb-root-age-note, .vb-root-status { color: #94a3b8; }
+      .vb-root-status.is-error { color: #f08a80; }
+    }
   </style>
 </head>
 <body>
@@ -271,7 +278,7 @@
     <div class="vb-root-links">
       <a href="legal/">이용약관 · 개인정보처리방침</a>
     </div>
-    <footer>VocaBridge v11.6.0</footer>
+    <footer>VocaBridge v11.6.1</footer>
   </main>
 
   <script>
@@ -521,6 +528,8 @@
     const VB_ROLE_STORAGE_KEYS = { student: 'vocabridge_student_v2', tutor: 'vocabridge_tutor_v2' };
     const VB_ROLE_DEFAULT_SUPABASE_URL = 'https://hvhnapepzrtnpxwvbmat.supabase.co';
     const VB_ROLE_DEFAULT_SUPABASE_KEY = 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC';
+    // v11.6.1 (M2): 로그인 역할 확인 요청이 멈춰도 화면이 영원히 숨은 채 남지 않도록 fetch 에 거는 시간 상한(ms).
+    const VB_ROLE_RESOLVE_TIMEOUT_MS = 6000;
 
     function vbRoleNormalize(role) {
       return role === 'tutor' ? 'tutor' : 'student';
@@ -591,7 +600,9 @@
         } catch (e) {
           obj = {};
         }
-        obj.cloudSync = Object.assign({}, obj.cloudSync || {}, session || {});
+        // v11.6.1 (M4): 대상 역할로 옮기는 세션의 role 은 항상 그 역할로 정규화한다.
+        // (비승인 교사 세션을 학생 저장소로 옮길 때 계정 카드가 '교사'로 남지 않게 한다.)
+        obj.cloudSync = Object.assign({}, obj.cloudSync || {}, session || {}, { role: vbRoleNormalize(role) });
         localStorage.setItem(key, JSON.stringify(obj));
         return true;
       } catch (e) {
@@ -615,13 +626,42 @@
       }
     }
 
+    /**
+     * v11.6.1 (M2): 시간 상한이 있는 fetch.
+     * - AbortController 로 요청을 끊고, fetch 구현이 signal 을 무시하더라도 예약 거부로 시간 초과를 보장한다.
+     */
+    async function vbRoleFetchWithTimeout(url, opts, timeoutMs) {
+      const ms = Math.max(1, Number(timeoutMs) || VB_ROLE_RESOLVE_TIMEOUT_MS);
+      const init = Object.assign({}, opts || {});
+      let controller = null;
+      let timer = null;
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        init.signal = controller.signal;
+      }
+      const work = fetch(url, init);
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          try { if (controller) controller.abort(); } catch (e) {}
+          const err = new Error('resolve_login_role timeout');
+          err.name = 'AbortError';
+          reject(err);
+        }, ms);
+      });
+      try {
+        return await Promise.race([work, timeout]);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     /** resolve_login_role RPC 호출. */
-    async function vbRolePostResolveRpc(url, key, accessToken) {
-      const res = await fetch(`${String(url).replace(/\/+$/, '')}/rest/v1/rpc/resolve_login_role`, {
+    async function vbRolePostResolveRpc(url, key, accessToken, timeoutMs) {
+      const res = await vbRoleFetchWithTimeout(`${String(url).replace(/\/+$/, '')}/rest/v1/rpc/resolve_login_role`, {
         method: 'POST',
         headers: { apikey: key, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
         body: '{}'
-      });
+      }, timeoutMs);
       const data = await res.json().catch(() => ({}));
       return { ok: res.ok, status: res.status, data };
     }
@@ -639,18 +679,21 @@
       let accessToken = c.accessToken;
       let session = null;
       let r;
+      let timedOut = false;
+      const timeoutMs = Number(c.timeoutMs) || VB_ROLE_RESOLVE_TIMEOUT_MS;
       try {
-        r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+        r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken, timeoutMs);
       } catch (e) {
-        return { ok: false, role: 'student', status: 0, session: null, data: null };
+        timedOut = Boolean(e && e.name === 'AbortError');
+        return { ok: false, role: 'student', status: 0, session: null, data: null, timedOut };
       }
       if ((r.status === 401 || r.status === 403) && c.refreshToken) {
         try {
-          const res = await fetch(`${String(c.url).replace(/\/+$/, '')}/auth/v1/token?grant_type=refresh_token`, {
+          const res = await vbRoleFetchWithTimeout(`${String(c.url).replace(/\/+$/, '')}/auth/v1/token?grant_type=refresh_token`, {
             method: 'POST',
             headers: { apikey: c.anonKey, 'Content-Type': 'application/json' },
             body: JSON.stringify({ refresh_token: c.refreshToken })
-          });
+          }, timeoutMs);
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.access_token) {
             accessToken = data.access_token;
@@ -659,7 +702,7 @@
               refreshToken: data.refresh_token || c.refreshToken,
               expiresAt: Date.now() + ((parseInt(data.expires_in || 3600, 10) || 3600) * 1000)
             };
-            r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+            r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken, timeoutMs);
           }
         } catch (e) {
           // 갱신 실패 → 아래에서 원래 실패 결과를 그대로 돌려준다.
@@ -948,11 +991,13 @@
       return record;
     }
 
-    function vbLegalMarkSynced(at) {
+    function vbLegalMarkSynced(at, forUserId) {
       const store = vbLegalConsentStore();
       const rec = vbLegalLoadConsent();
       if (!store || !rec) return null;
       const next = Object.assign({}, rec, { syncedAt: at || Date.now() });
+      if (forUserId) next.syncedFor = String(forUserId);
+      else delete next.syncedFor;
       try { store.setItem(VB_LEGAL_CONSENT_KEY, JSON.stringify(next)); } catch (e) {}
       return next;
     }
@@ -976,11 +1021,34 @@
         });
         if (!res.ok) return { ok: false, status: res.status };
         const data = await res.json().catch(() => ({}));
-        vbLegalMarkSynced(Date.now());
+        vbLegalMarkSynced(Date.now(), conf.userId || '');
         return { ok: true, data };
       } catch (e) {
         return { ok: false, error: String(e && e.message) };
       }
+    }
+
+    /**
+     * v11.6.1 (M3): 로컬 동의 기록이 서버(user_consents)로 아직 전송되지 않았는지 판단한다.
+     * - syncedAt 이 없으면 미동기화(루트의 1.5초 제한으로 끊겼을 수 있음).
+     * - 다른 계정으로 동기화한 기록(syncedFor 불일치)도 다시 보낸다.
+     */
+    function vbLegalConsentNeedsSync(conf, rec) {
+      const r = rec === undefined ? vbLegalLoadConsent() : rec;
+      if (!conf || !conf.url || !conf.accessToken || !r) return false;
+      if (!r.syncedAt) return true;
+      if (conf.userId && r.syncedFor && String(r.syncedFor) !== String(conf.userId)) return true;
+      return false;
+    }
+
+    /**
+     * v11.6.1 (M3): 앱 부팅 시 미동기화 동의 기록을 백그라운드로 재시도한다.
+     * 성공하면 vbLegalSyncConsent 안에서 syncedAt(과 syncedFor)을 기록한다.
+     */
+    async function vbLegalSyncConsentIfNeeded(cfg) {
+      const conf = cfg || (typeof state !== 'undefined' && state && state.cloudSync ? state.cloudSync : null);
+      if (!vbLegalConsentNeedsSync(conf)) return { ok: false, skipped: true };
+      return vbLegalSyncConsent(conf);
     }
 
     function vbLegalEsc(s) {
@@ -1241,6 +1309,7 @@
       var statusEl = document.getElementById('vb-root-status');
       var inviteBanner = document.getElementById('vb-root-invite');
       var inviteCodeEl = document.getElementById('vb-root-invite-code');
+      var checkingRole = false;
 
       function setStatus(text, isError) {
         if (!statusEl) return;
@@ -1277,7 +1346,11 @@
           }
         });
       }
-      window.addEventListener('pageshow', function () { setBusy(false); });
+      // v11.6.1 (L2): 최초 로드·역할 확인 중에는 busy 를 풀지 않는다. 뒤로가기 bfcache 복귀일 때만 해제한다.
+      window.addEventListener('pageshow', function (ev) {
+        if (!ev || !ev.persisted || checkingRole) return;
+        setBusy(false);
+      });
 
       // 1) OAuth 복귀가 아닐 때: ?invite=CODE 같은 쿼리를 보존해 두고 주소창을 깔끔하게 정리한다.
       var oauthRet = vbParseOAuthReturn(location.search, location.hash);
@@ -1367,6 +1440,7 @@
       }
 
       async function completeLogin(sess) {
+        checkingRole = true;
         setBusy(true);
         setStatus('로그인 확인 중...');
         var res = await vbRoleResolveSession(sess);
@@ -1381,7 +1455,18 @@
         var rec = null;
         try { rec = JSON.parse(sessionStorage.getItem(VB_OAUTH_PKCE_KEY) || 'null'); } catch (e) { rec = null; }
         // ?code= 는 이 탭에서 시작한 PKCE 로그인일 때만 처리한다.
-        if (oauthRet.kind === 'code' && !rec) return false;
+        // v11.6.1 (L7): PKCE 기록이 없으면 처리하지 않되, 주소창의 code·state 같은 OAuth 파라미터는 정리한다.
+        if (oauthRet.kind === 'code' && !rec) {
+          try {
+            history.replaceState(history.state, '', vbStripOAuthParams(location));
+            var spAfter = new URLSearchParams(String(location.search || '').replace(/^\?/, ''));
+            extraSearch = vbRoleExtraSearch(location.search);
+            pendingInvite = vbNormalizeInviteCode(spAfter.get('invite') || '');
+            if (extraSearch) { try { sessionStorage.setItem(PENDING_SEARCH_KEY, extraSearch); } catch (e) {} }
+            showInviteBanner(pendingInvite);
+          } catch (e) {}
+          return false;
+        }
         try { sessionStorage.removeItem(VB_OAUTH_PKCE_KEY); } catch (e) {}
         history.replaceState(history.state, '', vbStripOAuthParams(location));
         var provider = (rec && rec.provider) || 'google';
@@ -1390,6 +1475,7 @@
           setStatus(vbOAuthErrorMessage(oauthRet.description, provider), true);
           return true;
         }
+        checkingRole = true;
         setBusy(true);
         setStatus('Google 로그인 확인 중...');
         try {
@@ -1410,6 +1496,7 @@
           await completeLogin(sess);
         } catch (e) {
           console.warn('[VocaBridge OAuth]', e);
+          checkingRole = false;
           setBusy(false);
           setStatus(vbOAuthErrorMessage(e && e.message, provider), true);
         }
@@ -1429,6 +1516,7 @@
           }
         } catch (e) { found = null; }
         if (!found) return false;
+        checkingRole = true;
         setBusy(true);
         setStatus('로그인 상태를 확인하는 중...');
         var res = await vbRoleResolveSession(found);
@@ -1437,6 +1525,7 @@
           await syncConsentAndRoute(res.role, merged);
           return true;
         }
+        checkingRole = false;
         if (res.status === 401 || res.status === 403) {
           vbRoleClearAuth('student');
           vbRoleClearAuth('tutor');
@@ -1444,7 +1533,8 @@
         } else if (res.status === 0) {
           setStatus('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
         } else {
-          setStatus('');
+          // v11.6.1 (L3): 서버 오류(5xx 등)도 빈 문구 대신 구체적인 안내를 보여 준다.
+          setStatus('서버가 로그인 상태를 확인하지 못했어요(HTTP ' + res.status + '). 잠시 후 다시 시도해 주세요.', true);
         }
         setBusy(false);
         return false;
@@ -1454,7 +1544,12 @@
         if (typeof vbLegalMount === 'function') vbLegalMount();
         var handled = await handleOAuthReturn();
         if (handled) return;
-        await redirectIfSignedIn();
+        var redirected = await redirectIfSignedIn();
+        if (redirected) return;
+        // v11.6.1 (L3): 교사 가드가 서버 오류로 돌려보낸 안내가 있으면 로그인 화면에 표시한다.
+        var notice = '';
+        try { notice = sessionStorage.getItem('vb_root_notice_v1') || ''; sessionStorage.removeItem('vb_root_notice_v1'); } catch (e) { notice = ''; }
+        if (notice && statusEl && !statusEl.textContent) setStatus(notice, true);
       })();
     })();
   </script>

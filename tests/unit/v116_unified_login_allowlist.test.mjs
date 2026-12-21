@@ -163,7 +163,7 @@ test('루트 화면(/): 학생·교사 2갈래 진입 대신 Google 로그인 �
   // 동의 기록 전송은 best-effort: 응답이 멈춰도 화면 이동을 막지 않는다.
   assert.ok(rootHtml.includes('vbLegalSyncConsent({ url: sess.url, anonKey: sess.anonKey, accessToken: sess.accessToken })'));
   assert.ok(rootHtml.includes('Promise.race([') && rootHtml.includes('setTimeout(resolve, 1500)'), '동의 기록 전송 대기 상한이 없으면 로그인이 멈출 수 있음');
-  assert.ok(rootHtml.includes('VocaBridge v11.6.0'));
+  assert.ok(rootHtml.includes('VocaBridge v11.6.1'));
 });
 
 test('루트 화면(/): ?invite=CODE 를 보존해 로그인 후 학생 모드로 넘겨 자동 연결을 그대로 쓴다', () => {
@@ -195,7 +195,7 @@ test('선생님 앱(/tutor/): 셀프 온보딩 UI 제거 + 로그인 전/비허�
   assert.ok(tutorHtml.includes("document.documentElement.classList.add('vb-role-checking')"));
   // 앱 스크립트 가드: resolve_login_role 확인 → tutor 이면 표시, student 이면 /student/, 실패/만료면 /
   assert.ok(tutorHtml.includes('async function vbGuardTutorPage()'));
-  assert.ok(tutorHtml.includes('const res = await vbRoleResolveSession(cfg);'));
+  assert.ok(tutorHtml.includes('res = await vbRoleResolveSession(cfg);'));
   assert.ok(tutorHtml.includes("if (res.ok && res.role === 'tutor')"));
   assert.ok(tutorHtml.includes("location.replace('/student/')"));
   assert.ok(tutorHtml.includes("location.replace('/')"));
@@ -245,8 +245,8 @@ test('보안 검증 SQL 과 버전/서비스워커가 v11.6 기준으로 갱신�
   assert.ok(rlsSql.includes('approved_tutor_emails'));
   assert.ok(rlsSql.includes('resolve_login_role'));
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.version, '11.6.0');
+  assert.equal(pkg.version, '11.6.1');
   for (const f of ['tutor/sw.js', 'student/sw.js']) {
-    assert.ok(read(f).includes('v11-6-0'), `${f}: 서비스워커 캐시 이름이 v11-6-0 으로 갱신되지 않음`);
+    assert.ok(read(f).includes('v11-6-1'), `${f}: 서비스워커 캐시 이름이 v11-6-1 로 갱신되지 않음`);
   }
 });
