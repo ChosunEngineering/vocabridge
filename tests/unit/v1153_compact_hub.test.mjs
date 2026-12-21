@@ -29,10 +29,11 @@ test('교사 허브: 3탭·상태 그리드·③ 학습 그룹 패널이 제거�
   assert.ok(tutor.includes('id="btn-open-peer-modal" type="button" aria-label="실시간 방"'), '상단 실시간 방 버튼은 유지');
 });
 
-test('교사 허브: 미로그인 화면은 Google 로그인 + 선생님으로 시작하기만 보여 준다', () => {
+test('교사 허브: 미로그인 화면은 Google 로그인만 보여 준다 (v11.6 셀프 온보딩 제거)', () => {
   const guest = tutorModal.slice(tutorModal.indexOf('<div id="hub-panel-guest"'), tutorModal.indexOf('<div id="hub-panel-tutor"'));
   assert.ok(guest.includes('id="btn-oauth-google"'), 'Google 로그인 버튼이 없음');
-  assert.ok(guest.includes('id="btn-tutor-start-guest"') && guest.includes('data-vb-self-onboard'), '선생님으로 시작하기 버튼이 없음');
+  assert.equal(guest.includes('data-vb-self-onboard'), false, '선생님으로 시작하기 버튼이 남아 있음');
+  assert.equal(tutorModal.includes('id="btn-tutor-start-guest"'), false);
   const legacy = guest.match(/data-vb-auth-off hidden/g) || [];
   assert.ok(legacy.length >= 1, '이메일 로그인 폴백은 숨김 상태로 유지');
   assert.ok(!tutorModal.includes('<nav') && !tutorModal.includes('role="tablist"'), '탭형 내비게이션이 남아 있음');
@@ -41,7 +42,8 @@ test('교사 허브: 미로그인 화면은 Google 로그인 + 선생님으로 �
 test('교사 허브: 로그인 후 초대 코드 1장 + [초대 링크 1탭 복사] 버튼', () => {
   const authed = tutorModal.slice(tutorModal.indexOf('<div id="hub-panel-tutor"'), tutorModal.indexOf('<details id="sync-advanced-box"'));
   assert.ok(authed.includes('id="vb-account-card"'));
-  assert.ok(authed.includes('id="vb-tutor-role-modal-note"') && authed.includes('data-vb-self-onboard'), '선생님 역할 개설 안내가 유지되어야 함');
+  assert.equal(authed.includes('vb-tutor-role-modal-note'), false, 'v11.6: 역할 개설 안내는 제거');
+  assert.equal(authed.includes('data-vb-self-onboard'), false);
   assert.ok(authed.includes('id="hub-primary-invite-code"'), '대표 초대 코드 표시가 없음');
   assert.ok(authed.includes('id="btn-copy-tutor-invite-link"') && authed.includes('초대 링크 1탭 복사'), '초대 링크 1탭 복사 버튼이 없음');
   assert.ok(authed.includes('<details id="hub-invite-more"'), '학생별 초대는 접힘 details 로 보조 제공');
@@ -56,19 +58,18 @@ test('교사 JS: 로그인 상태에 따라 패널을 전환하고 대표 초대
   assert.ok(tutor.includes('data-hub-goto-roster'), '학생 관리 이동 핸들러가 없음');
 });
 
-test('교사: 로그인 전 선생님으로 시작하기 → 로그인 직후 자동으로 선생님 역할 개설', () => {
-  assert.ok(tutor.includes("const VB_PENDING_TUTOR_START_KEY = 'vb_pending_tutor_start_v1'"));
-  // 비로그인 상태에서 버튼을 누르면 플래그를 남기고 Google 로그인 버튼을 클릭한다
-  const handler = tutor.slice(tutor.indexOf("closest('[data-vb-self-onboard]')"), tutor.indexOf('async function vbHandleOAuthCallback()'));
-  assert.ok(handler.includes('sessionStorage.setItem(VB_PENDING_TUTOR_START_KEY'));
-  assert.ok(handler.includes("document.getElementById('btn-oauth-google')"));
-  assert.ok(handler.includes('g.click()'));
-  // OAuth 콜백에서 플래그를 확인해 vbSelfOnboardTutor 를 호출한다
-  const cb = tutor.slice(tutor.indexOf('async function vbHandleOAuthCallback()'), tutor.indexOf('function initVocaBridgeConnectHub'));
-  assert.ok(cb.includes('sessionStorage.getItem(VB_PENDING_TUTOR_START_KEY)'));
-  assert.ok(cb.includes('await vbSelfOnboardTutor()'));
-  // 기존 보안 경로(become_tutor RPC)는 그대로
-  assert.ok(tutor.includes('rpc/become_tutor'));
+test('교사: v11.6 부터는 화이트리스트 가드(resolve_login_role)로만 선생님 화면을 연다', () => {
+  assert.equal(tutor.includes('VB_PENDING_TUTOR_START_KEY'), false);
+  assert.equal(tutor.includes('data-vb-self-onboard'), false);
+  assert.equal(tutor.includes('rpc/become_tutor'), false);
+  // 로그인 세션이 없거나 비허가 계정이면 가드가 통합 로그인/학생 화면으로 보낸다.
+  assert.ok(tutor.includes('async function vbGuardTutorPage()'));
+  assert.ok(tutor.includes('await vbRoleResolveSession(cfg)'));
+  assert.ok(tutor.includes("location.replace('/student/')"));
+  // OAuth 콜백도 같은 서버 확정 결과를 쓴다.
+  const cb = tutor.slice(tutor.indexOf('async function vbHandleOAuthCallback()'), tutor.indexOf('(function initVocaBridgeConnectHub()'));
+  assert.ok(cb.includes('const roleRes = await vbRoleResolveSession('));
+  assert.ok(cb.includes("sess.role = roleRes.ok ? roleRes.role : 'student';"));
 });
 
 test('학생 허브: 3탭 제거, 미로그인 화면은 로그인 한 장으로 가볍게', () => {

@@ -1,9 +1,9 @@
 {
   "name": "vocabridge",
-  "version": "11.5.1",
+  "version": "11.6.0",
   "type": "module",
   "scripts": {
-    "test:unit": "node --test tests/unit/domain_engines.test.mjs tests/unit/security_behavior.test.mjs tests/unit/v4_fsrs6.test.mjs tests/unit/v7_grammar.test.mjs tests/unit/v8_learning.test.mjs tests/unit/v81_nav.test.mjs tests/unit/v102_social_auth.test.mjs tests/unit/v104_responsive.test.mjs tests/unit/v111_general_user_ux.test.mjs tests/unit/v112_learning_analytics_upgrade.test.mjs tests/unit/v113_print_data_cleanup.test.mjs tests/unit/v115_study_loop.test.mjs tests/unit/v114_free_legal_security.test.mjs tests/unit/v114_p2p_writing_security.test.mjs tests/unit/v1151_demo_selection_category.test.mjs tests/unit/v1152_qa_fixes.test.mjs tests/unit/v1153_compact_hub.test.mjs && node tests/unit/v2_p0_regression.test.mjs",
+    "test:unit": "node --test tests/unit/domain_engines.test.mjs tests/unit/security_behavior.test.mjs tests/unit/v4_fsrs6.test.mjs tests/unit/v7_grammar.test.mjs tests/unit/v8_learning.test.mjs tests/unit/v81_nav.test.mjs tests/unit/v102_social_auth.test.mjs tests/unit/v104_responsive.test.mjs tests/unit/v111_general_user_ux.test.mjs tests/unit/v112_learning_analytics_upgrade.test.mjs tests/unit/v113_print_data_cleanup.test.mjs tests/unit/v115_study_loop.test.mjs tests/unit/v114_free_legal_security.test.mjs tests/unit/v114_p2p_writing_security.test.mjs tests/unit/v1151_demo_selection_category.test.mjs tests/unit/v1152_qa_fixes.test.mjs tests/unit/v1153_compact_hub.test.mjs tests/unit/v116_unified_login_allowlist.test.mjs && node tests/unit/v2_p0_regression.test.mjs",
     "test:e2e": "npx playwright test tests/e2e/vocabridge.spec.mjs",
     "sync": "node scripts/sync-shared.mjs",
     "build": "node scripts/sync-shared.mjs --check && node scripts/build.mjs",

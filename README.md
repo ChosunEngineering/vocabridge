@@ -1,4 +1,22 @@
-# VocaBridge v11.5 — 학습 루프·시험 응시·어휘 콘텐츠 전수 검수 및 고도화
+# VocaBridge v11.6 — 통합 첫 화면 로그인 · 선생님 이메일 화이트리스트
+
+## v11.6 변경 사항
+- **통합 첫 화면 로그인 (`/`)**
+  - 루트 화면의 `학생으로 시작` / `선생님으로 시작` 2갈래 진입을 없애고, **`Google로 계속하기` 버튼 하나**로 통합했습니다. 로그인 전 이용약관·개인정보처리방침 동의 게이트(만 14세 미만 법정대리인 동의 포함)와 `/legal/` 링크는 그대로 유지합니다.
+  - `?invite=CODE` 로 들어오면 초대 코드를 보존해 두었다가, 로그인 후 `/student/?invite=CODE` 로 보내 기존의 학생 자동 연결(`link_student_by_invite_code`)이 그대로 동작합니다.
+- **로그인 후 자동 모드 분기 (`resolve_login_role`)**
+  - Google 로그인이 끝나면 서버 RPC `resolve_login_role()` 이 `auth.jwt() ->> 'email'` 을 `approved_tutor_emails` 와 대소문자·공백 무시(`lower(trim(...))`)로 대조합니다. **승인된 선생님 이메일이면 `profiles.role='tutor'` 로 확정하고 `/tutor/`**, 아니면 **`'student'` 로 확정하고 `/student/`** 로 이동합니다. 역할이 바뀌면 `role_change_audit` 에 기록합니다.
+  - `/tutor/` 에 직접 들어와도 세션이 없으면 통합 로그인(`/`)으로, 서버가 선생님으로 확인해 주지 않으면 `/student/` 로 보내는 가드(`vbGuardTutorPage`)를 넣었습니다. 확인이 끝날 때까지 화면은 숨긴 상태로 둡니다. 학생 앱도 로그인된 계정이 승인된 선생님이면 `/tutor/` 로 보냅니다.
+- **선생님 이메일 화이트리스트 (마이그레이션 `010`)**
+  - `public.approved_tutor_emails (email primary key, note, created_at)` 테이블을 추가했습니다. RLS를 켜고 정책을 만들지 않으며 anon/authenticated 권한을 회수해 **일반 사용자는 직접 읽거나 쓸 수 없습니다**. 운영자가 Supabase SQL 편집기에서 직접 등록·삭제합니다(초기 목록은 비어 있음).
+    ```sql
+    insert into public.approved_tutor_emails(email, note) values ('teacher@example.com', '홍길동 선생님');
+    delete from public.approved_tutor_emails where lower(email) = 'teacher@example.com';
+    ```
+  - 앱의 `[선생님으로 시작하기]` 셀프 온보딩 UI와 `rpc/become_tutor` 직접 호출을 모두 제거했습니다. `become_tutor()` RPC는 **화이트리스트에 있는 이메일만** `'tutor'` 로 승격하고, 없으면 `{ok:false, role:'student', error:'tutor_email_not_approved'}` 를 돌려주며 예전에 교사였던 계정도 학생으로 되돌립니다.
+- **약관 개정**: 제3조의 "선생님 역할은 이용자가 앱에서 직접 개설" 문구를 운영자 승인 이메일 화이트리스트 기준으로 바꿔 약관 버전을 `1.1`(개인정보 `1.0`)로 올렸습니다. 기존 기기에서는 다음 로그인 때 한 번 다시 동의를 받습니다.
+- **운영 DB 적용**: `supabase/migrations/010_v116_tutor_email_allowlist.sql` — 운영 Supabase에 2026-12-21 적용 완료(테이블 0건·RLS 켜짐·정책 0개·RPC 3개 생성 확인). 선생님 계정은 운영자가 `approved_tutor_emails` 에 직접 등록합니다.
+- **검증**: 단위 166개 + 회귀 39개 = **205개 통과**(v11.6 신규 11개: 역할 분기·화이트리스트 010·통합 로그인·초대 코드 보존·`/tutor/` 가드·약관 문구). `npm run test:oauth` 통합 로그인 모의 **32항목 통과**(루트 로그인 → `/student/`·`/tutor/`, 초대 자동 연결, `/tutor/` 가드, 오류 복귀).
 
 ## v11.5 변경 사항
 > 실브라우저(390px 휴대폰 · 1280px 데스크톱 · A4 인쇄)로 학생 학습(FSRS 카드·시험·오답·문법·영작·쉐도잉), 교사 대시보드, 온보딩, 빈 상태를 직접 검수하고 고친 결과입니다.

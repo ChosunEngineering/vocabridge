@@ -2,7 +2,7 @@
 
 > 이 파일은 Gemini CLI / Gemini Code Assist가 VocaBridge 작업을 이어받기 위한 컨텍스트 파일입니다.
 > 저장소 루트에 `GEMINI.md`로 두면 Gemini CLI가 자동으로 읽습니다.
-> 기준 시점: 2026-12-10, v11.5 (학습 루프·시험 응시·어휘 콘텐츠 전수 검수), package.json version 11.5.0
+> 기준 시점: 2026-12-21, v11.6 (통합 첫 화면 로그인·로그인 후 자동 모드 분기·선생님 이메일 화이트리스트), package.json version 11.6.0
 
 ---
 
@@ -42,7 +42,7 @@
 - 학습 스케줄러: FSRS-6 (ts-fsrs MIT 포팅, `shared/fsrs-engine.mjs`)
 - 서버: Supabase (Auth, Postgres + RLS, Edge Functions)
 - 로그인: **Google 로그인만 노출** (v10.5). 카카오·이메일 로그인 코드는 남아 있지만 `data-vb-auth-off` + `hidden`으로 숨김. PKCE 방식(`shared/social-auth.mjs`).
-- 소셜 가입은 기본 student 역할. **교사 역할은 앱 안에서 직접 개설**(`rpc/become_tutor`, 마이그레이션 009)하고, 운영자 SQL `promote_user_to_tutor`는 비상용으로만 남아 있습니다.
+- 소셜 가입은 기본 student 역할. **교사 역할은 운영자가 DB 화이트리스트(`approved_tutor_emails`, 마이그레이션 010)에 넣은 이메일만 부여**됩니다. 로그인 완료 시 `resolve_login_role()` 이 `auth.jwt() ->> 'email'` 로 역할을 확정해 `tutor` 면 `/tutor/`, 아니면 `/student/` 로 이동합니다. 앱에는 선생님 인증 신청·셀프 온보딩 UI가 없고, `/tutor/` 는 클라이언트 가드(`vbGuardTutorPage`)로 보호됩니다. `become_tutor()` 도 화이트리스트 이메일만 승격합니다.
 - **무료 서비스**: 요금제·구독·학생 수 한도 없음. 학생 수 쿼터 트리거는 마이그레이션 009에서 해제.
 - Node 20 이상.
 
@@ -54,7 +54,7 @@ vocabridge/
 ├── student/          # 학생 PWA: 같은 구성
 ├── shared/           # 두 앱 공통 코드의 "단일 원본" (*.mjs, *.css)
 ├── supabase/
-│   ├── migrations/   # 001 → 008 순서대로 적용
+│   ├── migrations/   # 001 → 010 순서대로 적용
 │   ├── functions/    # submit-exam(서버 재채점), billing-webhook(HMAC), kokoro-tts
 │   └── schema.sql
 ├── server/           # TTS 프록시 예제(Cloudflare Workers)
@@ -62,7 +62,7 @@ vocabridge/
 ├── tests/            # unit / security(RLS SQL) / e2e(Playwright)
 ├── docs/             # 배포 런북, 보안 모델, 동기화 프로토콜, 소셜 로그인 설정 등
 ├── dist/             # 빌드 산출물(Vercel 배포 대상, 커밋되어 있음)
-├── index.html        # 루트: 학생/선생님 선택 화면
+├── index.html        # 루트: 통합 로그인 화면 (Google 계속하기 + 약관 동의 게이트 + /legal/ 링크)
 └── vercel.json       # buildCommand=npm run build, outputDirectory=dist
 ```
 
@@ -72,7 +72,8 @@ vocabridge/
 
 - JS 마커: `/* @vb-shared:<모듈>:begin */` … `/* @vb-shared:<모듈>:end */`
 - CSS 마커: `/* @vb-shared-css:<모듈>:begin */` … `/* @vb-shared-css:<모듈>:end */`
-- JS 모듈: vocab-forms, korean-text, fsrs-engine, grammar-engine, grammar-ui, study-plan, today-ui, report-ui, nav-ui, social-auth, responsive-ui, live-room, writing-feedback, legal-content, legal-ui
+- JS 모듈: vocab-forms, korean-text, fsrs-engine, grammar-engine, grammar-ui, study-plan, today-ui, report-ui, nav-ui, social-auth, login-role, responsive-ui, live-room, writing-feedback, legal-content, legal-ui
+  - 루트 `index.html`은 `social-auth`, `login-role`, `legal-content`, `legal-ui` 와 CSS `social-auth`, `legal-ui` 만 주입받습니다(`scripts/sync-shared.mjs` 의 TARGETS).
 - CSS 모듈: grammar-ui, today-ui, report-ui, nav-ui, social-auth, responsive-ui, legal-ui
 
 **규칙**: 공통 로직은 `index.html` 마커 구간을 직접 고치지 말고 `shared/*.mjs|css`를 고친 뒤 `npm run sync`. `npm run build`는 불일치가 있으면 실패합니다.
@@ -98,7 +99,8 @@ vocabridge/
 | Google 로그인(PKCE) · 약관 동의 게이트 | `shared/social-auth.*`, `shared/legal-*` |
 | P2P 실시간 방 세션 토큰·결과 재채점 | `shared/live-room.mjs` |
 | 자체 영작 점검(문법·철자·구문) | `shared/writing-feedback.mjs` |
-| 교사 셀프 온보딩 안내 카드 | `tutor/index.html` (`vbSelfOnboardTutor`, `[data-vb-self-onboard]`) |
+| 통합 로그인·역할 분기·선생님 가드 | 루트 `index.html`, `shared/login-role.mjs` (`vbRoleResolveSession`, `vbRoleDestination`), 앱 OAuth 콜백·`vbGuardTutorPage` |
+| 선생님 이메일 화이트리스트(010) | `supabase/migrations/010_v116_tutor_email_allowlist.sql` (`approved_tutor_emails`, `resolve_login_role`, `become_tutor` 잠금) |
 | 선생님 '학생 관리' 탭 (`tutorTab 'students'`, `renderTutorRoster`, `vbRoster*`) | `tutor/index.html` |
 | 서버 재채점(문법 `qType:'grammar'`, 키 `g단원:번호`) | `supabase/functions/submit-exam` |
 
@@ -126,8 +128,8 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 ## 6. Supabase
 
 - 운영 프로젝트 ref: `hvhnapepzrtnpxwvbmat` (공개 URL의 일부일 뿐 비밀 아님. 키는 여기 적지 않음)
-- 마이그레이션은 `supabase/migrations/` 001 → 009 순서. **008까지 운영 적용 완료(2026-12-05). 009(`009_v114_free_service_self_onboarding_legal.sql`)는 v11.4 배포 시 적용 필요** — 학생 수 쿼터 해제, `become_tutor`, `user_consents`/`record_consent`.
-- 새 마이그레이션은 `009_...sql`로 추가하고, 운영 적용은 사용자가 Supabase SQL 편집기에서 직접 실행합니다. 적용 전 백업(`pg_dump`) 안내를 같이 주세요.
+- 마이그레이션은 `supabase/migrations/` 001 → 010 순서. **009·010 모두 운영 적용 완료(2026-12-21)** — `approved_tutor_emails`(RLS·비공개, 초기 0건), `resolve_login_role()`, `become_tutor()` 화이트리스트 잠금. 운영자가 SQL 편집기에서 직접 선생님 이메일을 등록합니다.
+- 새 마이그레이션은 `010_...sql`처럼 번호를 이어 추가하고, 운영 적용은 Supabase SQL 편집기에서 실행합니다. 적용 전 백업(`pg_dump`) 안내를 같이 주세요.
 - 서버 학생 수 한도: 없음(v11.4에서 004 quota 트리거 해제). `subscriptions`·`billing_webhook_events` 테이블은 이력 보존용으로만 남아 있습니다.
 - RLS 격리 검증 SQL: `tests/security/rls_verification.sql`, 스테이징 검증: `scripts/verify_staging.sh`.
 - Google OAuth: GCP 프로젝트에 OAuth 클라이언트 설정 완료, Supabase Google provider 켜짐. 리디렉트 URL은 `https://<ref>.supabase.co/auth/v1/callback`.
@@ -136,6 +138,7 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 
 | 버전 | 날짜 | 내용 | PR |
 |---|---|---|---|
+| v11.6 | 2026-12-21 | 통합 첫 화면 로그인(Google 하나 + 약관 동의 게이트 + `/legal/`), 로그인 후 `resolve_login_role()` 자동 모드 분기, `/tutor/` 가드, 선생님 이메일 화이트리스트(마이그레이션 010, 셀프 온보딩 UI 제거), 약관 1.1 | |
 | v11.5 | 2026-12-10 | 1단어 카드 화면 맞춤(휴대폰에서 평가 버튼이 뜻을 덮던 문제), FSRS 직전 평가 안내, 시험 답안 현황·응시 중 탭 숨김·나가기/이어서 응시, 미응답 카운트 버그, 오답 복습 동선, 쉐도잉 화면, 영작 철자 제안 정확도, 한국어 조사 처리, 어휘 데이터 오타·깨진 셀 정제, 오답 보기 품질 | |
 | v11.4 | 2026-12-09 | 무료 서비스 전환(요금제·학생 수 한도 제거, 마이그레이션 009), 교사 셀프 온보딩 RPC, 이용약관·개인정보처리방침·만 14세 미만 동의, P2P 세션 토큰·결과 재채점, 외부 문법 API 제거·자체 영작 엔진, CSP·SRI 보안 헤더 | |
 | v11.3 | 2026-12-09 | A4 인쇄 정상화(회색 배경·중복 헤더·`comply comply`), 첫 화면 예시 학생·시험 제거, 어휘 짝꿍/파생어/`a)`·교재 출처 태그 정제, 문항 수 630 통일, 라벨 대비 AA | |
