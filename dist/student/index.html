@@ -7845,6 +7845,15 @@
           lastSync: nowLabel()
         };
         saveState();
+        // v11.6: 서버(resolve_login_role)로 역할을 확정한다. 승인된 선생님이면 선생님 화면으로.
+        const roleRes = await vbRoleResolveSession(state.cloudSync);
+        if (roleRes.ok && roleRes.role === 'tutor') {
+          vbRoleMergeSession('tutor', state.cloudSync);
+          vbRoleClearAuth('student');
+          location.replace('/tutor/');
+          return;
+        }
+        vbRoleClearAuth('tutor');
         document.getElementById('sync-password').value = '';
         const authLabel = document.getElementById('sync-auth-user');
         if (authLabel) authLabel.textContent = `로그인됨: ${state.cloudSync.email}`;
@@ -7876,6 +7885,8 @@
         delete state.cloudSync.userId;
       }
       saveState();
+      // v11.6: 다른 앱(선생님 화면)에 남아 있을 수 있는 로그인 세션도 같이 지운다.
+      if (typeof vbRoleClearAuth === 'function') vbRoleClearAuth('tutor');
       const authLabel = document.getElementById('sync-auth-user');
       if (authLabel) authLabel.textContent = '미로그인';
       stopRealtimeSubscription();
@@ -8343,6 +8354,165 @@
       };
     }
     /* @vb-shared:social-auth:end */
+    /* @vb-shared:login-role:begin */
+    // VocaBridge v11.6 — 통합 로그인 후 자동 모드 분기 · 선생님 이메일 화이트리스트 가드 (단일 원본)
+    // 단일 원본: 수정 후 `npm run sync` 로 tutor · student · 루트 index.html 에 주입된다.
+    //  - 로그인 완료 시 Supabase RPC resolve_login_role() 이 서버에서 profiles.role 을 확정한다.
+    //    (approved_tutor_emails 에 있는 이메일 → tutor, 그 외 → student)
+    //  - 클라이언트는 서버가 돌려준 role 로만 화면을 정한다. 허가되지 않은 계정에 tutor 권한을 주지 않는다.
+    //  - DOM/전역 state 에 의존하지 않는 순수 함수 + localStorage/fetch 헬퍼만 둔다.
+
+    const VB_ROLE_STORAGE_KEYS = { student: 'vocabridge_student_v2', tutor: 'vocabridge_tutor_v2' };
+    const VB_ROLE_DEFAULT_SUPABASE_URL = 'https://hvhnapepzrtnpxwvbmat.supabase.co';
+    const VB_ROLE_DEFAULT_SUPABASE_KEY = 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC';
+
+    function vbRoleNormalize(role) {
+      return role === 'tutor' ? 'tutor' : 'student';
+    }
+
+    /** 역할별 기본 화면 경로 */
+    function vbRoleHomePath(role) {
+      return vbRoleNormalize(role) === 'tutor' ? '/tutor/' : '/student/';
+    }
+
+    /**
+     * 로그인 완료 후 이동할 주소.
+     * - tutor: /tutor/
+     * - student: /student/  (+ 초대 코드 ?invite=CODE, 또는 원래 쿼리 ?room=... 를 그대로 넘긴다)
+     */
+    function vbRoleDestination(role, opts) {
+      const o = opts || {};
+      if (vbRoleNormalize(role) === 'tutor') return '/tutor/';
+      const invite = typeof vbNormalizeInviteCode === 'function'
+        ? vbNormalizeInviteCode(o.invite || '')
+        : String(o.invite || '').trim().toUpperCase();
+      if (invite) return `/student/?invite=${encodeURIComponent(invite)}`;
+      const extra = String(o.search || '').trim();
+      if (extra && extra !== '?') {
+        const qs = extra.startsWith('?') ? extra : `?${extra}`;
+        return `/student/${qs}`;
+      }
+      return '/student/';
+    }
+
+    /** resolve_login_role() RPC 결과(jsonb 또는 배열) → 'tutor' | 'student'. 알 수 없으면 student(안전). */
+    function vbRoleFromRpcPayload(data) {
+      const row = Array.isArray(data) ? data[0] : data;
+      return row && row.role === 'tutor' ? 'tutor' : 'student';
+    }
+
+    /** OAuth 복귀 주소에서 로그인 관련 파라미터만 지운 나머지 쿼리(초대 코드·방 코드 보존). */
+    function vbRoleExtraSearch(search) {
+      const sp = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+      ['code', 'state', 'error', 'error_code', 'error_description', 'provider_token', 'provider_refresh_token'].forEach((k) => sp.delete(k));
+      const q = sp.toString();
+      return q ? `?${q}` : '';
+    }
+
+    /** 해당 역할 앱의 저장 상태에서 cloudSync(로그인 세션)만 읽는다. */
+    function vbRoleReadCloudSync(role) {
+      try {
+        const raw = localStorage.getItem(VB_ROLE_STORAGE_KEYS[vbRoleNormalize(role)]);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        return (obj && obj.cloudSync) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /**
+     * 로그인 세션을 해당 역할 앱의 저장 상태(cloudSync)에 합친다.
+     * 앱은 다음 로드 때 이 cloudSync 로 로그인 상태를 인식한다(기존 학습 데이터는 유지).
+     */
+    function vbRoleMergeSession(role, session) {
+      try {
+        const key = VB_ROLE_STORAGE_KEYS[vbRoleNormalize(role)];
+        let obj = {};
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) obj = JSON.parse(raw) || {};
+        } catch (e) {
+          obj = {};
+        }
+        obj.cloudSync = Object.assign({}, obj.cloudSync || {}, session || {});
+        localStorage.setItem(key, JSON.stringify(obj));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /** 해당 역할 앱의 로그인 토큰만 지운다(학습 데이터는 유지). */
+    function vbRoleClearAuth(role) {
+      try {
+        const key = VB_ROLE_STORAGE_KEYS[vbRoleNormalize(role)];
+        const raw = localStorage.getItem(key);
+        if (!raw) return false;
+        const obj = JSON.parse(raw) || {};
+        if (!obj.cloudSync) return false;
+        ['authProvider', 'role', 'accessToken', 'refreshToken', 'expiresAt', 'userId'].forEach((k) => delete obj.cloudSync[k]);
+        localStorage.setItem(key, JSON.stringify(obj));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /** resolve_login_role RPC 호출. */
+    async function vbRolePostResolveRpc(url, key, accessToken) {
+      const res = await fetch(`${String(url).replace(/\/+$/, '')}/rest/v1/rpc/resolve_login_role`, {
+        method: 'POST',
+        headers: { apikey: key, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    /**
+     * 저장된 세션으로 서버 역할을 확인한다.
+     * 토큰이 만료돼 401/403 이면 refresh token 으로 한 번 갱신을 시도한다.
+     * @returns {Promise<{ok:boolean, role:'tutor'|'student', status:number, session:object|null, data:any}>}
+     */
+    async function vbRoleResolveSession(cfg) {
+      const c = cfg || {};
+      if (!c.url || !c.anonKey || !c.accessToken) {
+        return { ok: false, role: 'student', status: 0, session: null, data: null };
+      }
+      let accessToken = c.accessToken;
+      let session = null;
+      let r;
+      try {
+        r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+      } catch (e) {
+        return { ok: false, role: 'student', status: 0, session: null, data: null };
+      }
+      if ((r.status === 401 || r.status === 403) && c.refreshToken) {
+        try {
+          const res = await fetch(`${String(c.url).replace(/\/+$/, '')}/auth/v1/token?grant_type=refresh_token`, {
+            method: 'POST',
+            headers: { apikey: c.anonKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: c.refreshToken })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.access_token) {
+            accessToken = data.access_token;
+            session = {
+              accessToken: data.access_token,
+              refreshToken: data.refresh_token || c.refreshToken,
+              expiresAt: Date.now() + ((parseInt(data.expires_in || 3600, 10) || 3600) * 1000)
+            };
+            r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+          }
+        } catch (e) {
+          // 갱신 실패 → 아래에서 원래 실패 결과를 그대로 돌려준다.
+        }
+      }
+      if (!r.ok) return { ok: false, role: 'student', status: r.status, session, data: r.data };
+      return { ok: true, role: vbRoleFromRpcPayload(r.data), status: r.status, session, data: r.data };
+    }
+    /* @vb-shared:login-role:end */
     /* @vb-shared:responsive-ui:begin */
     // VocaBridge v10.4 — PC 키보드 편의: "/" 검색창 이동, Esc 로 계정·연결 창 닫기.
     // 순수 판단 함수는 테스트(tests/unit/v104_responsive.test.mjs), DOM 연결은 vbInitResponsiveKeys().
@@ -8930,9 +9100,9 @@
     //       출시 전 운영자 정보(상호·연락처)와 실제 위탁사 목록을 확인해야 한다.
 
     const VB_LEGAL_SERVICE_NAME = 'VocaBridge';
-    const VB_LEGAL_TERMS_VERSION = '1.0';
+    const VB_LEGAL_TERMS_VERSION = '1.1';
     const VB_LEGAL_PRIVACY_VERSION = '1.0';
-    const VB_LEGAL_EFFECTIVE_DATE = '2026-12-09';
+    const VB_LEGAL_EFFECTIVE_DATE = '2026-12-21';
     // 운영자 연락처: 출시 전 운영자가 공개용 이메일을 정하면 이 값을 채운다.
     // (개인 메일을 임의로 공개하지 않기 위해 비워 두고, 화면에는 '앱 공지' 안내를 보여 준다.)
     const VB_LEGAL_CONTACT_EMAIL = '';
@@ -8958,7 +9128,7 @@
         paragraphs: [
           '이용자는 Google 계정으로 로그인하여 서비스를 이용합니다. 계정은 이용자 본인이 관리하며, 계정 정보를 타인에게 양도하거나 공유해서는 안 됩니다.',
           '만 14세 미만인 이용자는 법정대리인(보호자)의 동의를 받은 뒤 서비스를 이용해야 하며, 서비스는 가입·온보딩 과정에서 동의 여부를 확인합니다.',
-          '선생님 역할은 이용자가 앱에서 직접 개설할 수 있습니다. 학생을 초대하려면 학생의 동의를 받아야 합니다.'
+          '선생님 역할은 운영자가 승인한 이메일 계정에만 부여되며, 이용자가 직접 신청하거나 권한을 바꿀 수 없습니다. 승인되지 않은 계정은 학생 화면으로 이용합니다. 학생을 초대하려면 학생의 동의를 받아야 합니다.'
         ]
       },
       {
@@ -9089,7 +9259,7 @@
       {
         title: '10. 안전성 확보 조치',
         paragraphs: [
-          '① 모든 통신은 HTTPS로 암호화합니다. ② 데이터베이스에는 행 수준 보안(RLS)을 적용해 선생님은 자기 학생의 기록만, 학생은 자기 기록만 볼 수 있습니다. ③ 교사 역할은 이용자가 직접 개설하되 변경 이력을 기록하고, 클라이언트가 역할을 임의로 바꾸지 못하게 막습니다. ④ 실시간 방은 세션 토큰과 호스트 승인으로 보호하며, 시험 결과는 선생님 기기에서 다시 채점합니다. ⑤ 외부 스크립트는 무결성(SRI) 검증과 보안 헤더(CSP)로 보호합니다.'
+          '① 모든 통신은 HTTPS로 암호화합니다. ② 데이터베이스에는 행 수준 보안(RLS)을 적용해 선생님은 자기 학생의 기록만, 학생은 자기 기록만 볼 수 있습니다. ③ 교사 역할은 운영자가 승인한 이메일 화이트리스트로만 부여하고(로그인 시 서버가 역할을 확정), 변경 이력을 기록하며 클라이언트가 역할을 임의로 바꾸지 못하게 막습니다. ④ 실시간 방은 세션 토큰과 호스트 승인으로 보호하며, 시험 결과는 선생님 기기에서 다시 채점합니다. ⑤ 외부 스크립트는 무결성(SRI) 검증과 보안 헤더(CSP)로 보호합니다.'
         ]
       },
       {
@@ -9565,19 +9735,6 @@
       return res.json();
     }
 
-    async function vbFetchProfileRole(url, key, accessToken, userId) {
-      try {
-        const res = await fetch(`${url}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role`, {
-          headers: { apikey: key, Authorization: `Bearer ${accessToken}` }
-        });
-        if (!res.ok) return '';
-        const rows = await res.json().catch(() => []);
-        return (Array.isArray(rows) && rows[0] && rows[0].role) || '';
-      } catch (e) {
-        return '';
-      }
-    }
-
     async function vbHandleOAuthCallback() {
       const ret = vbParseOAuthReturn(location.search, location.hash);
       if (ret.kind === 'none') return;
@@ -9611,18 +9768,26 @@
         }
         if (!user || !user.id) throw new Error('사용자 정보를 확인할 수 없습니다');
         const sess = vbSessionFromAuth({ baseUrl: url, anonKey: key, tokens, user });
-        sess.role = await vbFetchProfileRole(url, key, sess.accessToken, sess.userId);
+        // v11.6: 서버(resolve_login_role)가 이메일 화이트리스트로 역할을 확정한다.
+        const roleRes = await vbRoleResolveSession(Object.assign({}, cfg, sess));
+        sess.role = roleRes.ok ? roleRes.role : 'student';
+        if (roleRes.session) Object.assign(sess, roleRes.session);
         state.cloudSync = Object.assign({}, cfg, sess, { lastSync: nowLabel() });
         saveState();
+        if (roleRes.ok && sess.role === 'tutor') {
+          // 승인된 선생님 이메일 → 선생님 화면으로 자동 분기한다.
+          vbRoleMergeSession('tutor', state.cloudSync);
+          vbRoleClearAuth('student');
+          location.replace('/tutor/');
+          return;
+        }
+        vbRoleClearAuth('tutor');
         const authLabel = document.getElementById('sync-auth-user');
         if (authLabel) authLabel.textContent = `로그인됨: ${state.cloudSync.email}`;
         setSyncState('소셜 로그인 완료 · 동기화 중');
         vbRefreshConnectHub();
         showToast(`${vbOAuthProviderLabel(sess.authProvider || provider) || '소셜'} 계정(${state.cloudSync.email})으로 로그인되었습니다.`, 'success');
         if (typeof vbLegalSyncConsent === 'function') vbLegalSyncConsent();
-        if (VB_HUB_ROLE === 'tutor' && sess.role && sess.role !== 'tutor') {
-          setTimeout(() => showToast('이 계정은 아직 교사 권한이 없습니다. 관리자 승인 후 학생·시험이 클라우드에 동기화됩니다.', 'info'), 1800);
-        }
         if (typeof startRealtimeSubscription === 'function') startRealtimeSubscription();
         if (typeof flushSyncQueue === 'function') flushSyncQueue(false);
         if (typeof pullAutoSync === 'function') pullAutoSync(false);
@@ -25744,6 +25909,17 @@
     render();
     vbNavInit(); // v8.1 뒤로가기: 창 닫기 / 이전 화면·앱 종료 안내창 (shared/nav-ui.mjs)
     pullAutoSync(true);
+    // v11.6: 로그인된 계정이 승인된 선생님이면 선생님 화면으로 보낸다 (로그인 후 자동 모드 분기).
+    if (isCloudAuthenticated() && vbParseOAuthReturn(location.search, location.hash).kind === 'none') {
+      vbRoleResolveSession(state.cloudSync).then((r) => {
+        if (r.session) { Object.assign(state.cloudSync, r.session); saveState(); }
+        if (r.ok && r.role === 'tutor') {
+          vbRoleMergeSession('tutor', state.cloudSync);
+          vbRoleClearAuth('student');
+          location.replace('/tutor/');
+        }
+      }).catch(() => {});
+    }
 
     // Safe PWA Service Worker Registration (Production HTTPS / Localhost only)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

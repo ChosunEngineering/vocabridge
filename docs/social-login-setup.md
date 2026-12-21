@@ -58,18 +58,21 @@ v10.5부터 앱의 로그인 창에는 **Google로 계속하기** 버튼 하나�
    - 비즈 앱이 아니면 이메일 동의를 못 켭니다 → Supabase Kakao 설정의 **Allow users without an email** 를 켜세요. 그렇지 않으면 `KOE205` 오류가 납니다(앱이 안내 문구를 띄움).
 6. **앱 키 → REST API 키**를 Client ID, 4번의 Client Secret을 Secret으로 Supabase → **Providers → Kakao**에 입력
 
-## 교사 계정 (v11.4: 셀프 온보딩)
-회원가입(이메일·소셜 모두)은 **학생 역할**로 시작합니다. v11.4부터는 교사 앱에서 로그인한 뒤 안내 카드의 **[선생님으로 시작하기]** 를 누르면 관리자 SQL 없이 바로 교사 역할이 열립니다(`rpc/become_tutor`, 마이그레이션 009, `role_change_audit` 기록).
-
-운영자가 특정 계정을 미리 승격해야 할 때만(비상용) 아래 SQL을 씁니다.
+## 선생님 계정 (v11.6: 이메일 화이트리스트 + 통합 로그인)
+- 첫 화면(`/`)에는 **`Google로 계속하기`** 버튼 하나만 있습니다. 로그인을 마치면 서버 RPC `resolve_login_role()` 이 `auth.jwt() ->> 'email'` 을 `approved_tutor_emails` 와 대소문자·공백 무시(`lower(trim(...))`)로 대조해 `profiles.role` 을 `tutor` 또는 `student` 로 확정하고, 앱이 `/tutor/` · `/student/` 로 자동 이동합니다.
+- 앱에는 선생님 인증 신청 UI가 없습니다. **운영자가 Supabase SQL 편집기에서 직접** 선생님 이메일을 등록합니다.
 
 ```sql
--- Authentication → Users 에서 해당 사용자의 UUID 확인 후
-begin;
-select set_config('request.jwt.claim.role', 'service_role', true);
-select public.promote_user_to_tutor('<user-uuid>', 'admin_approved');
-commit;
+-- 선생님 허용 (이메일은 대소문자·앞뒤 공백을 무시하고 비교)
+insert into public.approved_tutor_emails(email, note) values ('teacher@example.com', '홍길동 선생님');
+-- 해제하면 다음 로그인(resolve_login_role) 때 profiles.role 이 student 로 돌아간다.
+delete from public.approved_tutor_emails where lower(email) = 'teacher@example.com';
 ```
+
+- `approved_tutor_emails` 는 RLS(정책 없음) + anon/authenticated 권한 회수로 일반 사용자가 직접 읽거나 쓸 수 없습니다.
+- `become_tutor()` RPC도 화이트리스트에 있는 이메일만 `tutor` 로 승격합니다. 밖의 이메일은 `{ok:false, role:'student', error:'tutor_email_not_approved'}` 를 돌려주고 승격하지 않습니다.
+- `/tutor/` 에 직접 들어와도 로그인 세션이 없으면 `/` 로, 서버가 선생님으로 확인해 주지 않으면 `/student/` 로 보냅니다(마이그레이션 `010` 필요).
+- 초기 `approved_tutor_emails` 는 비어 있으므로, 위 SQL로 등록하기 전까지는 모든 계정이 학생 화면으로 이동합니다.
 
 ## 확인
 - `npm run build` 후 `npm run test:oauth` : 가짜 Supabase로 PKCE 왕복·로그아웃·오류 복귀를 브라우저에서 확인 (실제 키 불필요)

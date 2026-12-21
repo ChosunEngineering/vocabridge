@@ -49,18 +49,18 @@ test('무료 서비스: 구독 쿼터 트리거를 끄는 마이그레이션 009
   assert.ok(fs.existsSync(path.join(root, 'supabase/functions/billing-webhook/index.ts')));
 });
 
-test('교사 셀프 온보딩: become_tutor RPC가 운영자 SQL 없이 역할을 열고 이력을 남긴다', () => {
+test('교사 역할(v11.6): 009 이력은 보존하되 앱의 셀프 온보딩 UI 는 제거되고 DB 화이트리스트로만 승격한다', () => {
+  // 001~009 이력 보존: 009 의 become_tutor RPC 와 감사 로그는 파일에 그대로 남아 있다.
   assert.ok(mig009.includes('create or replace function public.become_tutor('));
-  assert.ok(/grant execute on function public\.become_tutor\(text\) to authenticated;/.test(mig009));
-  assert.ok(/revoke all on function public\.become_tutor\(text\) from public, anon;/.test(mig009));
-  assert.ok(mig009.includes("set_config('app.vb_self_onboard', 'on', true)"));
-  assert.ok(mig009.includes("coalesce(current_setting('app.vb_self_onboard', true), '') <> 'on'"));
   assert.ok(mig009.includes('insert into public.role_change_audit'));
-  // 앱: 로그인한 이용자가 배너에서 바로 교사 역할을 연다
-  assert.ok(tutorHtml.includes('vbSelfOnboardTutor'), 'tutor 앱에 셀프 온보딩 함수가 없다');
-  assert.ok(tutorHtml.includes("rpc/become_tutor"), 'become_tutor RPC 호출이 없다');
-  assert.ok(tutorHtml.includes('data-vb-self-onboard'), '셀프 온보딩 버튼이 없다');
-  assert.ok(tutorHtml.includes('선생님으로 시작하기'));
+  // v11.6: 셀프 온보딩 UI·직접 호출은 앱에서 모두 제거됐다.
+  assert.equal(tutorHtml.includes('vbSelfOnboardTutor'), false, 'tutor 앱에 셀프 온보딩 함수가 남아 있음');
+  assert.equal(tutorHtml.includes('rpc/become_tutor'), false, 'become_tutor RPC 직접 호출이 남아 있음');
+  assert.equal(tutorHtml.includes('data-vb-self-onboard'), false, '셀프 온보딩 버튼이 남아 있음');
+  assert.equal(tutorHtml.includes('선생님으로 시작하기'), false, '셀프 온보딩 문구가 남아 있음');
+  // 대신 서버 화이트리스트 RPC(resolve_login_role)로 역할을 확정한다.
+  assert.ok(tutorHtml.includes('vbRoleResolveSession'));
+  assert.ok(tutorHtml.includes('vbGuardTutorPage'));
   // 학생 앱에는 교사 역할 개설 UI가 없어야 한다
   assert.equal(studentHtml.includes('data-vb-self-onboard'), false);
 });
@@ -141,6 +141,7 @@ test('상용 보안: 외부 CDN 스크립트에 SRI(integrity)가 붙고 Languag
 test('dist 빌드 산출물에 법적 페이지가 포함되고 버전이 올라간다', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.ok(/^11\.[4-9]\.\d+$/.test(pkg.version), `예상 밖 버전: ${pkg.version}`);
+  assert.ok(pkg.version === '11.6.0', `v11.6 버전: ${pkg.version}`);
   for (const f of ['tutor/sw.js', 'student/sw.js']) {
     const sw = fs.readFileSync(path.join(root, f), 'utf8');
     const tag = pkg.version.split('.').slice(0, 2).join('-');

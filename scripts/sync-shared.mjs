@@ -7,9 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 // 순서 = 주입 순서. 뒤 모듈은 앞 모듈의 함수를 그대로 쓴다 (import 줄은 지워짐).
-export const MODULES = ['vocab-forms', 'korean-text', 'fsrs-engine', 'grammar-engine', 'grammar-ui', 'study-plan', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'responsive-ui', 'live-room', 'writing-feedback', 'legal-content', 'legal-ui'];
+export const MODULES = ['vocab-forms', 'korean-text', 'fsrs-engine', 'grammar-engine', 'grammar-ui', 'study-plan', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'login-role', 'responsive-ui', 'live-room', 'writing-feedback', 'legal-content', 'legal-ui'];
 export const CSS_MODULES = ['grammar-ui', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'responsive-ui', 'legal-ui'];
-const TARGETS = ['tutor/index.html', 'student/index.html'];
+// v11.6: 앱 두 개 + 통합 로그인 루트(index.html). 루트는 로그인·약관 동의에 필요한 모듈만 받는다.
+const TARGETS = [
+  { file: 'tutor/index.html', modules: MODULES, cssModules: CSS_MODULES },
+  { file: 'student/index.html', modules: MODULES, cssModules: CSS_MODULES },
+  { file: 'index.html', modules: ['social-auth', 'login-role', 'legal-content', 'legal-ui'], cssModules: ['social-auth', 'legal-ui'] }
+];
 const check = process.argv.includes('--check');
 
 export function toInlineSource(src) {
@@ -36,15 +41,16 @@ function inject(html, rel, begin, end, inline) {
 let drift = 0;
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
-  for (const rel of TARGETS) {
+  for (const target of TARGETS) {
+    const rel = target.file;
     const file = path.join(root, rel);
     const before = fs.readFileSync(file, 'utf8');
     let html = before;
-    for (const mod of MODULES) {
+    for (const mod of target.modules) {
       const inline = toInlineSource(fs.readFileSync(path.join(root, 'shared', `${mod}.mjs`), 'utf8'));
       html = inject(html, rel, `    /* @vb-shared:${mod}:begin */`, `    /* @vb-shared:${mod}:end */`, inline);
     }
-    for (const mod of CSS_MODULES) {
+    for (const mod of target.cssModules) {
       const inline = toInlineCss(fs.readFileSync(path.join(root, 'shared', `${mod}.css`), 'utf8'));
       html = inject(html, rel, `    /* @vb-shared-css:${mod}:begin */`, `    /* @vb-shared-css:${mod}:end */`, inline);
     }

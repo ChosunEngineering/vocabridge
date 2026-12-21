@@ -9,7 +9,7 @@ declare v_cnt int;
 begin
   select count(*) into v_cnt from pg_policies
   where schemaname = 'public'
-    and tablename in ('profiles', 'students', 'custom_words', 'assignments', 'exam_results', 'subscriptions', 'user_consents')
+    and tablename in ('profiles', 'students', 'custom_words', 'assignments', 'exam_results', 'subscriptions', 'user_consents', 'approved_tutor_emails')
     and ('anon' = any(roles) or policyname ilike '%anon%');
   if v_cnt > 0 then raise exception 'FAIL: % anon policies still exist', v_cnt; end if;
 end $$;
@@ -39,6 +39,21 @@ begin
                  where n.nspname = 'public' and c.relname = 'user_consents' and c.relrowsecurity) then
     raise exception 'FAIL: user_consents RLS not enabled';
   end if;
+
+  -- 2-2) v11.6: 선생님 이메일 화이트리스트 — RLS + 정책 없음(기본 거부) + RPC 존재
+  if not exists (select 1 from pg_proc where proname = 'resolve_login_role') then
+    raise exception 'FAIL: resolve_login_role() missing';
+  end if;
+  if not exists (select 1 from pg_proc where proname = 'is_approved_tutor_email') then
+    raise exception 'FAIL: is_approved_tutor_email() missing';
+  end if;
+  if not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                 where n.nspname = 'public' and c.relname = 'approved_tutor_emails' and c.relrowsecurity) then
+    raise exception 'FAIL: approved_tutor_emails RLS not enabled';
+  end if;
+  if exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'approved_tutor_emails') then
+    raise exception 'FAIL: approved_tutor_emails must not expose policies to anon/authenticated';
+  end if;
 end $$;
 
 -- 3) Verify role helper functions exist & profiles role trigger exists (P0-3, P0-6)
@@ -67,6 +82,7 @@ declare
   v_cnt     int;
   v_blocked boolean;
   v_role_after text;
+  v_role_json jsonb;
 begin
   insert into auth.users(id, email) values
     (v_tutor_a, 'tutor_a@test.local'),
@@ -162,17 +178,51 @@ begin
     raise exception 'FAIL: Student B role mutated to %!', v_role_after;
   end if;
 
-  -- [Matrix 7] v11.4 셀프 온보딩: become_tutor RPC 로는 본인 역할을 직접 열 수 있고 이력이 남는다
+  -- [Matrix 7a] v11.6 화이트리스트: 승인되지 않은 이메일은 become_tutor 로도 승격되지 않는다
   perform set_config('request.jwt.claim.sub', v_stu_a::text, true);
-  perform public.become_tutor('rls_test_self_onboarding');
+  perform set_config('request.jwt.claims', json_build_object('sub', v_stu_a::text, 'email', 'stu_a@test.local', 'role', 'authenticated')::text, true);
+  perform public.become_tutor('rls_test_unapproved');
+  select role into v_role_after from public.profiles where id = v_stu_a;
+  if v_role_after is distinct from 'student' then
+    raise exception 'FAIL: unapproved become_tutor() promoted student A (role=%)', v_role_after;
+  end if;
+
+  -- [Matrix 7b] 승인된 이메일(대소문자·공백 무시)이면 resolve_login_role 이 tutor 로 확정하고 이력을 남긴다
+  reset role;
+  insert into public.approved_tutor_emails(email, note) values ('  Stu_A@Test.Local ', 'rls_test');
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claim.sub', v_stu_a::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_stu_a::text, 'email', 'stu_a@test.local', 'role', 'authenticated')::text, true);
+  select public.resolve_login_role() into v_role_json;
   select role into v_role_after from public.profiles where id = v_stu_a;
   if v_role_after is distinct from 'tutor' then
-    raise exception 'FAIL: become_tutor() did not promote student A (role=%)', v_role_after;
+    raise exception 'FAIL: resolve_login_role() did not promote approved email (role=%)', v_role_after;
   end if;
   select count(*) into v_cnt from public.role_change_audit
-   where target_user_id = v_stu_a and new_role = 'tutor' and reason = 'rls_test_self_onboarding';
+   where target_user_id = v_stu_a and new_role = 'tutor' and reason = 'login_role_resolution';
   if v_cnt < 1 then
-    raise exception 'FAIL: become_tutor() did not write role_change_audit';
+    raise exception 'FAIL: resolve_login_role() did not write role_change_audit';
+  end if;
+
+  -- [Matrix 7c] authenticated 는 approved_tutor_emails 를 직접 읽을 수 없다
+  v_blocked := false;
+  begin
+    select count(*) into v_cnt from public.approved_tutor_emails;
+  exception when others then
+    v_blocked := true;
+  end;
+  if not v_blocked then raise exception 'FAIL: authenticated read approved_tutor_emails!'; end if;
+
+  -- [Matrix 7d] 화이트리스트에서 빠지면 다음 로그인에서 student 로 돌아온다
+  reset role;
+  delete from public.approved_tutor_emails where lower(btrim(email)) = 'stu_a@test.local';
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claim.sub', v_stu_a::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_stu_a::text, 'email', 'stu_a@test.local', 'role', 'authenticated')::text, true);
+  select public.resolve_login_role() into v_role_json;
+  select role into v_role_after from public.profiles where id = v_stu_a;
+  if v_role_after is distinct from 'student' then
+    raise exception 'FAIL: resolve_login_role() did not demote removed email (role=%)', v_role_after;
   end if;
 end $$;
 

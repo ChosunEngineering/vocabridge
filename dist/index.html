@@ -3,67 +3,1448 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>VocaBridge</title>
-  <meta name="description" content="VocaBridge — 토익 어휘·문법 학습 (선생님용 · 학생용)" />
+  <title>VocaBridge 로그인</title>
+  <meta name="description" content="VocaBridge — Google 계정으로 로그인하면 선생님·학생 화면으로 자동 이동합니다." />
   <meta name="theme-color" content="#17191E" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+  <link rel="preload" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0" crossorigin="anonymous">
   <link rel="icon" href="student/icon-192.png" />
   <style>
-    :root { --bg: #f6f7f9; --card: #ffffff; --ink: #17191e; --sub: #5b6472; --line: #e4e7ec; --accent: #3258C4; --banner-bg: #f3f6fc; --banner-line: #c9d6f5; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --card: #171a20; --ink: #f2f4f7; --sub: #a0a8b6; --line: #2a2f38; --banner-bg: #1a2030; --banner-line: #324673; } }
+    :root { --bg: #f6f7f9; --card: #ffffff; --ink: #17191e; --sub: #5b6472; --line: #e4e7ec; --accent: #3258C4; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --card: #171a20; --ink: #f2f4f7; --sub: #a0a8b6; --line: #2a2f38; } }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink);
       font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif; }
-    main { width: 100%; max-width: 440px; }
-    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.03em; }
-    p.lead { margin: 0 0 24px; color: var(--sub); font-size: 15px; line-height: 1.55; }
-    a.card { display: flex; align-items: center; gap: 14px; padding: 18px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 16px;
-      background: var(--card); color: inherit; text-decoration: none; transition: transform .12s ease, box-shadow .15s ease; }
-    a.card:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(15, 23, 42, .08); }
-    a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    a.card img { width: 44px; height: 44px; border-radius: 12px; }
-    a.card b { display: block; font-size: 16px; }
-    a.card span { color: var(--sub); font-size: 13px; }
-    a.card i { margin-left: auto; font-style: normal; color: var(--sub); font-size: 18px; }
-    footer { margin-top: 20px; color: var(--sub); font-size: 12px; text-align: center; }
-    .inapp { margin: 0 0 16px; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--banner-line); background: var(--banner-bg); font-size: 13px; line-height: 1.55; word-break: keep-all; }
-    .inapp[hidden] { display: none; }
-    .inapp strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
-    .inapp b { color: var(--accent); }
-    .inapp button { margin-top: 9px; min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    main { width: 100%; max-width: 420px; }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.03em; text-align: center; }
+    p.lead { margin: 0 0 20px; color: var(--sub); font-size: 14.5px; line-height: 1.55; text-align: center; word-break: keep-all; }
+    .login-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 18px 18px; }
+    .login-card .vb-oauth-note { margin: 12px 0 0; }
+    .vb-root-age-note { margin: 10px 0 0; text-align: center; font-size: 11px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+    .vb-root-status { margin: 12px 0 0; min-height: 18px; text-align: center; font-size: 12.5px; line-height: 1.5; color: var(--sub); word-break: keep-all; }
+    .vb-root-status.is-error { color: #C23D32; font-weight: 700; }
+    .vb-root-status:empty { display: none; }
+    .vb-root-invite { margin-bottom: 14px; }
+    .vb-root-links { margin-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); text-align: center; }
+    .vb-root-links a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    .vb-root-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    footer { margin-top: 16px; color: var(--sub); font-size: 12px; text-align: center; }
+    @media (prefers-color-scheme: dark) {
+      .vb-oauth-google { background: #131314; color: #e3e3e3; border-color: #8e918f; }
+      .vb-oauth-note, .vb-root-age-note, .vb-root-status { color: #94a3b8; }
+      .vb-root-status.is-error { color: #f08a80; }
+    }
+    /* @vb-shared-css:social-auth:begin */
+    /* VocaBridge v10.2 — 소셜 로그인 버튼 (Google · 카카오 브랜드 가이드 색상) */
+    .vb-oauth-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) { .vb-oauth-grid { grid-template-columns: 1fr 1fr; } }
+    .vb-oauth-btn {
+      position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; min-height: 46px; padding: 0 16px; border-radius: 12px;
+      font-size: 14px; font-weight: 700; letter-spacing: -0.01em; line-height: 1;
+      cursor: pointer; transition: transform .12s ease, box-shadow .15s ease, filter .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vb-oauth-btn:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
+    .vb-oauth-btn:active { transform: scale(.985); }
+    .vb-oauth-btn:disabled { cursor: wait; opacity: .65; }
+    .vb-oauth-btn svg { width: 18px; height: 18px; flex: none; }
+    .vb-oauth-google { background: #fff; color: #1f1f1f; border: 1px solid #dadce0; box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
+    .vb-oauth-google:hover { background: #f8fafd; box-shadow: 0 2px 6px rgba(15, 23, 42, .10); }
+    .vb-oauth-kakao { background: #FEE500; color: rgba(0, 0, 0, .85); border: 1px solid #FEE500; }
+    .vb-oauth-kakao:hover { filter: brightness(.97); }
+    .vb-oauth-btn[aria-busy="true"] .vb-oauth-label::after {
+      content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 8px; vertical-align: -1px;
+      border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+      animation: vb-oauth-spin .7s linear infinite;
+    }
+    @keyframes vb-oauth-spin { to { transform: rotate(360deg); } }
+    .vb-oauth-note { font-size: 11px; color: #64748b; text-align: center; line-height: 1.5; }
+    html.dark .vb-oauth-google, .dark .vb-oauth-google { background: #131314; color: #e3e3e3; border-color: #8e918f; }
+    html.dark .vb-oauth-note, .dark .vb-oauth-note { color: #94a3b8; }
+    @media (prefers-reduced-motion: reduce) { .vb-oauth-btn { transition: none; } .vb-oauth-btn[aria-busy="true"] .vb-oauth-label::after { animation: none; } }
+
+    /* v10.3: 로그인된 상태 카드 (로그인 버튼·이메일 입력 대신 표시) */
+    .vb-account-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 1px solid #e4e7ec; background: #fff; }
+    .vb-account-card[hidden] { display: none; }
+    .vb-account-avatar { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: #17191e; color: #fff; }
+    .vb-account-card[data-p="kakao"] .vb-account-avatar { background: #FEE500; color: #191919; }
+    .vb-account-card[data-p="google"] .vb-account-avatar { background: #e8f0fe; color: #1a56db; }
+    .vb-account-name { font-size: 14px; font-weight: 800; color: #17191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vb-account-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .vb-account-logout { margin-left: auto; flex: none; min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #e4e7ec; background: #fff; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
+    .vb-account-logout:hover { background: #f8fafc; color: #0f172a; }
+    .vb-account-logout:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
+    html.dark .vb-account-card, .dark .vb-account-card { background: #171a20; border-color: #2a2f38; }
+    html.dark .vb-account-name, .dark .vb-account-name { color: #f2f4f7; }
+    html.dark .vb-account-logout, .dark .vb-account-logout { background: #1f232b; border-color: #2a2f38; color: #cbd5e1; }
+    [data-vb-authed="1"] [data-vb-guest-only] { display: none !important; }
+
+    /* v10.3: 손가락 터치 영역 보강 (휴대폰·태블릿) */
+    @media (pointer: coarse) {
+      #btn-open-guide-modal, #btn-toggle-dark, #btn-toggle-font, #btn-toggle-sidebar, #btn-open-peer-modal { min-width: 40px; min-height: 40px; }
+      #btn-open-sync-modal { min-height: 36px; }
+      .vb-link { padding-top: 10px; padding-bottom: 10px; margin-top: -10px; margin-bottom: -10px; }
+      [data-speak-word] { min-width: 32px; min-height: 32px; }
+    }
+    :where(a[href], summary, [role="button"]):focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
+
+    /* v10.5: Google 로그인 하나만 — 버튼을 가운데 한 줄로 */
+    .vb-oauth-grid.vb-oauth-single { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; width: 100%; }
+    [data-vb-auth-off][hidden] { display: none !important; }
+
+    /* v11.1: 인앱 브라우저(카카오톡·네이버·인스타 등) Google 로그인 차단 안내 배너 */
+    .vb-inapp-banner {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px 14px; border-radius: 14px;
+      background: #F3F6FC; border: 1px solid #C9D6F5; color: #17191E;
+      font-size: 12.5px; line-height: 1.55; word-break: keep-all;
+    }
+    .vb-inapp-banner[hidden] { display: none !important; }
+    .vb-inapp-banner b { color: #3258C4; font-weight: 800; }
+    .vb-inapp-banner-title { font-size: 13px; font-weight: 800; color: #17191E; }
+    .vb-inapp-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 2px; }
+    .vb-inapp-copy-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 34px; padding: 0 12px; border-radius: 9px;
+      background: #3258C4; color: #fff; border: 1px solid #3258C4;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .vb-inapp-copy-btn:hover { filter: brightness(0.95); }
+    .vb-inapp-copy-btn:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
+    html.dark .vb-inapp-banner, .dark .vb-inapp-banner { background: #1A2030; border-color: #324673; color: #E4E7EC; }
+    html.dark .vb-inapp-banner-title, .dark .vb-inapp-banner-title { color: #F2F4F7; }
+    html.dark .vb-inapp-banner b, .dark .vb-inapp-banner b { color: #8BA7F0; }
+    /* @vb-shared-css:social-auth:end */
+    /* @vb-shared-css:legal-ui:begin */
+    /* VocaBridge v11.4 — 약관·개인정보 모달 / 동의 게이트 (C안: 코발트 하나, 회색 바탕 + 흰 면) */
+    .vb-legal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .vb-legal-overlay[hidden] { display: none; }
+    /* v11.5.2: 동의 창 위에서 약관 문서를 열었을 때 문서 창이 항상 위에 보이게 한다. */
+    #vb-legal-overlay { z-index: 10060; }
+    .vb-legal-dialog:focus { outline: none; }
+    .vb-legal-dialog {
+      width: 100%;
+      max-width: 680px;
+      max-height: min(88vh, 880px);
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      color: #17191e;
+      border-radius: 18px;
+      box-shadow: 0 24px 64px -24px rgba(15, 23, 42, 0.45);
+      overflow: hidden;
+    }
+    .vb-legal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid #eceff4;
+    }
+    .vb-legal-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    .vb-legal-x {
+      width: 32px; height: 32px;
+      border: 0; border-radius: 10px;
+      background: #f2f4f8; color: #5f6672;
+      font-size: 20px; line-height: 1; cursor: pointer;
+    }
+    .vb-legal-x:hover { background: #e7eaf1; }
+    .vb-legal-tabs { display: flex; gap: 6px; padding: 10px 20px 0; }
+    .vb-legal-tabs button {
+      border: 0; border-bottom: 2px solid transparent; background: none;
+      padding: 8px 4px; font-size: 13px; font-weight: 700; color: #5f6672; cursor: pointer;
+    }
+    .vb-legal-tabs button[aria-selected="true"] { color: #3258C4; border-bottom-color: #3258C4; }
+    .vb-legal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 14px 20px 8px;
+      font-size: 13px;
+      line-height: 1.68;
+      color: #333a46;
+      overscroll-behavior: contain;
+    }
+    .vb-legal-body section { margin-bottom: 16px; }
+    .vb-legal-body h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 800; color: #17191e; }
+    .vb-legal-body p { margin: 0 0 6px; word-break: keep-all; }
+    .vb-legal-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 20px 16px; border-top: 1px solid #eceff4;
+      font-size: 11px; color: #5f6672;
+    }
+    .vb-legal-primary {
+      border: 0; border-radius: 12px; padding: 10px 18px;
+      background: #3258C4; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .vb-legal-primary:disabled { background: #b8c4dd; cursor: not-allowed; }
+    .vb-legal-ghost {
+      border: 1px solid #dfe3ea; border-radius: 12px; padding: 9px 16px;
+      background: #fff; color: #333a46; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .vb-legal-link {
+      border: 0; background: none; padding: 0; margin: 0;
+      color: #3258C4; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+    }
+    .vb-legal-table-wrap { overflow-x: auto; margin: 8px 0 4px; }
+    .vb-legal-table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 11.5px; }
+    .vb-legal-table th, .vb-legal-table td { border: 1px solid #e3e7ee; padding: 6px 8px; text-align: left; vertical-align: top; }
+    .vb-legal-table th { background: #f5f7fb; font-weight: 800; white-space: nowrap; }
+    .vb-consent-body { padding-top: 8px; }
+    .vb-consent-lead { margin: 0 0 12px; color: #333a46; }
+    .vb-consent-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; font-weight: 600; }
+    .vb-consent-row input { margin-top: 2px; width: 16px; height: 16px; accent-color: #3258C4; }
+    .vb-consent-age { margin: 8px 0 4px; padding: 10px 12px; border: 1px solid #e3e7ee; border-radius: 12px; }
+    .vb-consent-age legend { padding: 0 4px; font-size: 12px; font-weight: 800; color: #17191e; }
+    .vb-consent-age label { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-weight: 600; }
+    .vb-consent-age input { accent-color: #3258C4; }
+    .vb-consent-guardian { margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: #f6f8fc; border: 1px solid #dfe6f4; }
+    .vb-consent-field { display: block; margin: 4px 0 2px; font-size: 11.5px; font-weight: 700; color: #5f6672; }
+    .vb-consent-guardian input[type="text"] {
+      width: 100%; margin-top: 4px; padding: 8px 10px;
+      border: 1px solid #d7dce6; border-radius: 10px; font-size: 13px; color: #17191e; background: #fff;
+    }
+    .vb-consent-error { color: #C23D32; font-size: 12px; font-weight: 700; margin: 8px 0 0; }
+    .vb-legal-links {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 6px 0 0; font-size: 11.5px; color: #5f6672;
+    }
+    .vb-legal-links button {
+      border: 0; background: none; padding: 0; color: #5f6672;
+      font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+    }
+    .vb-legal-links button:hover { color: #3258C4; }
+    .vb-legal-links .vb-legal-note { flex-basis: 100%; font-size: 11px; color: #6b7280; }
+    @media (max-width: 480px) {
+      .vb-legal-dialog { max-height: 92vh; border-radius: 14px; }
+      .vb-legal-head { padding: 14px 14px 10px; }
+      .vb-legal-body { padding: 12px 14px 6px; }
+      .vb-legal-foot { padding: 10px 14px 14px; flex-wrap: wrap; }
+    }
+    @media (display-mode: standalone) {
+      .vb-legal-overlay { padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+    }
+    /* @vb-shared-css:legal-ui:end */
   </style>
 </head>
 <body>
   <main>
     <h1>VocaBridge</h1>
-    <p class="lead">토익 어휘·문법 학습. Google 계정으로 바로 시작할 수 있습니다.</p>
-    <div id="vb-root-inapp" class="inapp" role="status" hidden>
-      <strong>앱 안 화면에서는 Google 로그인이 막힐 수 있어요</strong>
-      <span>카카오톡 등 앱 안 화면에서는 오른쪽 위 메뉴(<b>⋮</b> 또는 <b>⋯</b>)에서 <b>다른 브라우저로 열기</b>(Safari · Chrome)를 눌러 열어 주세요.</span><br />
-      <button id="vb-root-copy-url" type="button">현재 링크 복사</button>
+    <p class="lead">Google 계정으로 로그인하면 선생님·학생 화면으로 자동으로 이동합니다.</p>
+
+    <div id="vb-root-inapp" class="vb-inapp-banner" role="status" hidden>
+      <div class="vb-inapp-banner-title">앱 안 화면에서는 Google 로그인이 막힐 수 있어요</div>
+      <div><b id="vb-root-inapp-name">카카오톡</b> 등 앱 안에서는 오른쪽 위 메뉴(<b>⋮</b> 또는 <b>⋯</b>)에서 <b>다른 브라우저로 열기</b>(Safari · Chrome)를 눌러 열어 주세요.</div>
+      <div class="vb-inapp-banner-actions">
+        <button id="btn-copy-current-url" type="button" class="vb-inapp-copy-btn">현재 링크 복사</button>
+      </div>
     </div>
-    <a class="card" href="student/"><img src="student/icon-192.png" alt="" /><div><b>학생으로 시작</b><span>오늘의 학습 · 단어 · 문법 · 받은 시험</span></div><i>→</i></a>
-    <a class="card" href="tutor/"><img src="tutor/icon-192.png" alt="" /><div><b>선생님으로 시작</b><span>단어장 · 출제 · 결과 분석 · 학생 초대</span></div><i>→</i></a>
-    <p style="text-align:center;font-size:12px;"><a href="legal/" style="color:inherit;text-decoration:underline;">이용약관 · 개인정보처리방침</a></p>
-    <footer>VocaBridge v11.5.1</footer>
+
+    <div id="vb-root-invite" class="vb-inapp-banner vb-root-invite" role="status" hidden>
+      <div class="vb-inapp-banner-title">선생님 초대가 도착했어요</div>
+      <div>Google로 로그인하면 선생님 반에 바로 연결됩니다. <b id="vb-root-invite-code"></b></div>
+    </div>
+
+    <div class="login-card">
+      <div class="vb-oauth-grid vb-oauth-single" role="group" aria-label="Google 계정으로 로그인">
+        <button id="btn-oauth-google" type="button" data-oauth-provider="google" class="vb-oauth-btn vb-oauth-google">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span class="vb-oauth-label">Google로 계속하기</span>
+        </button>
+      </div>
+      <p class="vb-oauth-note">처음이면 계정이 자동으로 만들어집니다. 선생님으로 승인된 이메일은 선생님 화면으로, 그 외 계정은 학생 화면으로 이동합니다.</p>
+      <p class="vb-root-age-note">만 14세 미만은 법정대리인의 동의가 필요합니다.</p>
+      <p id="vb-root-status" class="vb-root-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="vb-root-links">
+      <a href="legal/">이용약관 · 개인정보처리방침</a>
+    </div>
+    <footer>VocaBridge v11.6.0</footer>
   </main>
+
   <script>
-    (function () {
-      var ua = (navigator && navigator.userAgent) || '';
-      if (/KAKAOTALK|NAVER\(inapp|\bNAVER\b|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|Snapchat|TikTok|BytedanceWebview|;\s*wv\)/i.test(ua)) {
-        var box = document.getElementById('vb-root-inapp');
-        if (box) box.hidden = false;
+    /* @vb-shared:social-auth:begin */
+    // VocaBridge v10.2 — Google · 카카오 소셜 로그인 (Supabase Auth /authorize + PKCE)
+    // 단일 원본: 수정 후 `npm run sync` 로 tutor/student index.html 에 주입된다.
+    // - 토큰을 URL(#access_token)에 싣지 않도록 PKCE(code + code_verifier) 흐름을 쓴다.
+    // - crypto.subtle 이 없는 환경(비보안 컨텍스트)에서는 Supabase 기본(implicit) 흐름으로 자동 대체한다.
+    // - DOM/전역 state 에 의존하지 않는 순수 함수만 둔다 (테스트: tests/unit/v102_social_auth.test.mjs).
+
+    const VB_OAUTH_PROVIDERS = ['google', 'kakao'];
+    const VB_OAUTH_PKCE_KEY = 'vb_oauth_pkce_v1';
+    const VB_OAUTH_PKCE_TTL_MS = 10 * 60 * 1000;
+
+    function vbOAuthProviderLabel(provider) {
+      return provider === 'kakao' ? '카카오' : provider === 'google' ? 'Google' : String(provider || '');
+    }
+
+    function vbB64Url(bytes) {
+      const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      let bin = '';
+      for (let i = 0; i < arr.length; i += 1) bin += String.fromCharCode(arr[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    /** RFC 7636 code_verifier (43자, base64url). */
+    function vbPkceVerifier(cryptoObj) {
+      const bytes = new Uint8Array(32);
+      cryptoObj.getRandomValues(bytes);
+      return vbB64Url(bytes);
+    }
+
+    /** S256 code_challenge. crypto.subtle 이 없으면 null (호출 측에서 implicit 흐름으로 대체). */
+    async function vbPkceChallenge(verifier, cryptoObj) {
+      if (!cryptoObj || !cryptoObj.subtle || typeof cryptoObj.subtle.digest !== 'function') return null;
+      const digest = await cryptoObj.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+      return vbB64Url(new Uint8Array(digest));
+    }
+
+    function vbNormalizeAuthBase(url) {
+      const u = String(url || '').trim().replace(/\/+$/, '');
+      return /^https:\/\/[^\s/]+/.test(u) ? u : '';
+    }
+
+    /** 로그인 후 돌아올 주소: 현재 앱 경로(쿼리·해시 제외). Supabase Redirect URLs 에 등록해야 한다. */
+    function vbOAuthRedirectTo(loc) {
+      return String(loc.origin || '') + String(loc.pathname || '/');
+    }
+
+    function vbBuildAuthorizeUrl({ baseUrl, provider, redirectTo, codeChallenge }) {
+      const base = vbNormalizeAuthBase(baseUrl);
+      if (!base) throw new Error('INVALID_AUTH_URL');
+      if (!VB_OAUTH_PROVIDERS.includes(provider)) throw new Error('UNSUPPORTED_PROVIDER');
+      const qs = new URLSearchParams({ provider, redirect_to: String(redirectTo || '') });
+      if (codeChallenge) {
+        qs.set('code_challenge', codeChallenge);
+        qs.set('code_challenge_method', 's256');
       }
-      var btn = document.getElementById('vb-root-copy-url');
-      if (btn) {
-        btn.addEventListener('click', function () {
+      return `${base}/auth/v1/authorize?${qs.toString()}`;
+    }
+
+    /**
+     * 로그인 페이지에서 돌아왔을 때 주소를 해석한다.
+     * @returns {{kind:'none'}|{kind:'error',error:string,description:string}|{kind:'code',code:string}|{kind:'token',accessToken:string,refreshToken:string,expiresIn:number}}
+     */
+    function vbParseOAuthReturn(search, hash) {
+      const sp = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+      const hp = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+      const err = sp.get('error') || hp.get('error') || sp.get('error_code') || hp.get('error_code');
+      const desc = sp.get('error_description') || hp.get('error_description') || '';
+      if (err || desc) return { kind: 'error', error: String(err || ''), description: String(desc || err || '') };
+      const accessToken = hp.get('access_token');
+      if (accessToken) {
+        return {
+          kind: 'token',
+          accessToken,
+          refreshToken: hp.get('refresh_token') || '',
+          expiresIn: parseInt(hp.get('expires_in') || '3600', 10) || 3600
+        };
+      }
+      const code = sp.get('code');
+      if (code && /^[\w.~-]{8,512}$/.test(code)) return { kind: 'code', code };
+      return { kind: 'none' };
+    }
+
+    /** 소셜 로그인 관련 쿼리/해시만 지운 주소 (초대 코드 ?invite= 등 다른 값은 유지). */
+    function vbStripOAuthParams(loc) {
+      const sp = new URLSearchParams(String(loc.search || '').replace(/^\?/, ''));
+      ['code', 'state', 'error', 'error_code', 'error_description', 'provider_token', 'provider_refresh_token'].forEach((k) => sp.delete(k));
+      const hp = new URLSearchParams(String(loc.hash || '').replace(/^#/, ''));
+      const hashIsOAuth = ['access_token', 'refresh_token', 'error', 'error_description'].some((k) => hp.has(k));
+      const q = sp.toString();
+      return String(loc.pathname || '/') + (q ? `?${q}` : '') + (hashIsOAuth ? '' : String(loc.hash || ''));
+    }
+
+    function vbOAuthErrorMessage(description, provider) {
+      const d = String(description || '');
+      const who = vbOAuthProviderLabel(provider) || '소셜';
+      if (/disallowed_useragent|useragent/i.test(d)) return '카카오톡 등 앱 안 화면에서는 Google 로그인이 제한돼요. 오른쪽 위 메뉴(⋮ 또는 ⋯)에서 다른 브라우저(Safari·Chrome)로 열어 주세요.';
+      if (/not enabled|unsupported provider|provider is not/i.test(d)) return `${who} 로그인이 아직 준비되지 않았어요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.`;
+      if (/KOE205|account_email/i.test(d)) return '카카오 계정의 이메일 동의 설정 확인이 필요해요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.';
+      if (/KOE006|redirect/i.test(d)) return '로그인 연결 주소 설정 확인이 필요해요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.';
+      if (/access_denied|cancel|denied/i.test(d)) return `${who} 로그인을 취소했어요.`;
+      if (/flow.?state|expired|code verifier|invalid.*code/i.test(d)) return '로그인 유효 시간이 지났어요. 다시 한 번 눌러 주세요.';
+      return '로그인 설정 확인이 필요해요. 잠시 후 다시 시도하거나 관리자에게 알려 주세요.';
+    }
+
+    /** 카카오톡·네이버·인스타·라인 등 인앱 웹뷰(Google OAuth 403 차단 대상) 감지 */
+    function vbIsInAppBrowser(ua) {
+      const s = String(ua || '');
+      if (!s) return false;
+      return /KAKAOTALK|NAVER\(inapp|\bNAVER\b|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|Snapchat|TikTok|BytedanceWebview|;\s*wv\)/i.test(s);
+    }
+
+    /** 감지된 인앱 브라우저의 친숙한 한국어 이름 */
+    function vbInAppBrowserLabel(ua) {
+      const s = String(ua || '');
+      if (/KAKAOTALK/i.test(s)) return '카카오톡';
+      if (/NAVER\(inapp|\bNAVER\b/i.test(s)) return '네이버 앱';
+      if (/Instagram/i.test(s)) return '인스타그램';
+      if (/FBAN|FBAV|FB_IAB/i.test(s)) return '페이스북';
+      if (/Line\//i.test(s)) return '라인(LINE)';
+      if (/DaumApps/i.test(s)) return '다음 앱';
+      if (/everytimeApp/i.test(s)) return '에브리타임';
+      return '앱 안 브라우저';
+    }
+
+    /**
+     * 초대코드 입력 정규화:
+     * - 전체 초대 링크(?invite=...) 또는 카톡 초대 문구 전체를 붙여넣어도 코드만 추출
+     * - 공백·하이픈·구분 기호 제거 후 대문자 영숫자로 변환
+     */
+    function vbNormalizeInviteCode(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const cleanToken = (v) => String(v || '').replace(/[\s\-_]+/g, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      const qMatch = s.match(/[?&]invite=([A-Za-z0-9\-_%]+)/i);
+      if (qMatch) {
+        let decoded = qMatch[1];
+        try { decoded = decodeURIComponent(decoded); } catch (e) {}
+        const fromUrl = cleanToken(decoded);
+        if (fromUrl) return fromUrl.slice(0, 16);
+      }
+      const labelMatch = s.match(/초대\s*코드\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9\- ]{5,24})/i);
+      if (labelMatch) {
+        const fromLabel = cleanToken(labelMatch[1]);
+        if (fromLabel.length >= 6) return fromLabel.slice(0, 16);
+      }
+      if (/https?:\/\/|\s/.test(s)) {
+        const strippedUrls = s.replace(/https?:\/\/\S+/gi, ' ');
+        const hex12 = strippedUrls.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9]{4}[- ]?[A-Za-z0-9]{4}[- ]?[A-Za-z0-9]{4})(?![A-Za-z0-9])/);
+        if (hex12) return cleanToken(hex12[1]).slice(0, 16);
+      }
+      return cleanToken(s).slice(0, 16);
+    }
+
+    /** 선생님 → 학생 전달용 원클릭 초대 링크 및 안내 문구 생성 */
+    function vbBuildStudentInviteLink(currentHref, inviteCode) {
+      const code = vbNormalizeInviteCode(inviteCode);
+      const base = String(currentHref || '').replace(/\/(tutor|student)\/.*$/, '/student/').replace(/[?#].*$/, '');
+      const stuUrl = /\/student\/$/.test(base) ? base : `${base.replace(/\/+$/, '')}/student/`;
+      return code ? `${stuUrl}?invite=${encodeURIComponent(code)}` : stuUrl;
+    }
+
+    function vbFormatStudentInviteMessage({ studentName, inviteCode, link }) {
+      const name = String(studentName || '학생').trim() || '학생';
+      const code = vbNormalizeInviteCode(inviteCode);
+      return `[VocaBridge] ${name} 학생 초대\n바로 연결 링크: ${link}\n12자리 초대코드: ${code}`;
+    }
+
+    /** PKCE 코드를 세션으로 교환한다. 실패 시 Error(message=서버 설명). */
+    async function vbExchangeOAuthCode({ fetchFn, baseUrl, anonKey, code, verifier }) {
+      const base = vbNormalizeAuthBase(baseUrl);
+      if (!base || !anonKey || !code || !verifier) throw new Error('missing code verifier');
+      const res = await fetchFn(`${base}/auth/v1/token?grant_type=pkce`, {
+        method: 'POST',
+        headers: { apikey: anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ auth_code: code, code_verifier: verifier })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.access_token) {
+        throw new Error(data.error_description || data.msg || data.message || data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    /** 카카오는 이메일이 없을 수 있다 → 닉네임·이름 순으로 표시 이름을 고른다. */
+    function vbOAuthDisplayName(user) {
+      const u = user || {};
+      const m = u.user_metadata || {};
+      return String(u.email || m.email || m.full_name || m.name || m.nickname || m.preferred_username || m.user_name || '소셜 계정').slice(0, 80);
+    }
+
+    function vbOAuthProviderOf(user) {
+      const u = user || {};
+      return String((u.app_metadata && u.app_metadata.provider) || '').toLowerCase();
+    }
+
+    /** 토큰 응답(+사용자) → state.cloudSync 에 합칠 값. */
+    function vbSessionFromAuth({ baseUrl, anonKey, tokens, user, now }) {
+      const t = tokens || {};
+      return {
+        url: vbNormalizeAuthBase(baseUrl),
+        anonKey,
+        email: vbOAuthDisplayName(user),
+        userId: String((user && user.id) || ''),
+        authProvider: vbOAuthProviderOf(user) || '',
+        accessToken: t.access_token || t.accessToken || '',
+        refreshToken: t.refresh_token || t.refreshToken || '',
+        expiresAt: (now || Date.now()) + ((parseInt(t.expires_in || t.expiresIn || 3600, 10) || 3600) * 1000)
+      };
+    }
+
+    function vbPkceRecordValid(rec, now) {
+      return Boolean(
+        rec && typeof rec.verifier === 'string' && rec.verifier.length >= 43 &&
+        VB_OAUTH_PROVIDERS.includes(rec.provider) &&
+        (now || Date.now()) - Number(rec.createdAt || 0) < VB_OAUTH_PKCE_TTL_MS
+      );
+    }
+
+    /** v10.3: 로그인 상태 카드에 보여 줄 값. 로그인 안 했으면 authed=false. */
+    function vbAccountCardModel(cfg) {
+      const c = cfg || {};
+      const authed = Boolean(c.email && c.accessToken);
+      const name = String(c.email || '');
+      const p = String(c.authProvider || '').toLowerCase();
+      const via = p === 'google' ? 'Google 계정' : p === 'kakao' ? '카카오 계정' : '이메일 계정';
+      const roleText = c.role === 'tutor' ? '교사' : c.role === 'student' ? '학생' : '';
+      return {
+        authed,
+        name,
+        initial: (name.trim()[0] || '?').toUpperCase(),
+        provider: p === 'google' || p === 'kakao' ? p : 'email',
+        sub: [via, roleText].filter(Boolean).join(' · ')
+      };
+    }
+    /* @vb-shared:social-auth:end */
+    /* @vb-shared:login-role:begin */
+    // VocaBridge v11.6 — 통합 로그인 후 자동 모드 분기 · 선생님 이메일 화이트리스트 가드 (단일 원본)
+    // 단일 원본: 수정 후 `npm run sync` 로 tutor · student · 루트 index.html 에 주입된다.
+    //  - 로그인 완료 시 Supabase RPC resolve_login_role() 이 서버에서 profiles.role 을 확정한다.
+    //    (approved_tutor_emails 에 있는 이메일 → tutor, 그 외 → student)
+    //  - 클라이언트는 서버가 돌려준 role 로만 화면을 정한다. 허가되지 않은 계정에 tutor 권한을 주지 않는다.
+    //  - DOM/전역 state 에 의존하지 않는 순수 함수 + localStorage/fetch 헬퍼만 둔다.
+
+    const VB_ROLE_STORAGE_KEYS = { student: 'vocabridge_student_v2', tutor: 'vocabridge_tutor_v2' };
+    const VB_ROLE_DEFAULT_SUPABASE_URL = 'https://hvhnapepzrtnpxwvbmat.supabase.co';
+    const VB_ROLE_DEFAULT_SUPABASE_KEY = 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC';
+
+    function vbRoleNormalize(role) {
+      return role === 'tutor' ? 'tutor' : 'student';
+    }
+
+    /** 역할별 기본 화면 경로 */
+    function vbRoleHomePath(role) {
+      return vbRoleNormalize(role) === 'tutor' ? '/tutor/' : '/student/';
+    }
+
+    /**
+     * 로그인 완료 후 이동할 주소.
+     * - tutor: /tutor/
+     * - student: /student/  (+ 초대 코드 ?invite=CODE, 또는 원래 쿼리 ?room=... 를 그대로 넘긴다)
+     */
+    function vbRoleDestination(role, opts) {
+      const o = opts || {};
+      if (vbRoleNormalize(role) === 'tutor') return '/tutor/';
+      const invite = typeof vbNormalizeInviteCode === 'function'
+        ? vbNormalizeInviteCode(o.invite || '')
+        : String(o.invite || '').trim().toUpperCase();
+      if (invite) return `/student/?invite=${encodeURIComponent(invite)}`;
+      const extra = String(o.search || '').trim();
+      if (extra && extra !== '?') {
+        const qs = extra.startsWith('?') ? extra : `?${extra}`;
+        return `/student/${qs}`;
+      }
+      return '/student/';
+    }
+
+    /** resolve_login_role() RPC 결과(jsonb 또는 배열) → 'tutor' | 'student'. 알 수 없으면 student(안전). */
+    function vbRoleFromRpcPayload(data) {
+      const row = Array.isArray(data) ? data[0] : data;
+      return row && row.role === 'tutor' ? 'tutor' : 'student';
+    }
+
+    /** OAuth 복귀 주소에서 로그인 관련 파라미터만 지운 나머지 쿼리(초대 코드·방 코드 보존). */
+    function vbRoleExtraSearch(search) {
+      const sp = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+      ['code', 'state', 'error', 'error_code', 'error_description', 'provider_token', 'provider_refresh_token'].forEach((k) => sp.delete(k));
+      const q = sp.toString();
+      return q ? `?${q}` : '';
+    }
+
+    /** 해당 역할 앱의 저장 상태에서 cloudSync(로그인 세션)만 읽는다. */
+    function vbRoleReadCloudSync(role) {
+      try {
+        const raw = localStorage.getItem(VB_ROLE_STORAGE_KEYS[vbRoleNormalize(role)]);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        return (obj && obj.cloudSync) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /**
+     * 로그인 세션을 해당 역할 앱의 저장 상태(cloudSync)에 합친다.
+     * 앱은 다음 로드 때 이 cloudSync 로 로그인 상태를 인식한다(기존 학습 데이터는 유지).
+     */
+    function vbRoleMergeSession(role, session) {
+      try {
+        const key = VB_ROLE_STORAGE_KEYS[vbRoleNormalize(role)];
+        let obj = {};
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) obj = JSON.parse(raw) || {};
+        } catch (e) {
+          obj = {};
+        }
+        obj.cloudSync = Object.assign({}, obj.cloudSync || {}, session || {});
+        localStorage.setItem(key, JSON.stringify(obj));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /** 해당 역할 앱의 로그인 토큰만 지운다(학습 데이터는 유지). */
+    function vbRoleClearAuth(role) {
+      try {
+        const key = VB_ROLE_STORAGE_KEYS[vbRoleNormalize(role)];
+        const raw = localStorage.getItem(key);
+        if (!raw) return false;
+        const obj = JSON.parse(raw) || {};
+        if (!obj.cloudSync) return false;
+        ['authProvider', 'role', 'accessToken', 'refreshToken', 'expiresAt', 'userId'].forEach((k) => delete obj.cloudSync[k]);
+        localStorage.setItem(key, JSON.stringify(obj));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /** resolve_login_role RPC 호출. */
+    async function vbRolePostResolveRpc(url, key, accessToken) {
+      const res = await fetch(`${String(url).replace(/\/+$/, '')}/rest/v1/rpc/resolve_login_role`, {
+        method: 'POST',
+        headers: { apikey: key, Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    /**
+     * 저장된 세션으로 서버 역할을 확인한다.
+     * 토큰이 만료돼 401/403 이면 refresh token 으로 한 번 갱신을 시도한다.
+     * @returns {Promise<{ok:boolean, role:'tutor'|'student', status:number, session:object|null, data:any}>}
+     */
+    async function vbRoleResolveSession(cfg) {
+      const c = cfg || {};
+      if (!c.url || !c.anonKey || !c.accessToken) {
+        return { ok: false, role: 'student', status: 0, session: null, data: null };
+      }
+      let accessToken = c.accessToken;
+      let session = null;
+      let r;
+      try {
+        r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+      } catch (e) {
+        return { ok: false, role: 'student', status: 0, session: null, data: null };
+      }
+      if ((r.status === 401 || r.status === 403) && c.refreshToken) {
+        try {
+          const res = await fetch(`${String(c.url).replace(/\/+$/, '')}/auth/v1/token?grant_type=refresh_token`, {
+            method: 'POST',
+            headers: { apikey: c.anonKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: c.refreshToken })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.access_token) {
+            accessToken = data.access_token;
+            session = {
+              accessToken: data.access_token,
+              refreshToken: data.refresh_token || c.refreshToken,
+              expiresAt: Date.now() + ((parseInt(data.expires_in || 3600, 10) || 3600) * 1000)
+            };
+            r = await vbRolePostResolveRpc(c.url, c.anonKey, accessToken);
+          }
+        } catch (e) {
+          // 갱신 실패 → 아래에서 원래 실패 결과를 그대로 돌려준다.
+        }
+      }
+      if (!r.ok) return { ok: false, role: 'student', status: r.status, session, data: r.data };
+      return { ok: true, role: vbRoleFromRpcPayload(r.data), status: r.status, session, data: r.data };
+    }
+    /* @vb-shared:login-role:end */
+    /* @vb-shared:legal-content:begin */
+    // VocaBridge v11.4 — 이용약관·개인정보처리방침 단일 원본 (앱 모달 + /legal/ 공개 페이지가 같이 쓴다)
+    // 단일 원본: 수정 후 `npm run sync` → tutor/student index.html 주입, `npm run build` → dist/legal/index.html 생성.
+    //
+    // 주의: 이 문서는 개발자가 작성한 상용 서비스 최소 셋이며, 법률 자문이 아니다.
+    //       출시 전 운영자 정보(상호·연락처)와 실제 위탁사 목록을 확인해야 한다.
+
+    const VB_LEGAL_SERVICE_NAME = 'VocaBridge';
+    const VB_LEGAL_TERMS_VERSION = '1.1';
+    const VB_LEGAL_PRIVACY_VERSION = '1.0';
+    const VB_LEGAL_EFFECTIVE_DATE = '2026-12-21';
+    // 운영자 연락처: 출시 전 운영자가 공개용 이메일을 정하면 이 값을 채운다.
+    // (개인 메일을 임의로 공개하지 않기 위해 비워 두고, 화면에는 '앱 공지' 안내를 보여 준다.)
+    const VB_LEGAL_CONTACT_EMAIL = '';
+    const VB_LEGAL_CONTACT_LABEL = 'VocaBridge 운영자';
+
+    const VB_LEGAL_TERMS_SECTIONS = [
+      {
+        title: '제1조 (목적)',
+        paragraphs: [
+          '이 약관은 VocaBridge(이하 "서비스")를 이용하는 선생님·학생(이하 "이용자")과 서비스 운영자(이하 "운영자") 사이의 서비스 이용 조건과 절차, 권리와 의무를 정하는 것을 목적으로 합니다.'
+        ]
+      },
+      {
+        title: '제2조 (서비스의 내용과 요금)',
+        paragraphs: [
+          '서비스는 토익(TOEIC) 어휘·문법 학습, 시험 출제와 응시, 학습 기록과 결과 리포트 기능을 제공합니다.',
+          '서비스는 현재 모든 기능을 무료로 제공합니다. 유료 요금제·구독·인앱 결제는 없으며, 학생 수 제한이나 유료 전환을 요구하지 않습니다.',
+          '서비스의 일부 기능은 인터넷 연결 없이 기기에서만 동작할 수 있으며, 이 경우 기록은 이용자의 기기에 저장됩니다.'
+        ]
+      },
+      {
+        title: '제3조 (계정)',
+        paragraphs: [
+          '이용자는 Google 계정으로 로그인하여 서비스를 이용합니다. 계정은 이용자 본인이 관리하며, 계정 정보를 타인에게 양도하거나 공유해서는 안 됩니다.',
+          '만 14세 미만인 이용자는 법정대리인(보호자)의 동의를 받은 뒤 서비스를 이용해야 하며, 서비스는 가입·온보딩 과정에서 동의 여부를 확인합니다.',
+          '선생님 역할은 운영자가 승인한 이메일 계정에만 부여되며, 이용자가 직접 신청하거나 권한을 바꿀 수 없습니다. 승인되지 않은 계정은 학생 화면으로 이용합니다. 학생을 초대하려면 학생의 동의를 받아야 합니다.'
+        ]
+      },
+      {
+        title: '제4조 (서비스의 변경 및 중단)',
+        paragraphs: [
+          '운영자는 서비스의 내용을 변경하거나 중단할 수 있으며, 중요한 변경은 앱 안 공지 또는 서비스 화면을 통해 사전에 알립니다.',
+          '무료로 제공되는 서비스의 특성상 기능·화면·학습 데이터 구성은 학습 효과를 높이기 위해 수시로 바뀔 수 있습니다.'
+        ]
+      },
+      {
+        title: '제5조 (이용자의 의무와 금지행위)',
+        paragraphs: [
+          '이용자는 다음 행위를 해서는 안 됩니다. ① 타인의 계정을 도용하거나 타인인 것처럼 시험에 응시하는 행위 ② 시험 결과·점수·제출 기록을 위조하거나 조작하는 행위 ③ 서비스의 접근 제어를 우회하거나 다른 이용자의 학습 기록에 접근하는 행위 ④ 자동화된 수단으로 대량 요청을 보내 서비스 운영을 방해하는 행위 ⑤ 타인의 저작권을 침해하는 교재·자료를 업로드하는 행위',
+          '이용자가 위 의무를 위반하여 운영자나 제3자에게 손해가 발생한 경우, 이용자는 그 손해를 배상할 책임이 있습니다.'
+        ]
+      },
+      {
+        title: '제6조 (학습 데이터와 지식재산권)',
+        paragraphs: [
+          '이용자가 작성한 학습 기록·시험 답안의 내용은 이용자에게 귀속됩니다. 운영자는 서비스 제공과 개선을 위한 범위에서만 이를 처리합니다.',
+          '서비스의 화면·문항·어휘 데이터·코드에 대한 권리는 운영자 또는 정당한 권리자에게 있습니다. 이용자는 이를 무단으로 복제·배포·판매할 수 없습니다.',
+          '학생이 시험을 제출하면 학습량 요약(학습한 단어 수, 복습 대기 수, 문법 단원별 정답 수 등 숫자 정보)이 담당 선생님에게 함께 전달됩니다.'
+        ]
+      },
+      {
+        title: '제7조 (책임의 제한)',
+        paragraphs: [
+          '서비스는 학습을 돕는 도구이며, 특정 점수나 합격을 보장하지 않습니다.',
+          '천재지변, 통신 장애, 이용자의 기기·브라우저 설정, 외부 클라우드 서비스의 장애 등 운영자의 합리적 통제를 벗어난 사유로 발생한 손해에 대해서는 책임을 지지 않습니다.',
+          '무료로 제공되는 서비스에 대하여 운영자는 법령이 허용하는 범위에서 책임을 제한합니다.'
+        ]
+      },
+      {
+        title: '제8조 (개인정보 보호)',
+        paragraphs: [
+          '운영자는 이용자의 개인정보를 개인정보처리방침에 따라 처리합니다. 개인정보처리방침은 이 약관의 일부를 이룹니다.'
+        ]
+      },
+      {
+        title: '제9조 (준거법 및 분쟁 해결)',
+        paragraphs: [
+          '이 약관은 대한민국 법령에 따라 해석됩니다. 서비스 이용과 관련한 분쟁은 상호 협의로 해결하고, 협의가 되지 않으면 민사소송법상 관할 법원에 제기합니다.'
+        ]
+      },
+      {
+        title: '부칙',
+        paragraphs: [`이 약관은 ${VB_LEGAL_EFFECTIVE_DATE}부터 시행합니다. (약관 버전 ${VB_LEGAL_TERMS_VERSION})`]
+      }
+    ];
+
+    const VB_LEGAL_CROSS_BORDER = [
+      ['Supabase Inc.', '미국·싱가포르 등 (AWS 리전)', '계정 식별자, 학생 이름·목표·메모, 출제 시험, 응시 답안·점수, 학습 기록', '로그인·데이터베이스·파일 저장(클라우드 서버 운영)', 'HTTPS(API) 전송, 회원 탈퇴 시 파기'],
+      ['Vercel Inc.', '미국', '접속 IP, 브라우저·기기 정보, 접속 시각', '웹 앱 호스팅과 콘텐츠 전송(CDN)', 'HTTPS 전송, 운영 로그 최대 30일'],
+      ['Google LLC', '미국', 'Google 계정 이메일·이름·프로필 사진 주소', 'Google 계정 로그인(OAuth 인증)', '로그인 시 인증 정보만 전송'],
+      ['Hugging Face Inc.', '미국', '발음 합성을 요청한 영어 단어·문장 텍스트', '영어 발음 음성 합성(TTS)', '요청 시 전송, 응답 후 보관하지 않음'],
+      ['Microsoft Azure (음성 합성 사용 시)', '미국 등 Azure 리전', '발음 합성을 요청한 영어 텍스트', '클라우드 음성 합성(TTS) 대체 경로', '요청 시 전송, 서비스 설정에 따라 처리'],
+      ['jsDelivr · unpkg (CDN)', '전 세계 CDN 거점', '접속 IP, 브라우저 정보', '화면 라이브러리·글꼴 파일 배포', 'HTTPS 전송, 접속 로그는 CDN 정책에 따름'],
+      ['PeerJS (0.peerjs.com)', '미국', '실시간 방 연결용 IP·연결 메타데이터', '실시간 수업 방(P2P) 연결 중계', '연결 설정에만 사용, 학습 내용은 기기 간 암호화 전송']
+    ];
+
+    const VB_LEGAL_PRIVACY_SECTIONS = [
+      {
+        title: '1. 총칙',
+        paragraphs: [
+          `${VB_LEGAL_SERVICE_NAME}(이하 "서비스")는 이용자의 개인정보를 소중히 다루며, 「개인정보 보호법」 등 관련 법령을 준수합니다. 이 방침은 서비스가 어떤 정보를 어떤 목적으로 처리하고, 어디에 보관하며, 이용자가 어떤 권리를 갖는지 설명합니다. (버전 ${VB_LEGAL_PRIVACY_VERSION}, 시행일 ${VB_LEGAL_EFFECTIVE_DATE})`
+        ]
+      },
+      {
+        title: '2. 처리하는 개인정보 항목',
+        paragraphs: [
+          '① 로그인 정보: Google 계정 이메일, 이름(표시 이름), 프로필 사진 주소, 계정 고유 식별자.',
+          '② 서비스 이용 정보: 선생님이 등록한 학생 이름·목표 점수·메모, 출제한 시험과 문항, 학생의 응시 답안·정오답·점수·응답 시간·학습량 요약, 학습 진도와 복습 일정.',
+          '③ 기기 저장 정보: 브라우저 localStorage에 저장되는 학습 기록·설정값. 로그인하지 않으면 이 기록은 기기 밖으로 전송되지 않습니다.',
+          '④ 자동 수집 정보: 접속 IP, 브라우저·기기 종류, 접속 시각, 오류 기록. 서비스 운영과 보안을 위해서만 사용합니다.',
+          '서비스는 주민등록번호, 여권번호, 계좌번호, 신용카드 정보, 위치 정보, 연락처, 사진·음성 원본을 수집하지 않습니다.'
+        ]
+      },
+      {
+        title: '3. 개인정보의 처리 목적',
+        paragraphs: [
+          '① 회원 식별과 로그인, ② 시험 출제·응시·채점과 학습 리포트 제공, ③ 학습 기록의 기기 간 동기화, ④ 서비스 장애 대응과 보안 유지, ⑤ 법령상 의무 이행. 위 목적 이외로 이용하지 않으며, 목적이 바뀌면 사전에 알리고 동의를 받습니다.'
+        ]
+      },
+      {
+        title: '4. 보유 기간과 파기',
+        paragraphs: [
+          '회원 탈퇴를 요청하면 계정과 프로필, 연결된 학생 정보, 학습 기록을 지체 없이 파기합니다. 다만 선생님이 출제한 시험과 그 결과 기록은 선생님의 학습 관리 기록으로 남을 수 있으며, 이 경우 학생의 계정 식별자는 분리됩니다.',
+          '법령에서 보존을 요구하는 경우(예: 통신 사실 확인 자료)에는 해당 기간 동안 보관한 뒤 파기합니다.',
+          '전자적 파일은 복구할 수 없는 방법으로 삭제하고, 출력물은 분쇄합니다.'
+        ]
+      },
+      {
+        title: '5. 개인정보의 제3자 제공',
+        paragraphs: [
+          '서비스는 이용자의 개인정보를 제3자에게 판매하거나 제공하지 않습니다.',
+          '다만 학생이 시험을 제출하면 그 결과(점수·오답·학습량 요약)가 담당 선생님에게 전달됩니다. 이는 서비스의 본질적 기능이며, 학생은 선생님의 초대를 수락할 때 이를 확인합니다.',
+          '법령에 따라 수사기관 등이 적법하게 요구하는 경우에는 예외로 합니다.'
+        ]
+      },
+      {
+        title: '6. 개인정보 처리의 위탁 및 국외 이전',
+        paragraphs: [
+          '서비스는 클라우드 서버·호스팅·로그인·음성 합성을 위해 아래 사업자에게 개인정보 처리를 위탁하며, 이 과정에서 정보가 국외로 이전됩니다.',
+          '이전 방법: 정보통신망을 통한 암호화(HTTPS) 전송. 이전 시기: 서비스 이용 시점(로그인·저장·발음 듣기 등). 이전받는 자의 이용 목적: 아래 표의 목적에 한정. 보유 기간: 위탁 계약 종료 또는 회원 탈퇴 시까지.'
+        ],
+        table: true
+      },
+      {
+        title: '7. 이용자와 법정대리인의 권리',
+        paragraphs: [
+          '이용자는 언제든지 자신의 개인정보를 조회·정정하거나 처리 정지를 요청할 수 있습니다. 앱의 계정 화면에서 로그아웃·기기 기록 삭제가 가능하며, 계정 삭제(탈퇴)는 운영자 문의로 요청할 수 있습니다.',
+          '법정대리인은 만 14세 미만 아동의 개인정보 열람·정정·삭제·처리 정지를 요청할 수 있습니다.'
+        ]
+      },
+      {
+        title: '8. 만 14세 미만 아동의 개인정보',
+        paragraphs: [
+          '만 14세 미만 아동이 서비스를 이용하려면 법정대리인의 동의가 필요합니다. 서비스는 가입·온보딩 단계에서 ① 만 14세 미만 여부, ② 법정대리인 동의 여부를 확인하고 그 기록을 보관합니다.',
+          '법정대리인의 동의 없이 아동의 정보가 수집된 사실을 알게 되면 지체 없이 해당 정보를 파기합니다.'
+        ]
+      },
+      {
+        title: '9. 쿠키 및 로컬 저장소',
+        paragraphs: [
+          '서비스는 로그인 상태 유지와 학습 기록 저장을 위해 브라우저 localStorage·sessionStorage를 사용합니다. 이는 서버로 전송되는 쿠키가 아니며, 브라우저 설정에서 삭제할 수 있습니다. 삭제하면 기기에 저장된 학습 기록도 함께 사라집니다.'
+        ]
+      },
+      {
+        title: '10. 안전성 확보 조치',
+        paragraphs: [
+          '① 모든 통신은 HTTPS로 암호화합니다. ② 데이터베이스에는 행 수준 보안(RLS)을 적용해 선생님은 자기 학생의 기록만, 학생은 자기 기록만 볼 수 있습니다. ③ 교사 역할은 운영자가 승인한 이메일 화이트리스트로만 부여하고(로그인 시 서버가 역할을 확정), 변경 이력을 기록하며 클라이언트가 역할을 임의로 바꾸지 못하게 막습니다. ④ 실시간 방은 세션 토큰과 호스트 승인으로 보호하며, 시험 결과는 선생님 기기에서 다시 채점합니다. ⑤ 외부 스크립트는 무결성(SRI) 검증과 보안 헤더(CSP)로 보호합니다.'
+        ]
+      },
+      {
+        title: '11. 개인정보 보호책임자 및 문의',
+        paragraphs: [
+          `개인정보 보호책임자: ${VB_LEGAL_CONTACT_LABEL}. 개인정보 관련 문의·열람·삭제 요청은 앱 화면의 공지 또는 운영자에게 전달해 주시면 지체 없이 처리합니다.`,
+          '이용자는 개인정보 침해에 대한 신고·상담을 개인정보침해신고센터(privacy.kisa.or.kr, 국번 없이 118)에 요청할 수 있습니다.'
+        ]
+      },
+      {
+        title: '12. 방침의 변경',
+        paragraphs: [
+          '이 방침이 변경되면 시행 7일 전부터 앱 화면에 알립니다. 이용자에게 불리한 변경은 30일 전에 알리고, 필요한 경우 다시 동의를 받습니다.'
+        ]
+      }
+    ];
+
+    /** 문서 종류별 제목 */
+    function vbLegalTitle(kind) {
+      return kind === 'privacy' ? '개인정보처리방침' : '이용약관';
+    }
+
+    /** 문서 종류별 섹션 */
+    function vbLegalSections(kind) {
+      return kind === 'privacy' ? VB_LEGAL_PRIVACY_SECTIONS : VB_LEGAL_TERMS_SECTIONS;
+    }
+
+    function vbLegalEsc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /** 섹션 배열 → HTML (앱 모달과 공개 페이지가 같은 마크업을 쓴다) */
+    function vbLegalSectionsHtml(kind) {
+      const sections = vbLegalSections(kind);
+      const parts = sections.map((sec) => {
+        const paras = (sec.paragraphs || []).map((p) => `<p>${vbLegalEsc(p)}</p>`).join('');
+        let table = '';
+        if (sec.table) {
+          const head = '<tr><th scope="col">받는 자</th><th scope="col">이전 국가</th><th scope="col">이전 항목</th><th scope="col">이용 목적</th><th scope="col">보유·이전 방법</th></tr>';
+          const rows = VB_LEGAL_CROSS_BORDER.map((r) => `<tr>${r.map((c) => `<td>${vbLegalEsc(c)}</td>`).join('')}</tr>`).join('');
+          table = `<div class="vb-legal-table-wrap"><table class="vb-legal-table"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+        }
+        return `<section><h3>${vbLegalEsc(sec.title)}</h3>${paras}${table}</section>`;
+      });
+      return parts.join('');
+    }
+
+    /** 텍스트만 필요한 곳(테스트·메타 설명)용 */
+    function vbLegalPlainText(kind) {
+      const sections = vbLegalSections(kind);
+      return sections.map((sec) => `${sec.title}\n${(sec.paragraphs || []).join('\n')}`).join('\n\n');
+    }
+    /* @vb-shared:legal-content:end */
+    /* @vb-shared:legal-ui:begin */
+    // VocaBridge v11.4 — 약관 동의 · 법적 고지 UI (모달)
+    // 단일 원본: 수정 후 `npm run sync` 로 tutor/student index.html 에 주입된다.
+    //  - 로그인 전: 이용약관·개인정보처리방침 동의 + 만 14세 미만 법정대리인 동의를 받는다.
+    //  - 동의 결과는 기기(localStorage)에 남기고, 로그인 후 서버(user_consents)에도 기록한다.
+    //  - 문서 본문은 shared/legal-content.mjs 가 단일 원본이다.
+
+    const VB_LEGAL_CONSENT_KEY = 'vocabridge_legal_consent_v1';
+    const VB_LEGAL_CONSENT_TTL_DAYS = 365;
+
+    function vbLegalConsentStore() {
+      try {
+        if (typeof localStorage === 'undefined') return null;
+        return localStorage;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function vbLegalLoadConsent() {
+      const store = vbLegalConsentStore();
+      if (!store) return null;
+      try {
+        const raw = store.getItem(VB_LEGAL_CONSENT_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (!obj || typeof obj !== 'object') return null;
+        if (obj.termsVersion !== VB_LEGAL_TERMS_VERSION || obj.privacyVersion !== VB_LEGAL_PRIVACY_VERSION) return null;
+        if (obj.ageOver14 !== true && obj.guardianConsent !== true) return null;
+        if (!obj.agreedAt) return null;
+        return obj;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function vbLegalHasConsent() {
+      return Boolean(vbLegalLoadConsent());
+    }
+
+    function vbLegalSaveConsent(fields) {
+      const store = vbLegalConsentStore();
+      const now = Date.now();
+      const record = {
+        termsVersion: VB_LEGAL_TERMS_VERSION,
+        privacyVersion: VB_LEGAL_PRIVACY_VERSION,
+        ageOver14: fields && fields.ageOver14 === true,
+        guardianConsent: fields && fields.guardianConsent === true,
+        guardianName: String((fields && fields.guardianName) || '').slice(0, 40),
+        agreedAt: now,
+        agreedAtLabel: new Date(now).toISOString()
+      };
+      try { if (store) store.setItem(VB_LEGAL_CONSENT_KEY, JSON.stringify(record)); } catch (e) {}
+      return record;
+    }
+
+    function vbLegalMarkSynced(at) {
+      const store = vbLegalConsentStore();
+      const rec = vbLegalLoadConsent();
+      if (!store || !rec) return null;
+      const next = Object.assign({}, rec, { syncedAt: at || Date.now() });
+      try { store.setItem(VB_LEGAL_CONSENT_KEY, JSON.stringify(next)); } catch (e) {}
+      return next;
+    }
+
+    /** 동의 기록을 서버 user_consents 에 남긴다 (로그인 상태에서만). 실패해도 앱 사용은 막지 않는다. */
+    async function vbLegalSyncConsent(cfg) {
+      const conf = cfg || (typeof state !== 'undefined' && state && state.cloudSync ? state.cloudSync : null);
+      const rec = vbLegalLoadConsent();
+      if (!conf || !conf.url || !conf.accessToken || !rec) return { ok: false, skipped: true };
+      try {
+        const res = await fetch(`${String(conf.url).replace(/\/+$/, '')}/rest/v1/rpc/record_consent`, {
+          method: 'POST',
+          headers: { apikey: conf.anonKey || '', Authorization: `Bearer ${conf.accessToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            p_terms_version: rec.termsVersion,
+            p_privacy_version: rec.privacyVersion,
+            p_age_over_14: rec.ageOver14 === true,
+            p_guardian_consent: rec.guardianConsent === true,
+            p_guardian_name: rec.guardianName || null
+          })
+        });
+        if (!res.ok) return { ok: false, status: res.status };
+        const data = await res.json().catch(() => ({}));
+        vbLegalMarkSynced(Date.now());
+        return { ok: true, data };
+      } catch (e) {
+        return { ok: false, error: String(e && e.message) };
+      }
+    }
+
+    function vbLegalEsc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /** 앱에 심는 약관 모달 + 동의 게이트 마크업 */
+    function vbLegalRootHtml() {
+      return `
+        <div class="vb-legal-overlay" id="vb-legal-overlay" hidden>
+          <div class="vb-legal-dialog" role="dialog" aria-modal="true" aria-labelledby="vb-legal-title" tabindex="-1">
+            <div class="vb-legal-head">
+              <h2 id="vb-legal-title">이용약관</h2>
+              <button type="button" class="vb-legal-x" data-vb-legal-close aria-label="닫기">×</button>
+            </div>
+            <div class="vb-legal-tabs" role="tablist">
+              <button type="button" role="tab" data-vb-legal-tab="terms" aria-selected="true">이용약관</button>
+              <button type="button" role="tab" data-vb-legal-tab="privacy" aria-selected="false">개인정보처리방침</button>
+            </div>
+            <div class="vb-legal-body" id="vb-legal-body"></div>
+            <div class="vb-legal-foot">
+              <span>버전 약관 ${vbLegalEsc(VB_LEGAL_TERMS_VERSION)} · 개인정보 ${vbLegalEsc(VB_LEGAL_PRIVACY_VERSION)} · 시행 ${vbLegalEsc(VB_LEGAL_EFFECTIVE_DATE)}</span>
+              <button type="button" class="vb-legal-primary" data-vb-legal-close>확인</button>
+            </div>
+          </div>
+        </div>
+        <div class="vb-legal-overlay" id="vb-consent-overlay" hidden>
+          <div class="vb-legal-dialog" role="dialog" aria-modal="true" aria-labelledby="vb-consent-title" tabindex="-1">
+            <div class="vb-legal-head">
+              <h2 id="vb-consent-title">시작하기 전에 확인해 주세요</h2>
+              <button type="button" class="vb-legal-x" data-vb-consent-close aria-label="닫기">×</button>
+            </div>
+            <div class="vb-legal-body vb-consent-body">
+              <p class="vb-consent-lead">로그인하면 학습 기록이 계정에 저장되고, 선생님·학생 앱 사이에서 시험과 결과가 오갑니다. 아래 내용을 확인하고 동의해 주세요.</p>
+              <label class="vb-consent-row">
+                <input type="checkbox" id="vb-consent-terms" />
+                <span><b>(필수)</b> <button type="button" class="vb-legal-link" data-vb-legal="terms">이용약관</button> 및 <button type="button" class="vb-legal-link" data-vb-legal="privacy">개인정보처리방침</button>에 동의합니다.</span>
+              </label>
+              <fieldset class="vb-consent-age">
+                <legend>나이 확인 <b>(필수)</b></legend>
+                <label><input type="radio" name="vb-consent-age" value="over14" /> 만 14세 이상입니다.</label>
+                <label><input type="radio" name="vb-consent-age" value="under14" /> 만 14세 미만입니다.</label>
+              </fieldset>
+              <div class="vb-consent-guardian" id="vb-consent-guardian" hidden>
+                <label class="vb-consent-row">
+                  <input type="checkbox" id="vb-consent-guardian-agree" />
+                  <span><b>(필수)</b> 법정대리인(보호자)의 동의를 받았습니다.</span>
+                </label>
+                <label class="vb-consent-field" for="vb-consent-guardian-name">법정대리인 이름·관계 (예: 김보호 · 모)</label>
+                <input type="text" id="vb-consent-guardian-name" maxlength="40" autocomplete="off" placeholder="김보호 · 모" />
+              </div>
+              <p class="vb-consent-error" id="vb-consent-error" role="alert" hidden></p>
+            </div>
+            <div class="vb-legal-foot">
+              <button type="button" class="vb-legal-ghost" data-vb-consent-close>나중에</button>
+              <button type="button" class="vb-legal-primary" id="vb-consent-agree">동의하고 계속</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    let vbLegalUiState = { mounted: false, pending: null, doc: 'terms', legalReturnFocus: null, consentReturnFocus: null };
+
+    function vbLegalOverlayOpenId(id) {
+      const el = vbLegalEl(id);
+      return Boolean(el && !el.hidden);
+    }
+
+    function vbLegalFocusEl(el) {
+      try { if (el && typeof el.focus === 'function') el.focus(); } catch (e) {}
+    }
+
+    /** Esc 한 번에 최상단 약관·동의 창 하나만 닫는다. 닫았으면 true. */
+    function vbLegalEscapeCloseTop() {
+      if (vbLegalOverlayOpenId('vb-legal-overlay')) { vbLegalClose(); return true; }
+      if (vbLegalOverlayOpenId('vb-consent-overlay')) { vbLegalCloseConsent(); return true; }
+      return false;
+    }
+
+    function vbLegalIsMounted() {
+      return Boolean(vbLegalUiState.mounted);
+    }
+
+    function vbLegalEl(id) {
+      if (typeof document === 'undefined') return null;
+      return document.getElementById(id);
+    }
+
+    function vbLegalOpen(kind) {
+      const overlay = vbLegalEl('vb-legal-overlay');
+      if (!overlay) return;
+      if (overlay.hidden && typeof document !== 'undefined') vbLegalUiState.legalReturnFocus = document.activeElement;
+      const doc = kind === 'privacy' ? 'privacy' : 'terms';
+      vbLegalUiState.doc = doc;
+      const title = vbLegalEl('vb-legal-title');
+      if (title) title.textContent = vbLegalTitle(doc);
+      const body = vbLegalEl('vb-legal-body');
+      if (body) body.innerHTML = vbLegalSectionsHtml(doc);
+      overlay.querySelectorAll('[data-vb-legal-tab]').forEach((btn) => {
+        btn.setAttribute('aria-selected', btn.getAttribute('data-vb-legal-tab') === doc ? 'true' : 'false');
+      });
+      overlay.hidden = false;
+      overlay.classList.add('on');
+      vbLegalFocusEl(overlay.querySelector('.vb-legal-dialog'));
+    }
+
+    function vbLegalClose() {
+      const overlay = vbLegalEl('vb-legal-overlay');
+      if (!overlay || overlay.hidden) return;
+      overlay.hidden = true; overlay.classList.remove('on');
+      const back = vbLegalUiState.legalReturnFocus;
+      vbLegalUiState.legalReturnFocus = null;
+      if (back && (!document.contains || document.contains(back))) vbLegalFocusEl(back);
+    }
+
+    function vbLegalOpenConsent() {
+      const overlay = vbLegalEl('vb-consent-overlay');
+      if (!overlay) return;
+      if (overlay.hidden && typeof document !== 'undefined') vbLegalUiState.consentReturnFocus = document.activeElement;
+      overlay.hidden = false;
+      overlay.classList.add('on');
+      vbLegalRefreshConsentButton();
+      vbLegalFocusEl(overlay.querySelector('.vb-legal-dialog'));
+    }
+
+    function vbLegalCloseConsent() {
+      const overlay = vbLegalEl('vb-consent-overlay');
+      if (!overlay || overlay.hidden) return;
+      overlay.hidden = true; overlay.classList.remove('on');
+      const back = vbLegalUiState.consentReturnFocus;
+      vbLegalUiState.consentReturnFocus = null;
+      if (back && (!document.contains || document.contains(back))) vbLegalFocusEl(back);
+    }
+
+    function vbLegalConsentFormValid() {
+      const terms = vbLegalEl('vb-consent-terms');
+      const age = document.querySelector ? document.querySelector('input[name="vb-consent-age"]:checked') : null;
+      if (!terms || !terms.checked || !age) return false;
+      if (age.value === 'over14') return true;
+      const g = vbLegalEl('vb-consent-guardian-agree');
+      const name = vbLegalEl('vb-consent-guardian-name');
+      return Boolean(g && g.checked && name && name.value.trim().length >= 2);
+    }
+
+    function vbLegalRefreshConsentButton() {
+      const btn = vbLegalEl('vb-consent-agree');
+      if (!btn) return;
+      btn.disabled = !vbLegalConsentFormValid();
+    }
+
+    /**
+     * 로그인 전에 동의를 확보한다.
+     * 동의가 있으면 true 를 돌려주고, 없으면 동의 창을 띄운 뒤 false 를 돌려준다.
+     * @param {Function} onAgree 동의를 마치면 실행할 콜백(로그인 시작 등)
+     */
+    function vbLegalEnsureConsent(onAgree) {
+      if (vbLegalHasConsent()) return true;
+      vbLegalUiState.pending = typeof onAgree === 'function' ? onAgree : null;
+      vbLegalOpenConsent();
+      return false;
+    }
+
+    function vbLegalCompleteConsent() {
+      if (!vbLegalConsentFormValid()) {
+        const err = vbLegalEl('vb-consent-error');
+        if (err) { err.hidden = false; err.textContent = '필수 항목을 모두 확인해 주세요.'; }
+        return null;
+      }
+      const age = document.querySelector('input[name="vb-consent-age"]:checked');
+      const g = vbLegalEl('vb-consent-guardian-agree');
+      const name = vbLegalEl('vb-consent-guardian-name');
+      const rec = vbLegalSaveConsent({
+        ageOver14: age && age.value === 'over14',
+        guardianConsent: Boolean(g && g.checked),
+        guardianName: name ? name.value.trim() : ''
+      });
+      vbLegalCloseConsent();
+      const pending = vbLegalUiState.pending;
+      vbLegalUiState.pending = null;
+      if (typeof pending === 'function') {
+        try { pending(); } catch (e) {}
+      }
+      if (typeof vbLegalSyncConsent === 'function') vbLegalSyncConsent();
+      return rec;
+    }
+
+    /** 동의 게이트·문서 모달을 DOM 에 붙이고 이벤트를 연결한다. 한 번만 실행된다. */
+    function vbLegalMount() {
+      if (typeof document === 'undefined' || vbLegalUiState.mounted) return;
+      if (!document.getElementById('vb-legal-overlay')) {
+        const host = document.createElement('div');
+        host.id = 'vb-legal-root';
+        host.innerHTML = vbLegalRootHtml();
+        document.body.appendChild(host);
+      }
+      vbLegalUiState.mounted = true;
+
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!target || !target.closest) return;
+        const docBtn = target.closest('[data-vb-legal]');
+        if (docBtn) {
+          e.preventDefault();
+          vbLegalOpen(docBtn.getAttribute('data-vb-legal'));
+          return;
+        }
+        const tab = target.closest('[data-vb-legal-tab]');
+        if (tab) { vbLegalOpen(tab.getAttribute('data-vb-legal-tab')); return; }
+        if (target.closest('[data-vb-legal-close]')) { vbLegalClose(); return; }
+        if (target.closest('[data-vb-consent-close]')) { vbLegalCloseConsent(); return; }
+        if (target.id === 'vb-consent-agree') { vbLegalCompleteConsent(); return; }
+      });
+
+      document.addEventListener('change', (e) => {
+        const t = e.target;
+        if (!t) return;
+        if (t.name === 'vb-consent-age') {
+          const box = vbLegalEl('vb-consent-guardian');
+          if (box) box.hidden = t.value !== 'under14';
+        }
+        vbLegalRefreshConsentButton();
+      });
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'vb-consent-guardian-name') vbLegalRefreshConsentButton();
+      });
+      // v11.5.2: Esc는 최상단 약관·동의 창 하나만 닫는다. 아래의 일반 모달(sync-modal 등)은 그대로 둔다.
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        if (vbLegalEscapeCloseTop()) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      const body = vbLegalEl('vb-legal-body');
+      if (body) body.innerHTML = vbLegalSectionsHtml('terms');
+      vbLegalRefreshConsentButton();
+    }
+
+    // 앱 스크립트가 DOM 을 만든 뒤 자동으로 붙인다.
+    if (typeof document !== 'undefined') {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', vbLegalMount);
+      } else {
+        setTimeout(vbLegalMount, 0);
+      }
+    }
+    /* @vb-shared:legal-ui:end */
+
+    (function () {
+      var SUPABASE_URL = VB_ROLE_DEFAULT_SUPABASE_URL;
+      var SUPABASE_KEY = VB_ROLE_DEFAULT_SUPABASE_KEY;
+      var PENDING_SEARCH_KEY = 'vb_root_pending_search_v1';
+      var PENDING_INVITE_KEY = 'vb_pending_invite_v1';
+      var btn = document.getElementById('btn-oauth-google');
+      var statusEl = document.getElementById('vb-root-status');
+      var inviteBanner = document.getElementById('vb-root-invite');
+      var inviteCodeEl = document.getElementById('vb-root-invite-code');
+
+      function setStatus(text, isError) {
+        if (!statusEl) return;
+        statusEl.textContent = text || '';
+        statusEl.classList.toggle('is-error', Boolean(isError));
+      }
+      function setBusy(busy) {
+        if (!btn) return;
+        btn.disabled = Boolean(busy);
+        if (busy) btn.setAttribute('aria-busy', 'true');
+        else btn.removeAttribute('aria-busy');
+      }
+      function showInviteBanner(code) {
+        if (!inviteBanner) return;
+        inviteBanner.hidden = !code;
+        if (inviteCodeEl) inviteCodeEl.textContent = code ? ('초대 코드 ' + code) : '';
+      }
+
+      // 인앱 브라우저(카카오톡·네이버 등) 안내 — 앱 안에서는 Google 로그인이 차단될 수 있다.
+      if (typeof navigator !== 'undefined' && vbIsInAppBrowser(navigator.userAgent)) {
+        var inapp = document.getElementById('vb-root-inapp');
+        if (inapp) inapp.hidden = false;
+        var inappName = document.getElementById('vb-root-inapp-name');
+        if (inappName) inappName.textContent = vbInAppBrowserLabel(navigator.userAgent);
+      }
+      var copyBtn = document.getElementById('btn-copy-current-url');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
           var href = location.href;
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(href).then(function () { btn.textContent = '링크가 복사되었어요'; });
+            navigator.clipboard.writeText(href).then(function () { copyBtn.textContent = '링크가 복사되었어요'; });
           } else {
             window.prompt('아래 주소를 복사해 Safari 또는 Chrome에서 열어 주세요.', href);
           }
         });
       }
+      window.addEventListener('pageshow', function () { setBusy(false); });
+
+      // 1) OAuth 복귀가 아닐 때: ?invite=CODE 같은 쿼리를 보존해 두고 주소창을 깔끔하게 정리한다.
+      var oauthRet = vbParseOAuthReturn(location.search, location.hash);
+      var extraSearch = '';
+      var pendingInvite = '';
+      if (oauthRet.kind === 'none') {
+        extraSearch = vbRoleExtraSearch(location.search);
+        pendingInvite = vbNormalizeInviteCode(new URLSearchParams(location.search).get('invite') || '');
+        if (extraSearch) {
+          try { sessionStorage.setItem(PENDING_SEARCH_KEY, extraSearch); } catch (e) {}
+          history.replaceState(history.state, '', location.pathname);
+        }
+        showInviteBanner(pendingInvite);
+      } else {
+        try { extraSearch = sessionStorage.getItem(PENDING_SEARCH_KEY) || ''; } catch (e) { extraSearch = ''; }
+        pendingInvite = vbNormalizeInviteCode(new URLSearchParams(extraSearch.replace(/^\?/, '')).get('invite') || '');
+      }
+
+      function startOAuth() {
+        if (location.protocol === 'file:') {
+          setStatus('Google 로그인은 배포된 https 주소에서만 동작합니다.', true);
+          return;
+        }
+        if (typeof navigator !== 'undefined' && vbIsInAppBrowser(navigator.userAgent)) {
+          setStatus(vbInAppBrowserLabel(navigator.userAgent) + ' 안에서는 Google 로그인이 막힐 수 있어요. 오른쪽 위 메뉴에서 다른 브라우저(Safari·Chrome)로 열어 주세요.', true);
+        }
+        setBusy(true);
+        (async function () {
+          try {
+            var verifier = vbPkceVerifier(window.crypto);
+            var challenge = await vbPkceChallenge(verifier, window.crypto);
+            if (challenge) {
+              sessionStorage.setItem(VB_OAUTH_PKCE_KEY, JSON.stringify({ verifier: verifier, provider: 'google', url: SUPABASE_URL, createdAt: Date.now() }));
+            }
+            var authUrl = vbBuildAuthorizeUrl({ baseUrl: SUPABASE_URL, provider: 'google', redirectTo: vbOAuthRedirectTo(location), codeChallenge: challenge });
+            location.assign(authUrl);
+          } catch (e) {
+            setBusy(false);
+            setStatus(vbOAuthErrorMessage(e && e.message, 'google'), true);
+          }
+        })();
+      }
+
+      // Google로 계속하기 → (약관·개인정보 동의 게이트) → OAuth 시작
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var allowed = (typeof vbLegalEnsureConsent === 'function')
+            ? vbLegalEnsureConsent(startOAuth)
+            : true;
+          if (allowed) startOAuth();
+        });
+      }
+
+      async function vbRootFetchAuthUser(url, key, accessToken) {
+        var res = await fetch(url + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + accessToken } });
+        if (!res.ok) throw new Error('사용자 정보를 확인할 수 없습니다 (HTTP ' + res.status + ')');
+        return res.json();
+      }
+
+      /** 서버가 확정한 role 로 해당 화면으로 보내고, 세션을 그 앱의 저장 상태에 심는다. */
+      function routeToRole(role, sess) {
+        var finalSess = Object.assign({}, sess, { role: vbRoleNormalize(role) });
+        vbRoleMergeSession(role, finalSess);
+        vbRoleClearAuth(role === 'tutor' ? 'student' : 'tutor');
+        if (role === 'student' && pendingInvite) {
+          try { sessionStorage.setItem(PENDING_INVITE_KEY, pendingInvite); } catch (e) {}
+        }
+        location.replace(vbRoleDestination(role, { invite: pendingInvite, search: extraSearch }));
+      }
+
+      async function syncConsentAndRoute(role, sess) {
+        if (typeof vbLegalSyncConsent === 'function') {
+          try { await vbLegalSyncConsent({ url: sess.url, anonKey: sess.anonKey, accessToken: sess.accessToken }); } catch (e) {}
+        }
+        routeToRole(role, sess);
+      }
+
+      async function completeLogin(sess) {
+        setBusy(true);
+        setStatus('로그인 확인 중...');
+        var res = await vbRoleResolveSession(sess);
+        if (!res.ok) console.warn('[VocaBridge] resolve_login_role failed:', res.status);
+        var role = res.ok ? res.role : 'student';
+        var merged = Object.assign({}, sess, res.session || {});
+        await syncConsentAndRoute(role, merged);
+      }
+
+      async function handleOAuthReturn() {
+        if (oauthRet.kind === 'none') return false;
+        var rec = null;
+        try { rec = JSON.parse(sessionStorage.getItem(VB_OAUTH_PKCE_KEY) || 'null'); } catch (e) { rec = null; }
+        // ?code= 는 이 탭에서 시작한 PKCE 로그인일 때만 처리한다.
+        if (oauthRet.kind === 'code' && !rec) return false;
+        try { sessionStorage.removeItem(VB_OAUTH_PKCE_KEY); } catch (e) {}
+        history.replaceState(history.state, '', vbStripOAuthParams(location));
+        var provider = (rec && rec.provider) || 'google';
+        if (oauthRet.kind === 'error') {
+          console.warn('[VocaBridge OAuth]', oauthRet.error, oauthRet.description);
+          setStatus(vbOAuthErrorMessage(oauthRet.description, provider), true);
+          return true;
+        }
+        setBusy(true);
+        setStatus('Google 로그인 확인 중...');
+        try {
+          var url = vbNormalizeAuthBase((rec && rec.url) || SUPABASE_URL);
+          var key = SUPABASE_KEY;
+          var tokens;
+          var user;
+          if (oauthRet.kind === 'code') {
+            if (!vbPkceRecordValid(rec)) throw new Error('flow state expired');
+            tokens = await vbExchangeOAuthCode({ fetchFn: function () { return fetch.apply(null, arguments); }, baseUrl: url, anonKey: key, code: oauthRet.code, verifier: rec.verifier });
+            user = (tokens.user && tokens.user.id) ? tokens.user : await vbRootFetchAuthUser(url, key, tokens.access_token);
+          } else {
+            tokens = { access_token: oauthRet.accessToken, refresh_token: oauthRet.refreshToken, expires_in: oauthRet.expiresIn };
+            user = await vbRootFetchAuthUser(url, key, oauthRet.accessToken);
+          }
+          if (!user || !user.id) throw new Error('사용자 정보를 확인할 수 없습니다');
+          var sess = vbSessionFromAuth({ baseUrl: url, anonKey: key, tokens: tokens, user: user });
+          await completeLogin(sess);
+        } catch (e) {
+          console.warn('[VocaBridge OAuth]', e);
+          setBusy(false);
+          setStatus(vbOAuthErrorMessage(e && e.message, provider), true);
+        }
+        return true;
+      }
+
+      /** 이미 로그인된 세션이 있으면 서버에서 역할을 확인해 바로 해당 화면으로 보낸다. */
+      async function redirectIfSignedIn() {
+        var found = null;
+        try {
+          var roles = ['student', 'tutor'];
+          for (var i = 0; i < roles.length; i += 1) {
+            var cs = vbRoleReadCloudSync(roles[i]);
+            if (cs && cs.url && cs.anonKey && cs.accessToken && cs.userId) {
+              if (!found || Number(cs.expiresAt || 0) > Number(found.expiresAt || 0)) found = cs;
+            }
+          }
+        } catch (e) { found = null; }
+        if (!found) return false;
+        setBusy(true);
+        setStatus('로그인 상태를 확인하는 중...');
+        var res = await vbRoleResolveSession(found);
+        if (res.ok) {
+          var merged = Object.assign({}, found, res.session || {});
+          await syncConsentAndRoute(res.role, merged);
+          return true;
+        }
+        if (res.status === 401 || res.status === 403) {
+          vbRoleClearAuth('student');
+          vbRoleClearAuth('tutor');
+          setStatus('');
+        } else if (res.status === 0) {
+          setStatus('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+        } else {
+          setStatus('');
+        }
+        setBusy(false);
+        return false;
+      }
+
+      (async function initRootLogin() {
+        if (typeof vbLegalMount === 'function') vbLegalMount();
+        var handled = await handleOAuthReturn();
+        if (handled) return;
+        await redirectIfSignedIn();
+      })();
     })();
   </script>
 </body>
