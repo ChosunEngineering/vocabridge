@@ -9,6 +9,9 @@ const root = process.cwd();
 // 순서 = 주입 순서. 뒤 모듈은 앞 모듈의 함수를 그대로 쓴다 (import 줄은 지워짐).
 export const MODULES = ['vocab-forms', 'korean-text', 'fsrs-engine', 'grammar-engine', 'grammar-ui', 'study-plan', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'login-role', 'responsive-ui', 'live-room', 'writing-feedback', 'legal-content', 'legal-ui'];
 export const CSS_MODULES = ['grammar-ui', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'responsive-ui', 'legal-ui'];
+// v11.8: shared/ 의 데이터 팩(단일 원본) → tutor/data·student/data 로 복사해 두 앱과 dist 가 같은 파일을 쓰게 한다.
+export const DATA_FILES = ['toeic-122p-pack.json'];
+const DATA_TARGETS = ['tutor/data', 'student/data'];
 // v11.6: 앱 두 개 + 통합 로그인 루트(index.html). 루트는 로그인·약관 동의에 필요한 모듈만 받는다.
 const TARGETS = [
   { file: 'tutor/index.html', modules: MODULES, cssModules: CSS_MODULES },
@@ -41,6 +44,24 @@ function inject(html, rel, begin, end, inline) {
 let drift = 0;
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
+  // v11.8: 데이터 팩 동기화 (shared/<file> → tutor/data/<file>, student/data/<file>)
+  for (const file of DATA_FILES) {
+    const srcFile = path.join(root, 'shared', file);
+    if (!fs.existsSync(srcFile)) throw new Error(`missing shared data pack: shared/${file}`);
+    const srcBuf = fs.readFileSync(srcFile);
+    for (const dir of DATA_TARGETS) {
+      const dstRel = `${dir}/${file}`;
+      const dstFile = path.join(root, dstRel);
+      if (!fs.existsSync(dstFile) || !fs.readFileSync(dstFile).equals(srcBuf)) {
+        drift += 1;
+        if (check) console.error(`DRIFT: ${dstRel} <- shared/${file}`);
+        else {
+          fs.mkdirSync(path.dirname(dstFile), { recursive: true });
+          fs.writeFileSync(dstFile, srcBuf);
+        }
+      }
+    }
+  }
   for (const target of TARGETS) {
     const rel = target.file;
     const file = path.join(root, rel);
@@ -61,5 +82,5 @@ if (isMain) {
     }
   }
   if (check && drift) process.exit(1);
-  console.log(check ? 'shared modules in sync' : `synced ${MODULES.length} module(s) + ${CSS_MODULES.length} stylesheet(s) into ${TARGETS.length} app(s)`);
+  console.log(check ? 'shared modules in sync' : `synced ${MODULES.length} module(s) + ${CSS_MODULES.length} stylesheet(s) + ${DATA_FILES.length} data pack(s) into ${TARGETS.length} app(s)`);
 }

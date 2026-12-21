@@ -1917,6 +1917,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               <option value="TOEIC Part 7 (기술·산업·환경)">TOEIC Part 7 (기술·산업·환경)</option>
               <option value="TOEIC Part 5·6 (연결어·어법)">TOEIC Part 5·6 (연결어·어법)</option>
               <option value="교재 워드북 (U01~16)">교재 워드북 (U01~16)</option>
+              <option value="토익 영단어 122p">토익 영단어 122p</option>
             </select>
           </div>
           <div>
@@ -1986,11 +1987,17 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           <span id="assign-word-count" class="text-sm font-extrabold text-indigo-700">0개</span>
         </div>
 
-        <!-- v11.7: 모달 안에서 출제 범위(선택 단어 · 단어장 필터 · 교재 워드북 전체 · Vol.1~4 · Unit 01~16)를 바로 고른다 -->
+        <!-- v11.8: 상위 그룹(현재 선택·필터 / 기본 핵심 / 토익 영단어 122p / 교재 워드북) → 세부 범위·카테고리 2단계로 고른다 -->
         <div class="rounded-xl border border-indigo-100 bg-indigo-50 p-3 space-y-2">
-          <div>
-            <label class="block text-xs font-semibold text-indigo-800 mb-1" for="af-scope">출제 단어 범위 · 카테고리</label>
-            <select id="af-scope" class="w-full px-3 py-2 text-sm border border-indigo-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-indigo-800 mb-1" for="af-scope-group">상위 그룹</label>
+              <select id="af-scope-group" class="w-full px-3 py-2 text-sm border border-indigo-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-indigo-800 mb-1" for="af-scope">출제 단어 범위 · 카테고리</label>
+              <select id="af-scope" class="w-full px-3 py-2 text-sm border border-indigo-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
           </div>
           <div id="af-scope-preview" class="space-y-1 break-words"></div>
         </div>
@@ -2105,6 +2112,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               <option value="TOEIC Part 7 (기술·산업·환경)">TOEIC Part 7 (기술·산업·환경)</option>
               <option value="TOEIC Part 5·6 (연결어·어법)">TOEIC Part 5·6 (연결어·어법)</option>
               <option value="교재 워드북 (U01~16)">교재 워드북 (U01~16)</option>
+              <option value="토익 영단어 122p">토익 영단어 122p</option>
             </select>
           </div>
           <div>
@@ -3020,6 +3028,198 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       return [];
     }
 
+
+    // v11.8: 『토익 영단어』 122쪽 PDF 추출 팩(2026-12-21) — 주제별 01~20 · 관용표현 · DAY 21~23 · 기출 날짜별 · 기출 리뷰 · 실전 정리.
+    //   기존 toeic-pdf-pack(r[3] 인덱스)과 grammar-wordbook-pack 의 ID·카테고리 의미는 건드리지 않고,
+    //   새 팩만 별도 id(tp-v#### / tp-i####)와 TOEIC122_CATEGORY 로 묶는다.
+    //   단어장은 상위 그룹(전체 / 기본 핵심 / 토익 영단어 122p / 교재 워드북) → 세부 카테고리 2단계로 고른다.
+    const TOEIC122_CATEGORY = '토익 영단어 122p';
+    const CORE_CATEGORIES = [
+      'TOEIC Part 5·6 (문법·어휘)',
+      'TOEIC Part 7 (독해·비즈니스)',
+      'TOEIC LC (Part 1~4 듣기)',
+      'TOEIC 900+ (고급 독해)',
+      'TOEIC Part 7 (기술·산업·환경)',
+      'TOEIC Part 5·6 (연결어·어법)',
+      '관용표현',
+      'TOEIC 실전 LC/RC 리뷰',
+      'TOEIC 패러프레이징 핵심쌍',
+      'TOEIC 혼동어휘 1:1 비교',
+      'LC Part 1·2 실전 패턴'
+    ];
+    const TOEIC122_SECTIONS = [
+      { id: 'topic', label: '주제별 01~20' },
+      { id: 'idioms', label: '관용표현' },
+      { id: 'day', label: 'DAY별 주제 21~23' },
+      { id: 'date', label: '기출 날짜별' },
+      { id: 'review', label: '기출 리뷰' },
+      { id: 'extra', label: '실전 정리' }
+    ];
+    const TOEIC122_TOPICS = [
+      '01. 채용', '02. 규칙/법률', '03. 사무', '04. 사무', '05. 사무',
+      '06. 여가,공동체', '07. 마케팅', '08. 마케팅', '09. 경제', '10. 쇼핑',
+      '11. 제품개발', '12. 생산', '13. 고객서비스', '14. 여행,공항', '15. 계약',
+      '16. 상거래', '17. 무역,배송', '18. 숙박,식당', '19. 수익', '20. 회계'
+    ];
+    const TOEIC122_SUBCATS = {
+      day: ['day21 회사동향', 'day22 미팅', 'day23 사원복지'],
+      date: ['보카', '파트 1', '파트 2', '파트 5', 'LC', 'RC'],
+      review: ['S기출 5권 RC · 1회차', 'S기출 5권 RC · 2회차', 'S기출 5권 RC · 4회차', 'S기출 5권 RC · 6회차', '출 4권 LC · 9회차', '출 4권 LC · 1회차 파트 2'],
+      extra: ['구동사·동의어', 'Collocation(연어)', '혼동어휘', '전치사 숙어', '전치사(2) 숙어', '형용사+전치사', '명사+전치사', '동사+전치사']
+    };
+    function vbToeic122IsWord(w) {
+      return !!w && (w.bookSource === 'toeic-122p' || w.category === TOEIC122_CATEGORY);
+    }
+    function vbToeic122FilterFn(section, sub, includeIdioms) {
+      const inc = includeIdioms !== false;
+      const s = section || 'topic';
+      const k = sub || '전체';
+      return function (w) {
+        if (!vbToeic122IsWord(w)) return false;
+        if (s === 'all') return true;
+        if (s === 'idioms') return w.kind === 'idiom';
+        if (s === 'topic') {
+          if (w.kind === 'idiom') {
+            if (!inc) return false;
+            if (k !== '전체') return w.topicCategory === k;
+            return TOEIC122_TOPICS.indexOf(w.topicCategory) >= 0;
+          }
+          if (w.section !== 'topic') return false;
+          return k === '전체' || w.subCategory === k;
+        }
+        if (w.section === s) return k === '전체' || w.subCategory === k;
+        if (s === 'day' && w.kind === 'idiom' && inc) return k === '전체' ? /^day\d+/.test(w.topicCategory || '') : w.topicCategory === k;
+        return false;
+      };
+    }
+    function vbToeic122Matches(w) {
+      if (!vbToeic122IsWord(w)) return false;
+      const sec = state.filter122Section || 'topic';
+      const sub = sec === 'topic' ? (state.filter122Topic || '전체') : (state.filter122Sub || '전체');
+      return vbToeic122FilterFn(sec, sub, state.filter122IncludeIdioms !== false)(w);
+    }
+    function vbToeic122IdsFor(words, section, sub, includeIdioms) {
+      const list = Array.isArray(words) ? words : [];
+      return list.filter(vbToeic122FilterFn(section, sub, includeIdioms)).map(w => w.id);
+    }
+    function vbToeic122Count(words, section, sub, includeIdioms) {
+      const list = Array.isArray(words) ? words : [];
+      const fn = vbToeic122FilterFn(section, sub, includeIdioms);
+      let n = 0;
+      for (let i = 0; i < list.length; i++) if (fn(list[i])) n++;
+      return n;
+    }
+    function vbToeic122ScopeIds(words, scope) {
+      const list = Array.isArray(words) ? words : [];
+      const s = String(scope || '');
+      if (s === 't122-all') return list.filter(vbToeic122IsWord).map(w => w.id);
+      if (s === 't122-idioms') return list.filter(w => vbToeic122IsWord(w) && w.kind === 'idiom').map(w => w.id);
+      const noIdioms = /\|v$/.test(s);
+      const core = noIdioms ? s.slice(0, -2) : s;
+      if (core === 't122-topic-all') return vbToeic122IdsFor(list, 'topic', '전체', !noIdioms);
+      if (core.indexOf('t122-topic:') === 0) return vbToeic122IdsFor(list, 'topic', core.slice(11), !noIdioms);
+      if (core.indexOf('t122-section:') === 0) return vbToeic122IdsFor(list, core.slice(13), '전체', !noIdioms);
+      if (core.indexOf('t122-sub:') === 0) {
+        const rest = core.slice(9);
+        const k = rest.indexOf(':');
+        return vbToeic122IdsFor(list, k >= 0 ? rest.slice(0, k) : rest, k >= 0 ? rest.slice(k + 1) : '전체', !noIdioms);
+      }
+      return [];
+    }
+    function vbCurrentFilterGroup() {
+      if (state.filterGroup === 'core' || state.filterGroup === 'toeic122' || state.filterGroup === 'wordbook' || state.filterGroup === 'all') return state.filterGroup;
+      if (state.filterCategory === WORDBOOK_CATEGORY) return 'wordbook';
+      if (state.filterCategory === '전체' || !state.filterCategory) return 'all';
+      return 'core';
+    }
+    function vbToeic122ScopeFromFilter() {
+      const sec = state.filter122Section || 'topic';
+      const noId = state.filter122IncludeIdioms === false ? '|v' : '';
+      if (sec === 'idioms') return 't122-idioms';
+      if (sec === 'topic') {
+        const t = state.filter122Topic || '전체';
+        return (t === '전체' ? 't122-topic-all' : ('t122-topic:' + t)) + noId;
+      }
+      const sub = state.filter122Sub || '전체';
+      return sub === '전체' ? ('t122-section:' + sec + noId) : ('t122-sub:' + sec + ':' + sub + noId);
+    }
+    function vbFCls(on) { return 'vb-pill ' + (on ? 'on' : ''); }
+    function vbFFieldCls() { return 'vb-field min-w-0 flex-1 px-3'; }
+    function vbFBtnPrimaryCls() { return 'vb-btn vb-btn-primary'; }
+    function vbFilterPanelHtml() {
+      const group = vbCurrentFilterGroup();
+      const total = state.words.length;
+      const all122 = vbToeic122Count(state.words, 'all', '전체', true);
+      let coreCount = 0;
+      for (let i = 0; i < state.words.length; i++) { if (CORE_CATEGORIES.indexOf(state.words[i].category) >= 0) coreCount++; }
+      const wbCount = vbWordbookCount(state.words, '전체', '전체');
+      const gbtn = (id, label, cnt) => `<button type="button" role="tab" aria-selected="${group === id}" data-filter-group="${id}" class="${vbFCls(group === id)}">${esc(label)} <span class="vb-pill-n">${cnt.toLocaleString()}</span></button>`;
+      let html = '<div class="vb-scroll-x items-center gap-1.5 -mx-1 px-1 py-0.5" id="bank-group-tabs" role="tablist" aria-label="단어장 그룹">'
+        + gbtn('all', '전체', total)
+        + gbtn('core', '기본 핵심', coreCount)
+        + gbtn('toeic122', '토익 영단어 122p', all122)
+        + gbtn('wordbook', '교재 워드북', wbCount)
+        + '</div>';
+      if (group === 'core') {
+        const cur = state.filterCategory || '전체';
+        const cats = ['전체'].concat(CORE_CATEGORIES);
+        html += '<div id="core-category-filter" class="vb-scroll-x items-center gap-1.5 -mx-1 px-1 py-0.5">'
+          + cats.map(cat => {
+              const on = cur === cat;
+              const cnt = cat === '전체' ? coreCount : (catCountCache[cat] || 0);
+              return `<button type="button" data-filter-cat="${esc(cat)}" class="${vbFCls(on)}">${esc(cat.replace(/^TOEIC /, ''))} <span class="vb-pill-n">${cnt.toLocaleString()}</span></button>`;
+            }).join('')
+          + '</div>';
+      } else if (group === 'toeic122') {
+        const sec = state.filter122Section || 'topic';
+        const inc = state.filter122IncludeIdioms !== false;
+        html += '<div id="toeic122-filter" class="rounded-2xl border border-indigo-100 bg-indigo-50 p-3 space-y-2.5">';
+        html += '<div class="vb-scroll-x items-center gap-1.5">'
+          + TOEIC122_SECTIONS.map(s => `<button type="button" data-122-section="${s.id}" class="${vbFCls(sec === s.id)}">${esc(s.label)} <span class="vb-pill-n">${vbToeic122Count(state.words, s.id, '전체', inc).toLocaleString()}</span></button>`).join('')
+          + '</div>';
+        if (sec === 'topic') {
+          const topic = state.filter122Topic || '전체';
+          const shownCount = vbToeic122Count(state.words, 'topic', topic, inc);
+          const label = topic === '전체' ? '주제별 01~20 전체' : topic;
+          html += '<div class="flex flex-wrap items-center gap-2">'
+            + '<label class="text-[11px] font-bold text-indigo-800" for="t122-topic-select">주제</label>'
+            + `<select id="t122-topic-select" aria-label="122p 주제 카테고리" class="${vbFFieldCls()}">`
+            + `<option value="전체"${topic === '전체' ? ' selected' : ''}>전체 (${vbToeic122Count(state.words, 'topic', '전체', inc)}개)</option>`
+            + TOEIC122_TOPICS.map(t => `<option value="${esc(t)}"${topic === t ? ' selected' : ''}>${esc(t)} (${vbToeic122Count(state.words, 'topic', t, inc)}개)</option>`).join('')
+            + '</select>'
+            + `<label class="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-800 whitespace-nowrap"><input id="t122-include-idioms" type="checkbox" class="accent-indigo-600"${inc ? ' checked' : ''} /> 관용표현 포함</label>`
+            + '</div>';
+          html += '<div class="flex flex-wrap items-center justify-between gap-2">'
+            + `<p class="text-[11px] font-semibold text-indigo-800 break-words">${esc(label)} · ${shownCount.toLocaleString()}개 <span class="font-medium text-indigo-700">(관용표현 ${inc ? '포함' : '제외'})</span></p>`
+            + `<button id="btn-toeic122-assign" type="button" class="${vbFBtnPrimaryCls()}" style="height:36px;padding:0 12px;font-size:12px">이 범위로 시험 만들기</button>`
+            + '</div>';
+        } else if (sec === 'idioms') {
+          const n = vbToeic122Count(state.words, 'idioms', '전체', inc);
+          html += '<div class="flex flex-wrap items-center justify-between gap-2">'
+            + `<p class="text-[11px] font-semibold text-indigo-800 break-words">관용표현 전체 · ${n.toLocaleString()}개 <span class="font-medium text-indigo-700">(주제별 + DAY별 관용표현)</span></p>`
+            + `<button id="btn-toeic122-assign" type="button" class="${vbFBtnPrimaryCls()}" style="height:36px;padding:0 12px;font-size:12px">이 범위로 시험 만들기</button>`
+            + '</div>';
+        } else {
+          const sub = state.filter122Sub || '전체';
+          const opts = ['전체'].concat(TOEIC122_SUBCATS[sec] || []);
+          const info = TOEIC122_SECTIONS.find(s => s.id === sec) || { label: sec };
+          const shownCount = vbToeic122Count(state.words, sec, sub, inc);
+          html += '<div class="flex flex-wrap items-center gap-2">'
+            + '<label class="text-[11px] font-bold text-indigo-800" for="t122-sub-select">세부 카테고리</label>'
+            + `<select id="t122-sub-select" aria-label="122p 세부 카테고리" class="${vbFFieldCls()}">`
+            + opts.map(x => `<option value="${esc(x)}"${sub === x ? ' selected' : ''}>${x === '전체' ? '전체' : esc(x)} (${vbToeic122Count(state.words, sec, x, inc)}개)</option>`).join('')
+            + '</select>'
+            + '</div>';
+          html += '<div class="flex flex-wrap items-center justify-between gap-2">'
+            + `<p class="text-[11px] font-semibold text-indigo-800 break-words">${esc(info.label)}${sub !== '전체' ? ' · ' + esc(sub) : ''} · ${shownCount.toLocaleString()}개</p>`
+            + `<button id="btn-toeic122-assign" type="button" class="${vbFBtnPrimaryCls()}" style="height:36px;padding:0 12px;font-size:12px">이 범위로 시험 만들기</button>`
+            + '</div>';
+        }
+        html += '</div>';
+      }
+      return html;
+    }
+
     const CATEGORIES = [
       '전체',
       WORDBOOK_CATEGORY,
@@ -3165,7 +3365,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     let catCountCache = {};
 
     function computeSearchBlob(w) {
-      return [w.word, w.meaning, w.pos, w.category, (w.prepositions || []).join(' '), w.collocation || '', w.grammar || '', w.unitTitle || '', w.bookUnit || ''].join(' ').toLowerCase();
+      return [w.word, w.meaning, w.pos, w.category, (w.prepositions || []).join(' '), w.collocation || '', w.grammar || '', w.unitTitle || '', w.bookUnit || '', w.subCategory || '', w.topicCategory || '', w.exampleEn || '', w.exampleKo || '', w.example || '', w.idiom || '', w.idiomMeaning || '', w.idiomExample || ''].join(' ').toLowerCase();
     }
 
     function rebuildWordIndexes() {
@@ -3222,6 +3422,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         filterCategory: '전체',
         filterBookVol: '전체',
         filterBookUnit: '전체',
+        filterGroup: 'all',
+        filter122Section: 'topic',
+        filter122Topic: '전체',
+        filter122Sub: '전체',
+        filter122IncludeIdioms: true,
         filterDifficulty: '전체',
         filterDay: '전체',
         searchQuery: '',
@@ -3282,6 +3487,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
               filterCategory: LEGACY_CAT_MAP[parsed.filterCategory] || parsed.filterCategory || '전체',
               filterBookVol: parsed.filterBookVol || '전체',
               filterBookUnit: parsed.filterBookUnit || '전체',
+              filterGroup: parsed.filterGroup || 'all',
+              filter122Section: parsed.filter122Section || 'topic',
+              filter122Topic: parsed.filter122Topic || '전체',
+              filter122Sub: parsed.filter122Sub || '전체',
+              filter122IncludeIdioms: parsed.filter122IncludeIdioms !== false,
               role: 'tutor',
               activeExam: null,
               speakingId: null,
@@ -3546,9 +3756,86 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         }
       } catch (e) {}
     }
+
+    // v11.8: 『토익 영단어』 122쪽 PDF 추출 팩(4346개: 핵심 어휘 3479 + 관용표현 867) 로더.
+    //   기존 단어·toeic-pdf-pack·grammar-wordbook-pack 과 철자가 겹쳐도 빠지지 않게
+    //   단어 텍스트 중복 검사 없이 고유 id(tp-v#### / tp-i####)로만 건너뛴다.
+    //   기존 내장 단어 id(w1~w40)·pdf-*·wb-* 와 assignments/exam_results 호환은 그대로다.
+    let vbToeic122PackLoaded = false;
+    async function loadToeic122Pack() {
+      if (vbToeic122PackLoaded || typeof fetch !== 'function') return;
+      try {
+        const res = await fetch('./data/toeic-122p-pack.json', { cache: 'default' });
+        if (!res || !res.ok) return;
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (data && Array.isArray(data.words) ? data.words : []);
+        if (!items.length) return;
+        const deleted = new Set(Array.isArray(state.deletedWordIds) ? state.deletedWordIds : []);
+        let added = 0;
+        for (let i = 0; i < items.length; i++) {
+          const raw = items[i];
+          if (!raw || !raw.id || !raw.word) continue;
+          const id = String(raw.id);
+          if (wordByIdMap.has(id) || deleted.has(id)) continue;
+          const w = String(raw.word).trim();
+          const ipa = raw.ipa || '';
+          const sylInfo = deriveSyllablesFromIPA(w, ipa);
+          const category = TOEIC122_CATEGORY;
+          const difficulty = DIFF_LIST.includes(raw.difficulty) ? raw.difficulty : '필수';
+          const kind = raw.kind === 'idiom' ? 'idiom' : 'vocab';
+          const idiomNote = raw.idiom ? [(raw.idiom + (raw.idiomMeaning ? ' — ' + raw.idiomMeaning : ''))] : [];
+          const rawItem = {
+            id,
+            word: w,
+            ipa,
+            syllables: sylInfo.syllables,
+            stressIdx: sylInfo.stressIdx,
+            accentTip: sylInfo.accentTip,
+            pos: raw.pos || (kind === 'idiom' ? '관용표현' : '기타'),
+            category,
+            difficulty,
+            cefr: deriveCefrLevel(difficulty, category),
+            meaning: raw.meaning || '',
+            prepositions: Array.isArray(raw.prepositions) ? raw.prepositions.slice() : idiomNote,
+            collocation: raw.collocation || (raw.idiom ? (raw.idiom + (raw.idiomMeaning ? ' — ' + raw.idiomMeaning : '')) : ''),
+            grammar: raw.grammar || '',
+            exampleEn: raw.exampleEn || '',
+            exampleKo: raw.exampleKo || '',
+            synonyms: Array.isArray(raw.synonyms) ? raw.synonyms.slice() : [],
+            bookSource: 'toeic-122p',
+            kind,
+            origin: raw.origin || 'toeic-122p',
+            section: raw.section || 'topic',
+            subCategory: raw.subCategory || '',
+            topicCategory: raw.topicCategory || (raw.section === 'topic' ? (raw.subCategory || '') : ''),
+            idiom: raw.idiom || '',
+            idiomMeaning: raw.idiomMeaning || '',
+            idiomExample: raw.idiomExample || '',
+            example: raw.example || '',
+            pdfPage: raw.pdfPage || 0,
+            rowNo: raw.rowNo || '',
+            date: raw.date || '',
+            round: raw.round || '',
+            pageNo: raw.pageNo || ''
+          };
+          const edited = (state.editedWords && state.editedWords[id]) ? state.editedWords[id] : null;
+          const item = edited ? { ...rawItem, ...edited } : rawItem;
+          BASE_WORDS.push(item);
+          BASE_WORD_IDS.add(id);
+          state.words.push(item);
+          added++;
+        }
+        vbToeic122PackLoaded = true;
+        if (added > 0) {
+          rebuildWordIndexes();
+          if (typeof render === 'function') render();
+        }
+      } catch (e) {}
+    }
+
     if (typeof window !== 'undefined' && typeof fetch === 'function') {
-      // 기존 PDF 팩의 단어 텍스트 중복 건너뛰기가 워드북 단어에 영향받지 않도록 PDF 팩을 먼저 불러온 뒤 워드북을 붙인다.
-      setTimeout(() => { loadExtendedToeicPack().then(() => loadGrammarWordbookPack()); }, 0);
+      // 기존 PDF 팩의 단어 텍스트 중복 건너뛰기가 워드북·122p 단어에 영향받지 않도록 순서대로 불러온다.
+      setTimeout(() => { loadExtendedToeicPack().then(() => loadGrammarWordbookPack()).then(() => loadToeic122Pack()); }, 0);
     }
 
     let examTimerInterval = null;
@@ -5195,6 +5482,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       return pool.filter(w => {
         if (state.filterCategory !== '전체' && w.category !== state.filterCategory) return false;
         if (state.filterCategory === WORDBOOK_CATEGORY && !vbWordbookMatches(w, state.filterBookVol || '전체', state.filterBookUnit || '전체')) return false;
+        if (state.filterGroup === 'toeic122' && !vbToeic122Matches(w)) return false;
+        if (state.filterGroup === 'core' && CORE_CATEGORIES.indexOf(w.category) < 0) return false;
         if (state.filterDifficulty !== '전체' && w.difficulty !== state.filterDifficulty) return false;
         if (q) {
           const hay = w._sb || computeSearchBlob(w);
@@ -5769,14 +6058,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
           <!-- Filters -->
           <div class="space-y-2.5">
-            <div class="vb-scroll-x items-center gap-1.5 -mx-1 px-1 py-0.5">
-              ${CATEGORIES.map(cat => {
-                const active = state.filterCategory === cat;
-                const cnt = cat === '전체' ? state.words.length : (catCountCache[cat] || 0);
-                return `<button type="button" data-filter-cat="${esc(cat)}" class="vb-pill ${active ? 'on' : ''}">${esc(cat.replace(/^TOEIC /, ''))} <span class="vb-pill-n">${cnt.toLocaleString()}</span></button>`;
-              }).join('')}
-            </div>
-            ${state.filterCategory === WORDBOOK_CATEGORY ? (() => {
+            ${vbFilterPanelHtml()}
+            ${vbCurrentFilterGroup() === 'wordbook' ? (() => {
               const fVol = state.filterBookVol || '전체';
               const fUnit = state.filterBookUnit || '전체';
               const unitInfo = WORDBOOK_UNITS.find(u => u.unit === fUnit);
@@ -7109,6 +7392,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     }
 
     // v11.7: 시험 요청 모달의 출제 범위·카테고리(현재 선택 / 단어장 필터 결과 / 교재 워드북 전체 / Vol.1~4 / Unit 01~16)
+
     let vbAssignScopeOverride = '';
     let vbAssignAutoTitle = '';
     function vbAssignScopeWordIds(scope) {
@@ -7116,11 +7400,32 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       const s = String(scope || 'selection');
       if (s === 'selection') return validSel;
       if (s === 'filtered') return getFilteredWords().map(w => w.id);
+      if (s === 'core-all') return state.words.filter(w => CORE_CATEGORIES.indexOf(w.category) >= 0).map(w => w.id);
+      if (s.indexOf('core:') === 0) { const c = s.slice(5); return state.words.filter(w => w.category === c).map(w => w.id); }
+      if (s.indexOf('t122-') === 0) return vbToeic122ScopeIds(state.words, s);
       return vbWordbookScopeIds(state.words, s);
     }
     function vbAssignScopeMeta(scope) {
       const s = String(scope || 'selection');
       if (s === 'filtered') return { label: '단어장 필터 결과', prefix: '단어장 필터 어휘 테스트' };
+      if (s === 'core-all') return { label: '기본 핵심 TOEIC 어휘 전체', prefix: '기본 핵심 어휘 테스트' };
+      if (s.indexOf('core:') === 0) { const c = s.slice(5); const l = c.replace(/^TOEIC /, ''); return { label: l, prefix: l + ' 테스트' }; }
+      if (s === 't122-all') return { label: '토익 영단어 122p 전체', prefix: '토익 영단어 122p 전체 테스트' };
+      if (s === 't122-idioms') return { label: '토익 영단어 122p 관용표현', prefix: '토익 영단어 122p 관용표현 테스트' };
+      if (s.indexOf('t122-') === 0) {
+        const noIdioms = /\|v$/.test(s);
+        const core = noIdioms ? s.slice(0, -2) : s;
+        let label = '토익 영단어 122p';
+        if (core === 't122-topic-all') label = '토익 영단어 122p 주제별 01~20';
+        else if (core.indexOf('t122-topic:') === 0) label = '토익 영단어 122p ' + core.slice(11);
+        else if (core.indexOf('t122-section:') === 0) { const sec = core.slice(13); const info = TOEIC122_SECTIONS.find(x => x.id === sec); label = '토익 영단어 122p ' + (info ? info.label : sec); }
+        else if (core.indexOf('t122-sub:') === 0) {
+          const rest = core.slice(9); const k = rest.indexOf(':'); const sec = k >= 0 ? rest.slice(0, k) : rest; const sub = k >= 0 ? rest.slice(k + 1) : rest;
+          const info = TOEIC122_SECTIONS.find(x => x.id === sec);
+          label = '토익 영단어 122p ' + (info ? info.label + ' · ' : '') + sub;
+        }
+        return { label: label + (noIdioms ? ' (어휘만)' : ''), prefix: label + (noIdioms ? ' 어휘만' : '') + ' 테스트' };
+      }
       if (s === 'wordbook-all') return { label: '교재 워드북 전체', prefix: '교재 워드북 전체 테스트' };
       if (s.indexOf('vol:') === 0) { const v = s.slice(4); return { label: '교재 워드북 ' + v, prefix: '교재 워드북 ' + v + ' 테스트' }; }
       if (s.indexOf('unit:') === 0) {
@@ -7130,25 +7435,74 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       }
       return { label: '선택한 단어', prefix: '맞춤 토익 어휘 테스트' };
     }
+    function vbAssignFilteredLabel() {
+      let flabel = state.filterCategory;
+      if (vbCurrentFilterGroup() === 'wordbook' || state.filterCategory === WORDBOOK_CATEGORY) {
+        const bits = [];
+        if (state.filterBookVol && state.filterBookVol !== '전체') bits.push(state.filterBookVol);
+        if (state.filterBookUnit && state.filterBookUnit !== '전체') {
+          const info = WORDBOOK_UNITS.find(u => u.unit === state.filterBookUnit);
+          bits.push(info ? info.unitTitle : state.filterBookUnit);
+        }
+        if (bits.length) flabel = bits.join(' ');
+      } else if (vbCurrentFilterGroup() === 'toeic122') {
+        const gm = vbAssignScopeMeta(vbToeic122ScopeFromFilter());
+        flabel = gm.label.replace(/^토익 영단어 122p\s*/, '토익 영단어 122p · ');
+      }
+      return flabel;
+    }
     function vbAssignScopeOptionsHtml(selCount) {
       const wbAll = vbWordbookScopeIds(state.words, 'wordbook-all').length;
       const filtered = getFilteredWords();
       const filterActive = state.filterCategory !== '전체' || state.filterDifficulty !== '전체' || state.filterDay !== '전체' || state.searchQuery.trim() !== '';
       const parts = [`<option value="selection">현재 선택한 단어 (${selCount}개)</option>`];
-      if (wbAll > 0) {
-        if (filterActive && filtered.length > 0 && filtered.length < state.words.length) {
-          let flabel = state.filterCategory;
-          if (state.filterCategory === WORDBOOK_CATEGORY) {
-            const bits = [];
-            if (state.filterBookVol !== '전체') bits.push(state.filterBookVol);
-            if (state.filterBookUnit !== '전체') {
-              const info = WORDBOOK_UNITS.find(u => u.unit === state.filterBookUnit);
-              bits.push(info ? info.unitTitle : state.filterBookUnit);
-            }
-            if (bits.length) flabel = bits.join(' ');
-          }
-          parts.push(`<option value="filtered">단어장 필터 결과 (${filtered.length}개 · ${esc(flabel)})</option>`);
+      if (filterActive && filtered.length > 0 && filtered.length < state.words.length) {
+        parts.push(`<option value="filtered">단어장 필터 결과 (${filtered.length}개 · ${esc(vbAssignFilteredLabel())})</option>`);
+      }
+      // v11.8: 기본 핵심 카테고리
+      let coreAll = 0;
+      for (let i = 0; i < state.words.length; i++) { if (CORE_CATEGORIES.indexOf(state.words[i].category) >= 0) coreAll++; }
+      if (coreAll > 0) {
+        parts.push('<optgroup label="기본 핵심 TOEIC 어휘">');
+        parts.push(`<option value="core-all">기본 핵심 TOEIC 어휘 전체 (${coreAll}개)</option>`);
+        for (let ci = 0; ci < CORE_CATEGORIES.length; ci++) {
+          const c = CORE_CATEGORIES[ci];
+          let n = 0;
+          for (let wi = 0; wi < state.words.length; wi++) { if (state.words[wi].category === c) n++; }
+          if (n > 0) parts.push(`<option value="core:${esc(c)}">${esc(c.replace(/^TOEIC /, ''))} (${n}개)</option>`);
         }
+        parts.push('</optgroup>');
+      }
+      // v11.8: 토익 영단어 122p
+      const t122All = vbToeic122ScopeIds(state.words, 't122-all').length;
+      if (t122All > 0) {
+        parts.push('<optgroup label="토익 영단어 122p">');
+        parts.push(`<option value="t122-all">토익 영단어 122p 전체 (${t122All}개)</option>`);
+        parts.push(`<option value="t122-idioms">관용표현 전체 (${vbToeic122Count(state.words, 'idioms', '전체', true)}개)</option>`);
+        parts.push('</optgroup>');
+        parts.push('<optgroup label="토익 영단어 122p · 주제별 01~20">');
+        parts.push(`<option value="t122-topic-all">주제별 전체 · 관용표현 포함 (${vbToeic122Count(state.words, 'topic', '전체', true)}개)</option>`);
+        parts.push(`<option value="t122-topic-all|v">주제별 전체 · 어휘만 (${vbToeic122Count(state.words, 'topic', '전체', false)}개)</option>`);
+        for (let ti = 0; ti < TOEIC122_TOPICS.length; ti++) {
+          const t = TOEIC122_TOPICS[ti];
+          parts.push(`<option value="t122-topic:${esc(t)}">${esc(t)} · 관용표현 포함 (${vbToeic122Count(state.words, 'topic', t, true)}개)</option>`);
+          parts.push(`<option value="t122-topic:${esc(t)}|v">${esc(t)} · 어휘만 (${vbToeic122Count(state.words, 'topic', t, false)}개)</option>`);
+        }
+        parts.push('</optgroup>');
+        for (let si = 1; si < TOEIC122_SECTIONS.length; si++) {
+          const sec = TOEIC122_SECTIONS[si];
+          if (sec.id === 'idioms') continue;
+          parts.push(`<optgroup label="토익 영단어 122p · ${esc(sec.label)}">`);
+          parts.push(`<option value="t122-section:${sec.id}">${esc(sec.label)} 전체 (${vbToeic122Count(state.words, sec.id, '전체', true)}개)</option>`);
+          const subs = TOEIC122_SUBCATS[sec.id] || [];
+          for (let k = 0; k < subs.length; k++) {
+            const sub = subs[k];
+            parts.push(`<option value="t122-sub:${sec.id}:${esc(sub)}">${esc(sub)} (${vbToeic122Count(state.words, sec.id, sub, true)}개)</option>`);
+          }
+          parts.push('</optgroup>');
+        }
+      }
+      if (wbAll > 0) {
         parts.push(`<option value="wordbook-all">교재 워드북 전체 (${wbAll}개)</option>`);
         parts.push('<optgroup label="교재 워드북 Vol.1~4">');
         for (let i = 0; i < WORDBOOK_VOLS.length; i++) {
@@ -7164,6 +7518,84 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         parts.push('</optgroup>');
       }
       return parts.join('');
+    }
+    function vbAssignScopeGroupOptionsHtml(group, selCount) {
+      const filtered = getFilteredWords();
+      const filterActive = state.filterCategory !== '전체' || state.filterDifficulty !== '전체' || state.filterDay !== '전체' || state.searchQuery.trim() !== '';
+      const parts = [];
+      if (group === 'auto') {
+        parts.push(`<option value="selection">현재 선택한 단어 (${selCount}개)</option>`);
+        if (filterActive && filtered.length > 0 && filtered.length < state.words.length) {
+          parts.push(`<option value="filtered">단어장 필터 결과 (${filtered.length}개 · ${esc(vbAssignFilteredLabel())})</option>`);
+        }
+        return parts.join('');
+      }
+      if (group === 'core') {
+        let coreAll = 0;
+        for (let i = 0; i < state.words.length; i++) { if (CORE_CATEGORIES.indexOf(state.words[i].category) >= 0) coreAll++; }
+        if (coreAll > 0) parts.push(`<option value="core-all">기본 핵심 TOEIC 어휘 전체 (${coreAll}개)</option>`);
+        for (let ci = 0; ci < CORE_CATEGORIES.length; ci++) {
+          const c = CORE_CATEGORIES[ci];
+          let n = 0;
+          for (let wi = 0; wi < state.words.length; wi++) { if (state.words[wi].category === c) n++; }
+          if (n > 0) parts.push(`<option value="core:${esc(c)}">${esc(c.replace(/^TOEIC /, ''))} (${n}개)</option>`);
+        }
+        return parts.join('');
+      }
+      if (group === 'toeic122') {
+        const t122All = vbToeic122Count(state.words, 'all', '전체', true);
+        parts.push(`<option value="t122-all">토익 영단어 122p 전체 (${t122All}개)</option>`);
+        parts.push(`<option value="t122-idioms">관용표현 전체 (${vbToeic122Count(state.words, 'idioms', '전체', true)}개)</option>`);
+        parts.push('<optgroup label="주제별 01~20">');
+        parts.push(`<option value="t122-topic-all">주제별 전체 · 관용표현 포함 (${vbToeic122Count(state.words, 'topic', '전체', true)}개)</option>`);
+        parts.push(`<option value="t122-topic-all|v">주제별 전체 · 어휘만 (${vbToeic122Count(state.words, 'topic', '전체', false)}개)</option>`);
+        for (let ti = 0; ti < TOEIC122_TOPICS.length; ti++) {
+          const t = TOEIC122_TOPICS[ti];
+          parts.push(`<option value="t122-topic:${esc(t)}">${esc(t)} · 관용표현 포함 (${vbToeic122Count(state.words, 'topic', t, true)}개)</option>`);
+          parts.push(`<option value="t122-topic:${esc(t)}|v">${esc(t)} · 어휘만 (${vbToeic122Count(state.words, 'topic', t, false)}개)</option>`);
+        }
+        parts.push('</optgroup>');
+        for (let si = 1; si < TOEIC122_SECTIONS.length; si++) {
+          const sec = TOEIC122_SECTIONS[si];
+          if (sec.id === 'idioms') continue;
+          parts.push(`<optgroup label="${esc(sec.label)}">`);
+          parts.push(`<option value="t122-section:${sec.id}">${esc(sec.label)} 전체 (${vbToeic122Count(state.words, sec.id, '전체', true)}개)</option>`);
+          const subs = TOEIC122_SUBCATS[sec.id] || [];
+          for (let k = 0; k < subs.length; k++) {
+            const sub = subs[k];
+            parts.push(`<option value="t122-sub:${sec.id}:${esc(sub)}">${esc(sub)} (${vbToeic122Count(state.words, sec.id, sub, true)}개)</option>`);
+          }
+          parts.push('</optgroup>');
+        }
+        return parts.join('');
+      }
+      if (group === 'wordbook') {
+        const wbAll = vbWordbookScopeIds(state.words, 'wordbook-all').length;
+        if (wbAll > 0) {
+          parts.push(`<option value="wordbook-all">교재 워드북 전체 (${wbAll}개)</option>`);
+          parts.push('<optgroup label="교재 워드북 Vol.1~4">');
+          for (let i = 0; i < WORDBOOK_VOLS.length; i++) {
+            const v = WORDBOOK_VOLS[i];
+            parts.push(`<option value="vol:${v}">${v} 전체 (${vbWordbookCount(state.words, v, '전체')}개)</option>`);
+          }
+          parts.push('</optgroup>');
+          parts.push('<optgroup label="교재 워드북 Unit 01~16">');
+          for (let j = 0; j < WORDBOOK_UNITS.length; j++) {
+            const u = WORDBOOK_UNITS[j];
+            parts.push(`<option value="unit:${u.unit}">${esc(u.unitTitle)} (${vbWordbookCount(state.words, '전체', u.unit)}개)</option>`);
+          }
+          parts.push('</optgroup>');
+        }
+        return parts.join('');
+      }
+      return parts.join('');
+    }
+    function vbAssignScopeGroupFor(scope) {
+      const s = String(scope || '');
+      if (s.indexOf('t122-') === 0) return 'toeic122';
+      if (s === 'wordbook-all' || s.indexOf('vol:') === 0 || s.indexOf('unit:') === 0) return 'wordbook';
+      if (s === 'core-all' || s.indexOf('core:') === 0) return 'core';
+      return 'auto';
     }
     function syncAssignScope(updateTitle) {
       const sel = document.getElementById('af-scope');
@@ -7186,7 +7618,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             const vocab = wordsList.filter(w => (w.kind || 'vocab') === 'vocab').length;
             breakdown = ` · 핵심 어휘 ${vocab} · 관용표현 ${wordsList.length - vocab}`;
           }
-          preview.innerHTML = `<p class="text-[11px] font-bold text-indigo-800 mb-1">${esc(meta.label)} ${wordsList.length}개${breakdown}</p><div class="flex flex-wrap gap-1">${chips}${more}</div>`;
+          preview.innerHTML = `<p class="text-[11px] font-bold text-indigo-800 mb-1">${esc(meta.label)} ${wordsList.length.toLocaleString()}개${breakdown}</p><div class="flex flex-wrap gap-1">${chips}${more}</div>`;
         }
       }
       if (updateTitle) {
@@ -7203,7 +7635,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     function openAssignModal() {
       const validSel = state.selectedWordIds.filter(id => state.words.some(w => w.id === id));
       const wbAll = vbWordbookScopeIds(state.words, 'wordbook-all').length;
-      if (validSel.length === 0 && wbAll === 0) {
+      const t122All = vbToeic122ScopeIds(state.words, 't122-all').length;
+      if (validSel.length === 0 && wbAll === 0 && t122All === 0) {
         showToast('시험에 포함할 단어를 1개 이상 체크해 주세요.', 'error');
         return;
       }
@@ -7211,24 +7644,44 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       if (stuSel) {
         stuSel.innerHTML = state.students.map(s => `<option value="${esc(s.name)}" ${s.name === state.activeStudentName ? 'selected' : ''}>${esc(s.name)} (${esc(s.target || '일반')})</option>`).join('');
       }
+      const groupSel = document.getElementById('af-scope-group');
       const scopeSel = document.getElementById('af-scope');
-      if (scopeSel) {
-        scopeSel.innerHTML = vbAssignScopeOptionsHtml(validSel.length);
-        let defScope = 'selection';
-        if (vbAssignScopeOverride) {
-          defScope = vbAssignScopeOverride;
-        } else if (validSel.length === 0) {
-          if (state.filterCategory === WORDBOOK_CATEGORY) {
-            if (state.filterBookUnit !== '전체') defScope = 'unit:' + state.filterBookUnit;
-            else if (state.filterBookVol !== '전체') defScope = 'vol:' + state.filterBookVol;
-            else defScope = 'wordbook-all';
-          } else {
-            defScope = 'wordbook-all';
-          }
+      let defScope = 'selection';
+      if (vbAssignScopeOverride) {
+        defScope = vbAssignScopeOverride;
+      } else if (validSel.length === 0) {
+        const grpNow = vbCurrentFilterGroup();
+        if (grpNow === 'wordbook') {
+          if (state.filterBookUnit !== '전체') defScope = 'unit:' + state.filterBookUnit;
+          else if (state.filterBookVol !== '전체') defScope = 'vol:' + state.filterBookVol;
+          else defScope = 'wordbook-all';
+        } else if (grpNow === 'toeic122') {
+          defScope = vbToeic122ScopeFromFilter();
+        } else if (grpNow === 'core') {
+          defScope = (state.filterCategory && state.filterCategory !== '전체') ? ('core:' + state.filterCategory) : 'core-all';
+        } else if (wbAll > 0) {
+          defScope = 'wordbook-all';
+        } else {
+          defScope = 't122-all';
         }
-        vbAssignScopeOverride = '';
+      }
+      vbAssignScopeOverride = '';
+      let defGroup = (defScope === 'selection' || defScope === 'filtered') ? 'auto' : vbAssignScopeGroupFor(defScope);
+      if (groupSel) {
+        groupSel.innerHTML = '<option value="auto">현재 선택 · 단어장 필터</option><option value="core">기본 핵심 TOEIC 어휘</option><option value="toeic122">토익 영단어 122p</option><option value="wordbook">교재 워드북</option>';
+        groupSel.value = defGroup;
+      }
+      if (scopeSel) {
+        scopeSel.innerHTML = vbAssignScopeGroupOptionsHtml(defGroup, validSel.length);
         const hasOpt = Array.prototype.some.call(scopeSel.options, o => o.value === defScope);
-        if (!hasOpt) defScope = scopeSel.options.length ? scopeSel.options[0].value : 'selection';
+        if (!hasOpt) {
+          if (defGroup !== 'auto') {
+            defGroup = 'auto';
+            if (groupSel) groupSel.value = 'auto';
+            scopeSel.innerHTML = vbAssignScopeGroupOptionsHtml('auto', validSel.length);
+          }
+          defScope = scopeSel.options.length ? scopeSel.options[0].value : 'selection';
+        }
         scopeSel.value = defScope;
       }
       syncAssignScope(true);
@@ -7711,13 +8164,67 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         });
       }
 
+      document.querySelectorAll('[data-filter-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const g = btn.getAttribute('data-filter-group');
+          state.filterGroup = g;
+          if (g === 'wordbook') state.filterCategory = WORDBOOK_CATEGORY;
+          else if (g === 'toeic122') { state.filterCategory = TOEIC122_CATEGORY; if (!state.filter122Section) state.filter122Section = 'topic'; }
+          else state.filterCategory = '전체';
+          state.bankPage = 1;
+          render();
+        });
+      });
       document.querySelectorAll('[data-filter-cat]').forEach(btn => {
         btn.addEventListener('click', () => {
+          state.filterGroup = 'core';
           state.filterCategory = btn.getAttribute('data-filter-cat');
           state.bankPage = 1;
           render();
         });
       });
+      document.querySelectorAll('[data-122-section]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterGroup = 'toeic122';
+          state.filterCategory = TOEIC122_CATEGORY;
+          state.filter122Section = btn.getAttribute('data-122-section');
+          if (state.filter122Section === 'topic') state.filter122Topic = '전체';
+          else state.filter122Sub = '전체';
+          state.bankPage = 1;
+          render();
+        });
+      });
+      const t122TopicSel = document.getElementById('t122-topic-select');
+      if (t122TopicSel) {
+        t122TopicSel.addEventListener('change', (e) => {
+          state.filter122Topic = e.target.value;
+          state.bankPage = 1;
+          render();
+        });
+      }
+      const t122SubSel = document.getElementById('t122-sub-select');
+      if (t122SubSel) {
+        t122SubSel.addEventListener('change', (e) => {
+          state.filter122Sub = e.target.value;
+          state.bankPage = 1;
+          render();
+        });
+      }
+      const t122IncEl = document.getElementById('t122-include-idioms');
+      if (t122IncEl) {
+        t122IncEl.addEventListener('change', (e) => {
+          state.filter122IncludeIdioms = !!e.target.checked;
+          state.bankPage = 1;
+          render();
+        });
+      }
+      const t122AssignBtn = document.getElementById('btn-toeic122-assign');
+      if (t122AssignBtn) {
+        t122AssignBtn.addEventListener('click', () => {
+          vbAssignScopeOverride = vbToeic122ScopeFromFilter();
+          openAssignModal();
+        });
+      }
       document.querySelectorAll('[data-book-vol]').forEach(btn => {
         btn.addEventListener('click', () => {
           const v = btn.getAttribute('data-book-vol');
@@ -8361,6 +8868,16 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     document.getElementById('cancel-assign-modal').addEventListener('click', closeAssignModal);
     const afScopeEl = document.getElementById('af-scope');
     if (afScopeEl) afScopeEl.addEventListener('change', () => syncAssignScope(true));
+    const afScopeGroupEl = document.getElementById('af-scope-group');
+    if (afScopeGroupEl) afScopeGroupEl.addEventListener('change', () => {
+      const scopeSel = document.getElementById('af-scope');
+      const selCount = state.selectedWordIds.filter(id => state.words.some(w => w.id === id)).length;
+      if (scopeSel) {
+        scopeSel.innerHTML = vbAssignScopeGroupOptionsHtml(afScopeGroupEl.value, selCount);
+        if (scopeSel.options.length) scopeSel.value = scopeSel.options[0].value;
+      }
+      syncAssignScope(true);
+    });
     const afTitleEl = document.getElementById('af-title');
     if (afTitleEl) afTitleEl.addEventListener('input', () => {
       if (afTitleEl.value.trim() !== vbAssignAutoTitle) vbAssignAutoTitle = '';

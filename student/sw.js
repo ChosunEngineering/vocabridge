@@ -1,5 +1,5 @@
-const CACHE_NAME = 'vocabridge-student-v11-7-2';
-const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './data/toeic-pdf-pack.json', './data/corpus-tiers.json', './data/grammar-wordbook-pack.json'];
+const CACHE_NAME = 'vocabridge-student-v11-8-0';
+const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './data/toeic-pdf-pack.json', './data/corpus-tiers.json', './data/grammar-wordbook-pack.json', './data/toeic-122p-pack.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
