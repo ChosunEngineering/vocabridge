@@ -1,3 +1,11 @@
+# VocaBridge v11.7.1 — 시험 제출 DB RPC service_role 판별 수정 · 클라이언트 서버 오류 처리
+
+## v11.7.1 변경 사항 (시험 제출 500 오류 수정 · 서버 오류 안내 정확화)
+- **원인**: 학생 시험 제출은 `submit-exam` Edge Function(인증·RLS·스냅샷 검증·채점)까지 정상 처리됐지만, 마지막 DB RPC `submit_exam_result_tx`가 구형 GUC `request.jwt.claim.role`만 확인하는 가드(`raise exception 'service_role required'`)에서 HTTP 500으로 실패해 `exam_results`에 저장되지 않았습니다. 호스팅 PostgREST / PostgreSQL 17.12는 `request.jwt.claims` JSON GUC만 채웁니다.
+- **DB 마이그레이션 `011_v117_fix_service_role_guc_check.sql` (운영 적용 완료)**: `submit_exam_result_tx`, `process_billing_webhook_tx`, `promote_user_to_tutor`, `prevent_profile_role_change` 4개 함수의 role 판별을 `coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', auth.role()) is distinct from 'service_role'` 이중 호환으로 교체했습니다. 트리거의 `app.vb_self_onboard='on'` 예외와 service_role 전용 EXECUTE 권한 구분은 그대로 보존하며, 기존 데이터는 수정하지 않습니다.
+- **클라이언트 오류 처리 (`student/index.html`, `tutor/index.html`)**: `postResultToCloud`가 HTTP 4xx/5xx를 `SUBMIT_EDGE_HTTP_*` 예외로 뭉개지 않고 서버 응답 `error`와 상태 코드를 `{ serverError: true, status, message }`로 구분해 반환합니다. 409(이미 제출됨)는 중복 성공/동기화 완료로 처리하고, 일시적 5xx는 최대 2회만 재시도한 뒤 실패를 정확히 안내하며, 4xx·최종 실패는 무한 네트워크 대기열에 넣지 않습니다. `submitExam`은 전송 전 "선생님께 결과를 보냈어요"라고 단정하지 않고 `"채점 완료 (XX점)! 서버로 결과를 전송합니다."` 안내 후 실제 저장 결과에 맞춰 결과 화면 문구를 갱신합니다.
+- **검증**: `npm run sync -- --check`, `npm test`, `npm run build`, `npm run test:oauth` 통과 + v11.7.1 회귀 테스트(`tests/unit/v1171_submit_error_handling.test.mjs`) 추가.
+
 # VocaBridge v11.7.0 — 교재 워드북(Vol.1~4 · Unit 01~16) 카테고리 · 시험 출제 범위 선택
 
 ## v11.7.0 변경 사항 (교재 부록 워드북 카테고리 · Unit 01~16 필터 · 시험 출제 범위 선택)
