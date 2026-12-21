@@ -95,12 +95,15 @@ test('#1 tutor: 프리셋을 클릭하면 af-mode/af-time/af-pass/af-note 값이
   assert.match(values['af-note'], /혼합형 시험/);
 });
 
-test('#2 tutor: 모바일 학습 그룹 입력 행이 세로로 접히고 버튼이 잘리지 않는다', () => {
-  const m = tutor.match(/<div class="flex flex-col sm:flex-row gap-2">\s*<input id="modal-tutor-group-name"[^>]*>\s*<button id="btn-hub-open-group"[^>]*>/);
-  assert.ok(m, '학습 그룹 입력 행을 찾지 못함');
-  assert.ok(m[0].includes('class="flex-1 min-w-0 w-full'));
-  assert.ok(m[0].includes('w-full sm:w-auto'));
-  assert.ok(m[0].includes('shrink-0'));
+test('#2 tutor: 동기화 허브에서 중복 ③ 학습 그룹 UI 를 없애고 상단 실시간 방 버튼으로 안내한다', () => {
+  const idx = tutor.indexOf('<div id="sync-modal"');
+  const end = tutor.indexOf('<!-- PeerJS 6-Digit Live Room Modal (Tutor) -->', idx);
+  const modal = tutor.slice(idx, end);
+  assert.ok(!modal.includes('modal-tutor-group-name'), '동기화 허브에 학습 그룹 입력이 남아 있음');
+  assert.ok(!modal.includes('btn-hub-open-group'), '동기화 허브에 그룹 방 열기 버튼이 남아 있음');
+  assert.ok(!modal.includes('data-hub-tab="group"'), '동기화 허브에 ③ 학습 그룹 탭이 남아 있음');
+  assert.ok(modal.includes('실시간 방'), '상단 실시간 방 버튼 안내가 없음');
+  assert.match(tutor, /<button id="btn-open-peer-modal" type="button" aria-label="실시간 방"/);
 });
 
 test('#3 legal-ui: Esc 는 문서 모달 → 동의 모달 순서로 최상단 하나만 닫는다', async () => {
