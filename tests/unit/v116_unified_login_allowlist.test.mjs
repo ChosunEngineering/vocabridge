@@ -160,6 +160,9 @@ test('루트 화면(/): 학생·교사 2갈래 진입 대신 Google 로그인 �
   assert.ok(rootHtml.includes('vbRoleDestination(role, { invite: pendingInvite, search: extraSearch })'));
   assert.ok(rootHtml.includes('grant_type=pkce'));
   assert.ok(rootHtml.includes('location.replace'));
+  // 동의 기록 전송은 best-effort: 응답이 멈춰도 화면 이동을 막지 않는다.
+  assert.ok(rootHtml.includes('vbLegalSyncConsent({ url: sess.url, anonKey: sess.anonKey, accessToken: sess.accessToken })'));
+  assert.ok(rootHtml.includes('Promise.race([') && rootHtml.includes('setTimeout(resolve, 1500)'), '동의 기록 전송 대기 상한이 없으면 로그인이 멈출 수 있음');
   assert.ok(rootHtml.includes('VocaBridge v11.6.0'));
 });
 
