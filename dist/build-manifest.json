@@ -1,19 +1,19 @@
 {
-  "builtAt": "2026-12-21T04:22:43.073Z",
-  "version": "11.6.1",
+  "builtAt": "2026-12-21T06:58:52.775Z",
+  "version": "11.7.0",
   "files": [
     {
       "file": "index.html",
       "bytes": 85723,
-      "sha256": "ad0620f433ef3fd6"
+      "sha256": "1f5c2d0b704346ef"
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2225976,
-      "sha256": "a8ff9608b1c9a427",
+      "bytes": 2245465,
+      "sha256": "54a11a90085cd520",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 35714
+        "cssBytes": 35812
       }
     },
     {
@@ -23,8 +23,8 @@
     },
     {
       "file": "tutor/sw.js",
-      "bytes": 1754,
-      "sha256": "705e37f495e2168b"
+      "bytes": 1791,
+      "sha256": "8175f3cd31386819"
     },
     {
       "file": "tutor/icon-192.png",
@@ -47,12 +47,17 @@
       "sha256": "ee04a6cd292b511d"
     },
     {
+      "file": "tutor/data/grammar-wordbook-pack.json",
+      "bytes": 295679,
+      "sha256": "c9bd4127d3594a38"
+    },
+    {
       "file": "student/index.html",
-      "bytes": 2183563,
-      "sha256": "588724355e99e709",
+      "bytes": 2203324,
+      "sha256": "827e682b6453a97e",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 34480
+        "cssBytes": 34616
       }
     },
     {
@@ -62,8 +67,8 @@
     },
     {
       "file": "student/sw.js",
-      "bytes": 1756,
-      "sha256": "d98ad01c1e2ada48"
+      "bytes": 1793,
+      "sha256": "3ee50388cab29f17"
     },
     {
       "file": "student/icon-192.png",
@@ -84,6 +89,11 @@
       "file": "student/data/corpus-tiers.json",
       "bytes": 36158,
       "sha256": "ee04a6cd292b511d"
+    },
+    {
+      "file": "student/data/grammar-wordbook-pack.json",
+      "bytes": 295679,
+      "sha256": "c9bd4127d3594a38"
     },
     {
       "file": "vercel.json",
