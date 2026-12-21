@@ -11253,6 +11253,8 @@
       return isCloudAuthenticated();
     }
 
+    const RESULT_SERVER_RETRY_LIMIT = 2;
+
     async function postResultToCloud(record) {
       await ensureValidSession();
       const cfg = state.cloudSync || {};
@@ -11282,12 +11284,24 @@
       if (efRes.status === 401 || efRes.status === 403) {
         setSyncState('로그인 만료 또는 제출 권한 없음');
         showToast('인증이 만료되었거나 본인 배정 시험이 아닙니다. 다시 로그인해 주세요.', 'error');
-        return { ok: false, authError: true };
+        return { ok: false, authError: true, status: efRes.status };
       }
-      if (!efRes.ok) {
-        throw new Error('SUBMIT_EDGE_HTTP_' + efRes.status);
+      if (efRes.status === 409) {
+        // v11.7.1: 이미 제출된(마감된) 배정 — 서버에 결과가 반영된 상태이므로 중복 성공/동기화 완료로 처리한다.
+        return { ok: true, duplicate: true, alreadySubmitted: true, status: 409 };
       }
-      return { ok: true, serverVerified: true };
+      if (efRes.status >= 400 || !efRes.ok) {
+        // v11.7.1: HTTP 오류를 네트워크 오류로 뭉개지 않고 서버 응답 error와 상태 코드를 그대로 구분한다.
+        let serverMessage = '';
+        try {
+          const errBody = await efRes.json();
+          if (errBody && errBody.error) serverMessage = String(errBody.error);
+        } catch (e) {}
+        return { ok: false, serverError: true, status: efRes.status, message: serverMessage };
+      }
+      let okBody = null;
+      try { okBody = await efRes.json(); } catch (e) {}
+      return { ok: true, serverVerified: true, duplicate: Boolean(okBody && okBody.duplicate) };
     }
 
     async function autoPushAssignment(assignObj) {
@@ -11337,20 +11351,46 @@
       }
       // 2) Authenticated Supabase Cloud Push with assignment_id + retry queue
       if (!isCloudAuthenticated()) {
+        record.deliveryState = 'local';
         setSyncState('로컬 저장 완료 (클라우드 미로그인)');
-        return;
+        return { ok: true, local: true };
       }
       setSyncState('결과 서버 제출 중...');
-      try {
-        const out = await postResultToCloud(record);
-        if (out.ok) {
-          retryBackoffMs = 3000;
-          setSyncState('서버 제출 완료 (' + nowLabel().slice(11) + ')');
-          showToast('시험 결과가 서버에 저장되었습니다.', 'success');
+      record.deliveryState = 'sending';
+      // v11.7.1: 일시적 5xx만 제한 횟수 재시도하고, 4xx/최종 실패는 서버 오류로 정확히 안내한다 (무한 재시도 금지).
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const out = await postResultToCloud(record);
+          if (out.ok) {
+            retryBackoffMs = 3000;
+            record.deliveryState = out.duplicate ? 'duplicate' : 'synced';
+            setSyncState((out.duplicate ? '이미 제출된 시험 (동기화 완료) ' : '서버 제출 완료 ') + '(' + nowLabel().slice(11) + ')');
+            showToast(out.duplicate ? '이미 서버에 제출된 시험 결과예요.' : '시험 결과가 서버에 저장되었습니다.', 'success');
+            return out;
+          }
+          if (out.authError) {
+            record.deliveryState = 'auth_error';
+            return out;
+          }
+          if (out.serverError) {
+            const transient = out.status >= 500 && out.status < 600;
+            if (transient && attempt < RESULT_SERVER_RETRY_LIMIT) {
+              setSyncState(`서버 오류(HTTP ${out.status}) · 재시도 ${attempt + 1}/${RESULT_SERVER_RETRY_LIMIT}`);
+              await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+              continue;
+            }
+            record.deliveryState = 'server_error';
+            record.deliveryError = { status: out.status, message: out.message || '', at: Date.now() };
+            setSyncState(`서버 저장 실패 (HTTP ${out.status})`);
+            showToast(`서버 오류(HTTP ${out.status})로 결과를 서버에 저장하지 못했습니다.${out.message ? ' (' + out.message + ')' : ''} 답안은 기기에 보관되었어요.`, 'error');
+            return out;
+          }
+        } catch (err) {
+          record.deliveryState = 'queued';
+          enqueueSyncItem({ kind: 'result', idempotencyKey: record.idempotencyKey, payload: record });
+          showToast('네트워크 오류로 결과 제출이 보류되었습니다. 답안은 보존되었으며 자동 재전송됩니다.', 'error');
+          return { ok: false, networkError: true };
         }
-      } catch (err) {
-        enqueueSyncItem({ kind: 'result', idempotencyKey: record.idempotencyKey, payload: record });
-        showToast('네트워크 오류로 결과 제출이 보류되었습니다. 답안은 보존되었으며 자동 재전송됩니다.', 'error');
       }
     }
 
@@ -11371,6 +11411,22 @@
           if (!out.ok && out.authError) {
             remaining.push(item);
             break;
+          }
+          if (!out.ok && out.serverError) {
+            // v11.7.1: 서버 오류는 무한 재시도하지 않는다. 일시적 5xx만 최대 3회까지 대기열에 남긴다.
+            item.attempts = (item.attempts || 0) + 1;
+            item.lastErrorStatus = out.status;
+            const transient = out.status >= 500 && out.status < 600;
+            if (transient && item.attempts < 3) {
+              remaining.push(item);
+            } else {
+              showToast(`서버 오류(HTTP ${out.status})로 대기 중이던 항목을 저장하지 못했습니다.`, 'error');
+            }
+          } else if (out.ok && item.kind === 'result') {
+            const nextState = out.duplicate ? 'duplicate' : 'synced';
+            if (item.payload) item.payload.deliveryState = nextState;
+            const target = (state.results || []).find(r => r.id === (item.payload && item.payload.id));
+            if (target) { target.deliveryState = nextState; saveState(); }
           }
         } catch (err) {
           item.attempts = (item.attempts || 0) + 1;

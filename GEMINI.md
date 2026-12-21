@@ -2,7 +2,7 @@
 
 > 이 파일은 Gemini CLI / Gemini Code Assist가 VocaBridge 작업을 이어받기 위한 컨텍스트 파일입니다.
 > 저장소 루트에 `GEMINI.md`로 두면 Gemini CLI가 자동으로 읽습니다.
-> 기준 시점: 2026-12-21, v11.7.0 (교재 부록 워드북 Vol.1~4 · Unit 01~16 카테고리와 시험 출제 범위 선택), package.json version 11.7.0
+> 기준 시점: 2026-12-21, v11.7.1 (시험 제출 DB RPC service_role GUC 수정 · 클라이언트 서버 오류 처리), package.json version 11.7.1
 
 ---
 
@@ -54,7 +54,7 @@ vocabridge/
 ├── student/          # 학생 PWA: 같은 구성
 ├── shared/           # 두 앱 공통 코드의 "단일 원본" (*.mjs, *.css)
 ├── supabase/
-│   ├── migrations/   # 001 → 010 순서대로 적용
+│   ├── migrations/   # 001 → 011 순서대로 적용
 │   ├── functions/    # submit-exam(서버 재채점), billing-webhook(HMAC), kokoro-tts
 │   └── schema.sql
 ├── server/           # TTS 프록시 예제(Cloudflare Workers)
@@ -129,8 +129,8 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 ## 6. Supabase
 
 - 운영 프로젝트 ref: `hvhnapepzrtnpxwvbmat` (공개 URL의 일부일 뿐 비밀 아님. 키는 여기 적지 않음)
-- 마이그레이션은 `supabase/migrations/` 001 → 010 순서. **009·010 모두 운영 적용 완료(2026-12-21)** — `approved_tutor_emails`(RLS·비공개, 초기 0건), `resolve_login_role()`, `become_tutor()` 화이트리스트 잠금. 운영자가 SQL 편집기에서 직접 선생님 이메일을 등록합니다.
-- 새 마이그레이션은 `010_...sql`처럼 번호를 이어 추가하고, 운영 적용은 Supabase SQL 편집기에서 실행합니다. 적용 전 백업(`pg_dump`) 안내를 같이 주세요.
+- 마이그레이션은 `supabase/migrations/` 001 → 011 순서. **009·010·011 모두 운영 적용 완료(2026-12-21)** — `approved_tutor_emails`(RLS·비공개, 초기 0건), `resolve_login_role()`, `become_tutor()` 화이트리스트 잠금, `011_v117_fix_service_role_guc_check.sql`은 `submit_exam_result_tx`·`process_billing_webhook_tx`·`promote_user_to_tutor`·`prevent_profile_role_change`의 service_role 판별을 `request.jwt.claim.role` → `request.jwt.claims` JSON + `auth.role()` 이중 호환으로 교체(호스팅 PostgREST가 구형 GUC를 비워 두어 시험 제출이 500으로 실패하던 문제). 운영자가 SQL 편집기에서 직접 선생님 이메일을 등록합니다.
+- 새 마이그레이션은 `011_...sql`처럼 번호를 이어 추가하고, 운영 적용은 Supabase SQL 편집기에서 실행합니다. 적용 전 백업(`pg_dump`) 안내를 같이 주세요.
 - 서버 학생 수 한도: 없음(v11.4에서 004 quota 트리거 해제). `subscriptions`·`billing_webhook_events` 테이블은 이력 보존용으로만 남아 있습니다.
 - RLS 격리 검증 SQL: `tests/security/rls_verification.sql`, 스테이징 검증: `scripts/verify_staging.sh`.
 - Google OAuth: GCP 프로젝트에 OAuth 클라이언트 설정 완료, Supabase Google provider 켜짐. 리디렉트 URL은 `https://<ref>.supabase.co/auth/v1/callback`.
@@ -139,6 +139,7 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 
 | 버전 | 날짜 | 내용 | PR |
 |---|---|---|---|
+| v11.7.1 | 2026-12-21 | 시험 제출 500 수정: 마이그레이션 011(4개 함수 service_role JWT GUC를 `request.jwt.claims` JSON + `auth.role()` 이중 호환으로 교체, 운영 적용 완료), 클라이언트 `postResultToCloud`/`autoPushResult` 서버 오류(HTTP status·error) 구분·409 중복 성공 처리·5xx 제한 재시도·`submitExam` 전송 전 토스트 정정 | |
 | v11.7.0 | 2026-12-21 | 교재 부록 워드북(Vol.1~4 · Unit 01~16) 카테고리 추가: `grammar-wordbook-pack.json` 446개(핵심 어휘 299·관용표현 147) 전수 추출·`bookSource`/`bookVol`/`bookUnit` 메타, 단어장 Vol/Unit 칩 필터, `#assign-modal` 출제 범위·카테고리 선택(현재 선택·필터 결과·교재 워드북 전체·Vol.1~4·Unit 01~16)과 미리보기·단어 수 즉시 갱신 | |
 | v11.6.1 | 2026-12-21 | QA 결함 수정: M1 허브 첫 로드 초대코드 자동 로딩, M2 `resolve_login_role` 6초 타임아웃+가드 fail-closed, M3 앱 부팅 시 동의 기록 재시도(`syncedAt`), M4 학생 전환 역할 정규화, L1~L7(루트 다크 CSS·pageshow busy·500 안내·터치 타깃·온보딩 Esc·날짜 입력·`?code=` 정리) | |
 | v11.6 | 2026-12-21 | 통합 첫 화면 로그인(Google 하나 + 약관 동의 게이트 + `/legal/`), 로그인 후 `resolve_login_role()` 자동 모드 분기, `/tutor/` 가드, 선생님 이메일 화이트리스트(마이그레이션 010, 셀프 온보딩 UI 제거), 약관 1.1 | |
