@@ -3056,6 +3056,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         masteredIds: [],
         starredIds: [],
         assignments: defaultAssignments,
+        inboxFilter: 'all', // v11.7.2: 'all' | 'pending' | 'completed'
         results: [],
         activeExam: null,
         speakingId: null
@@ -3076,7 +3077,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
             const mergedWords = [...customArr, ...mergedBase];
             return Object.assign({}, defaultState, parsed, {
               students: (Array.isArray(parsed.students) ? parsed.students : []).filter((s) => !isLegacyDemoStudent(s)),
-              assignments: (Array.isArray(parsed.assignments) ? parsed.assignments : []).filter((a) => !isLegacyDemoAssignment(a)),
+              // v11.7.2: 저장된 받은 시험도 미응시 먼저·최신순으로 정규화한다.
+              assignments: vbSortAssignments((Array.isArray(parsed.assignments) ? parsed.assignments : []).filter((a) => !isLegacyDemoAssignment(a))),
+              inboxFilter: (parsed.inboxFilter === 'pending' || parsed.inboxFilter === 'completed') ? parsed.inboxFilter : 'all',
               activeStudentName: LEGACY_DEMO_STUDENT_NAMES.includes(parsed.activeStudentName) ? '' : (parsed.activeStudentName || ''),
               words: mergedWords.length > 0 ? mergedWords : [...BASE_WORDS],
               customWords: customArr,
@@ -6070,73 +6073,52 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     // =========================================================================
     // 9. VIEW: STUDENT INBOX & CODE IMPORT
     // =========================================================================
+    // v11.7.2: 받은 시험 헤더에 표시할 동기화 상태 뱃지
+    function vbStudentInboxSyncBadge() {
+      const loading = typeof syncLoading !== 'undefined' ? !!syncLoading : false;
+      const stateLabel = typeof currentSyncState === 'string' ? currentSyncState : '';
+      const online = typeof navigator === 'undefined' || navigator.onLine !== false;
+      if (loading) return { label: '불러오는 중...', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-500 animate-pulse', state: stateLabel };
+      if (!online) return { label: '오프라인', cls: 'bg-amber-50 text-amber-800 border-amber-200', dot: 'bg-amber-500', state: stateLabel };
+      if (/실패|오류|만료/.test(stateLabel)) return { label: '동기화 오류', cls: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500', state: stateLabel };
+      if (/완료|연결됨/.test(stateLabel)) return { label: '동기화됨', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500', state: stateLabel };
+      if (/중|인증/.test(stateLabel)) return { label: '동기화 중...', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-500 animate-pulse', state: stateLabel };
+      return { label: '로컬 모드', cls: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400', state: stateLabel };
+    }
+
+    function vbRefreshInboxSyncBadgeDom() {
+      if (typeof document === 'undefined') return;
+      const el = document.getElementById('student-inbox-sync-badge');
+      if (!el) return;
+      const b = vbStudentInboxSyncBadge();
+      el.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border ' + b.cls;
+      el.setAttribute('title', '동기화 상태: ' + (b.state || b.label));
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${b.dot}" aria-hidden="true"></span><span>${esc(b.label)}</span>`;
+    }
+
     function renderStudentInbox() {
-      return `
-        <div class="space-y-5">
-          ${renderTodayPlan()}
-          ${vbRenderStudentWeaknessCard()}
-          ${vbRenderStudentSelfQuizCard()}
-          <!-- Unified Compact Student & Live Connect Bar -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-5">
-              <div class="space-y-1.5 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="vb-section-label">내 이름</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <input id="student-name-input" aria-label="내 이름" type="text" value="${esc(state.activeStudentName)}" placeholder="학생 이름" class="flex-1 min-w-0 px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                  <button id="btn-save-student-name" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800">저장</button>
-                </div>
-              </div>
-              <div class="space-y-1.5 min-w-0 lg:border-l lg:border-slate-100 lg:pl-5">
-                <span class="vb-section-label">선생님과 실시간 연결</span>
-                <div class="flex items-center gap-2">
-                  <input id="student-room-code-input" aria-label="6자리 실시간 방 코드" type="text" maxlength="6" inputmode="numeric" placeholder="6자리 방 코드" class="flex-1 min-w-0 px-3 py-2 text-sm font-mono tracking-widest border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                  <button id="btn-join-peer-room" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">접속</button>
-                  <button id="btn-manual-refresh-sync" type="button" title="새로고침" aria-label="새로고침" class="shrink-0 p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
-                </div>
-              </div>
-            </div>
-            <details class="pt-2.5 border-t border-slate-100">
-              <summary class="vb-code-summary text-[11px] font-semibold text-slate-500 hover:text-emerald-700 cursor-pointer select-none">시험 코드(VB-...)를 받았나요? 여기에 직접 입력</summary>
-              <div class="mt-2 flex flex-col sm:flex-row gap-2">
-                <input id="student-code-input" aria-label="시험 요청 코드" type="text" placeholder="VB-... 시험 요청 코드 붙여넣기" class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
-                <button id="btn-import-test-code" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shrink-0">불러오기</button>
-              </div>
-            </details>
-          </div>
-
-          ${(() => {
-            const d = loadExamDraft();
-            if (!d) return '';
-            return `
-            <div class="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-              <div>
-                <p class="text-xs font-extrabold text-amber-900">중단된 시험 임시 저장됨: ${esc(d.title)}</p>
-                <p class="text-[11px] text-amber-800 mt-0.5">${d.currentIdx + 1}/${d.questions.length}번 문항 · 남은 시간 ${formatTime(d.timeLeftSec)}</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="btn-discard-draft" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-amber-200 text-amber-800 hover:bg-amber-100">폐기</button>
-                <button id="btn-resume-draft" type="button" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700">이어서 응시</button>
-              </div>
-            </div>`;
-          })()}
-
-          <!-- Received Test Requests -->
-          <div class="space-y-3">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">받은 시험</h2>
-            ${state.assignments.length === 0 ? `
-              <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">도착한 시험 요청이 없습니다.</div>
-            ` : `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                ${state.assignments.map(a => {
-                  const isPending = a.status === 'pending';
-                  return `
-                    <div id="asg-${esc(a.id)}" class="bg-white rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-sm ${isPending ? 'border-emerald-300 ring-2 ring-emerald-50' : 'border-slate-200'}">
+      const inboxFilter = state.inboxFilter === 'pending' || state.inboxFilter === 'completed' ? state.inboxFilter : 'all';
+      const sortedAssignments = (typeof vbSortAssignments === 'function') ? vbSortAssignments(state.assignments) : (state.assignments || []).slice();
+      const statusKey = (s) => (typeof vbAssignmentStatusKey === 'function' ? vbAssignmentStatusKey(s) : (s === 'completed' || s === 'submitted' ? 'completed' : 'pending'));
+      const pendingAssignments = sortedAssignments.filter(a => statusKey(a && a.status) === 'pending');
+      const completedAssignments = sortedAssignments.filter(a => statusKey(a && a.status) === 'completed');
+      const totalCount = sortedAssignments.length;
+      const pendingCount = pendingAssignments.length;
+      const completedCount = completedAssignments.length;
+      const syncBadge = typeof vbStudentInboxSyncBadge === 'function'
+        ? vbStudentInboxSyncBadge()
+        : { label: '로컬 모드', cls: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400', state: '' };
+      const isLoadingFirst = totalCount === 0 && (typeof syncLoading !== 'undefined' && !!syncLoading);
+      const filterBtnCls = (active) => `inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`;
+      const filteredAssignments = inboxFilter === 'pending' ? pendingAssignments : (inboxFilter === 'completed' ? completedAssignments : sortedAssignments);
+      const renderCard = (a) => {
+        const isPending = statusKey(a && a.status) === 'pending';
+        return `
+                    <div id="asg-${esc(a.id)}" data-assignment-status="${isPending ? 'pending' : 'completed'}" class="bg-white rounded-2xl border p-5 flex flex-col justify-between gap-4 shadow-sm ${isPending ? 'border-emerald-300 ring-2 ring-emerald-50' : 'border-slate-200'}">
                       <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
                           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isPending ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">${isPending ? '새 시험 요청' : '응시 완료'}</span>
-                          <span class="text-[11px] text-slate-400">${esc(a.createdAt)}</span>
+                          <span class="text-[11px] text-slate-400">${esc(a.createdAt || '')}</span>
                         </div>
                         <h3 class="text-base font-extrabold text-slate-900">${esc(a.title)}</h3>
                         <p class="text-xs text-slate-500">${assignmentSizeLabel(a)} · ${esc(MODE_LABELS[a.mode] || a.mode)} · 제한시간 ${a.timeLimitMin}분 · 합격 ${a.passScore}점</p>
@@ -6156,11 +6138,112 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
                         </button>
                       </div>
                     </div>
-                  `;
-                }).join('')}
+        `;
+      };
+      const renderGrid = (list) => `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${list.map(renderCard).join('')}
+              </div>`;
+      const receivedBody = totalCount === 0 ? (isLoadingFirst ? `
+              <div id="student-inbox-loading" class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm font-semibold text-slate-500 flex flex-col items-center gap-2.5" role="status" aria-live="polite">
+                <i data-lucide="loader-circle" class="w-5 h-5 animate-spin text-indigo-500"></i>
+                <span>선생님이 보낸 시험을 불러오는 중...</span>
               </div>
-            `}
+            ` : `
+              <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">도착한 시험 요청이 없습니다.</div>
+            `) : filteredAssignments.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">${inboxFilter === 'pending' ? '지금은 미응시 시험이 없습니다.' : '응시 완료한 시험이 없습니다.'}</div>
+            ` : inboxFilter === 'all' ? `
+              ${pendingAssignments.length ? `
+              <div class="space-y-2.5" data-inbox-group="pending">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-xs font-extrabold text-rose-700">새 시험 요청 · 미응시</h3>
+                  <span class="text-[11px] font-bold text-slate-400">${pendingAssignments.length}개</span>
+                </div>
+                ${renderGrid(pendingAssignments)}
+              </div>` : ''}
+              ${completedAssignments.length ? `
+              <div class="space-y-2.5" data-inbox-group="completed">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-xs font-extrabold text-slate-500">응시 완료</h3>
+                  <span class="text-[11px] font-bold text-slate-400">${completedAssignments.length}개</span>
+                </div>
+                ${renderGrid(completedAssignments)}
+              </div>` : ''}
+            ` : renderGrid(filteredAssignments);
+      return `
+        <div class="space-y-5">
+          ${(() => {
+            const d = loadExamDraft();
+            if (!d) return '';
+            return `
+            <div class="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+              <div>
+                <p class="text-xs font-extrabold text-amber-900">중단된 시험 임시 저장됨: ${esc(d.title)}</p>
+                <p class="text-[11px] text-amber-800 mt-0.5">${d.currentIdx + 1}/${d.questions.length}번 문항 · 남은 시간 ${formatTime(d.timeLeftSec)}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-discard-draft" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-amber-200 text-amber-800 hover:bg-amber-100">폐기</button>
+                <button id="btn-resume-draft" type="button" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700">이어서 응시</button>
+              </div>
+            </div>`;
+          })()}
+
+          <!-- v11.7.2: 받은 시험을 최상단(중단된 시험 임시 저장 배너 바로 아래)에 배치 -->
+          <section id="student-inbox-section" class="space-y-3" aria-labelledby="student-inbox-title">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <h2 id="student-inbox-title" class="text-base sm:text-lg font-bold text-slate-900">받은 시험</h2>
+                <span id="student-inbox-sync-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border ${syncBadge.cls}" title="동기화 상태: ${esc(syncBadge.state || syncBadge.label)}">
+                  <span class="w-1.5 h-1.5 rounded-full ${syncBadge.dot}" aria-hidden="true"></span><span>${esc(syncBadge.label)}</span>
+                </span>
+                ${pendingCount > 0 ? `<span class="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full">미응시 ${pendingCount}개</span>` : ''}
+              </div>
+              <button id="btn-manual-refresh-sync" type="button" title="받은 시험 새로고침" aria-label="새로고침" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-[0.98]">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>새로고침</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="받은 시험 상태 필터">
+              <button type="button" data-inbox-filter="all" class="${filterBtnCls(inboxFilter === 'all')}" aria-pressed="${inboxFilter === 'all'}">전체 <b>${totalCount}</b></button>
+              <button type="button" data-inbox-filter="pending" class="${filterBtnCls(inboxFilter === 'pending')}" aria-pressed="${inboxFilter === 'pending'}">미응시 <b>${pendingCount}</b></button>
+              <button type="button" data-inbox-filter="completed" class="${filterBtnCls(inboxFilter === 'completed')}" aria-pressed="${inboxFilter === 'completed'}">완료 <b>${completedCount}</b></button>
+            </div>
+            ${receivedBody}
+          </section>
+
+          <!-- v11.7.2: 내 이름·6자리 방 코드·시험 요청 코드는 받은 시험 아래 보조 카드로 이동 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-5">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="vb-section-label">내 이름</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="student-name-input" aria-label="내 이름" type="text" value="${esc(state.activeStudentName)}" placeholder="학생 이름" class="flex-1 min-w-0 px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <button id="btn-save-student-name" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800">저장</button>
+                </div>
+              </div>
+              <div class="space-y-1.5 min-w-0 lg:border-l lg:border-slate-100 lg:pl-5">
+                <span class="vb-section-label">선생님과 실시간 연결</span>
+                <div class="flex items-center gap-2">
+                  <input id="student-room-code-input" aria-label="6자리 실시간 방 코드" type="text" maxlength="6" inputmode="numeric" placeholder="6자리 방 코드" class="flex-1 min-w-0 px-3 py-2 text-sm font-mono tracking-widest border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <button id="btn-join-peer-room" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">접속</button>
+                </div>
+              </div>
+            </div>
+            <details class="pt-2.5 border-t border-slate-100">
+              <summary class="vb-code-summary text-[11px] font-semibold text-slate-500 hover:text-emerald-700 cursor-pointer select-none">시험 코드(VB-...)를 받았나요? 여기에 직접 입력</summary>
+              <div class="mt-2 flex flex-col sm:flex-row gap-2">
+                <input id="student-code-input" aria-label="시험 요청 코드" type="text" placeholder="VB-... 시험 요청 코드 붙여넣기" class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
+                <button id="btn-import-test-code" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shrink-0">불러오기</button>
+              </div>
+            </details>
           </div>
+
+          ${renderTodayPlan()}
+          ${vbRenderStudentWeaknessCard()}
+          ${vbRenderStudentSelfQuizCard()}
         </div>
       `;
     }
@@ -6834,7 +6917,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           stopAllActiveMedia();
           const tab = btn.getAttribute('data-nav-tab');
           if (state.role === 'tutor') state.tutorTab = tab;
-          else state.studentTab = tab;
+          else {
+            state.studentTab = tab;
+            // v11.7.2: 받은 시험 탭으로 전환하면 즉시 동기화(1.5초 쿨다운)
+            if (tab === 'inbox' && typeof vbRequestImmediateSync === 'function') vbRequestImmediateSync('inbox-tab');
+          }
           if (tab === 'study' && state.studyListIds.length === 0) {
             state.studyListIds = state.words.map(w => w.id);
           }
@@ -7465,6 +7552,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
         btn.addEventListener('click', () => {
           state.role = 'student';
           state.studentTab = 'inbox';
+          if (typeof vbRequestImmediateSync === 'function') vbRequestImmediateSync('inbox-tab');
           render();
         });
       });
@@ -7564,6 +7652,15 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       });
       const manualRefBtn = document.getElementById('btn-manual-refresh-sync');
       if (manualRefBtn) manualRefBtn.addEventListener('click', () => { pullAutoSync(false); showToast('최신 시험 요청을 확인했습니다.', 'info'); });
+      // v11.7.2: 받은 시험 상태 칩 필터(전체 / 미응시 / 완료)
+      document.querySelectorAll('[data-inbox-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const f = btn.getAttribute('data-inbox-filter');
+          state.inboxFilter = (f === 'pending' || f === 'completed') ? f : 'all';
+          saveState();
+          render();
+        });
+      });
       const importCodeBtn = document.getElementById('btn-import-test-code');
       if (importCodeBtn) {
         importCodeBtn.addEventListener('click', () => {
@@ -7632,10 +7729,10 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
 
       // --- Student Exam Events ---
       const goInboxBtn = document.getElementById('btn-go-inbox');
-      if (goInboxBtn) goInboxBtn.addEventListener('click', () => { state.studentTab = 'inbox'; render(); });
+      if (goInboxBtn) goInboxBtn.addEventListener('click', () => { state.studentTab = 'inbox'; if (typeof vbRequestImmediateSync === 'function') vbRequestImmediateSync('inbox-tab'); render(); });
 
       const backInboxBtn = document.getElementById('btn-back-to-inbox');
-      if (backInboxBtn) backInboxBtn.addEventListener('click', () => { state.activeExam = null; state.studentTab = 'inbox'; render(); });
+      if (backInboxBtn) backInboxBtn.addEventListener('click', () => { state.activeExam = null; state.studentTab = 'inbox'; if (typeof vbRequestImmediateSync === 'function') vbRequestImmediateSync('inbox-tab'); render(); });
 
       const retrySelfQuizBtn = document.getElementById('btn-retry-self-quiz');
       if (retrySelfQuizBtn) {
@@ -8137,6 +8234,12 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) recordExamLeave();
+      // v11.7.2: 탭으로 복귀하면 즉시 동기화
+      else if (document.visibilityState === 'visible' && typeof vbRequestImmediateSync === 'function') vbRequestImmediateSync('visibility-visible');
+    });
+    // v11.7.2: 창 포커스 복귀 시 즉시 동기화
+    window.addEventListener('focus', () => {
+      if (typeof vbRequestImmediateSync === 'function') vbRequestImmediateSync('window-focus');
     });
 
     // Student Modal events
@@ -10565,6 +10668,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
     let currentSyncState = '로컬 모드';
     let retryBackoffMs = 3000;
     let retryTimer = null;
+    // v11.7.2: 받은 시험 동기화 로딩 상태·즉시 동기화 쿨다운
+    let syncLoading = false;
+    let lastImmediateSyncAt = 0;
+    let immediateSyncTimer = null;
+    const VB_IMMEDIATE_SYNC_COOLDOWN_MS = 1500;
 
     try {
       if (typeof BroadcastChannel !== 'undefined') {
@@ -10586,6 +10694,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           flushBtn.classList.add('hidden');
         }
       }
+      // v11.7.2: 받은 시험 헤더의 상태 뱃지도 즉시 갱신
+      if (typeof vbRefreshInboxSyncBadgeDom === 'function') vbRefreshInboxSyncBadgeDom();
     }
 
     function readSyncQueue() {
@@ -10949,129 +11059,269 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
       }
     }
 
-    async function pullAutoSync(silent = true) {
-      let changed = false;
-      const bus = readSharedBus();
-      if (state.role === 'student') {
-        bus.assignments.forEach(a => {
-          if (!state.assignments.some(x => x.id === a.id)) {
-            if (a.shareCode) {
-              const dec = decodeTestCode(a.shareCode);
-              if (dec && Array.isArray(dec.w)) {
-                dec.w.forEach(w => {
-                  if (!state.words.some(x => x.id === w.id)) state.words.unshift(w);
-                });
-              }
-            }
-            state.assignments.unshift(a);
-            changed = true;
-          }
-        });
-      } else {
-        bus.results.forEach(r => {
-          if (!state.results.some(x => x.id === r.id)) {
-            r.report = sanitizeLearningReport(r.report);
-            state.results.unshift(r);
-            const targetA = state.assignments.find(a => a.id === r.assignmentId);
-            if (targetA) targetA.status = 'completed';
-            changed = true;
-          }
-        });
-      }
+    // v11.7.2: 받은 시험 정렬·서버 상태 동기화 헬퍼
+    function vbAssignmentStatusKey(status) {
+      return status === 'completed' || status === 'submitted' ? 'completed' : 'pending';
+    }
 
-      if (isCloudAuthenticated() && navigator.onLine !== false) {
-        const cfg = state.cloudSync;
-        try {
-          const headers = getAuthHeaders();
-          if (state.role === 'student') {
-            const res = await fetch(`${cfg.url}/rest/v1/assignments?select=*&order=created_at.desc&limit=25`, { headers });
-            if (res.status === 401 || res.status === 403) {
-              setSyncState('로그인 만료 (재로그인 필요)');
-            } else if (res.ok) {
-              const rows = await res.json();
-              if (Array.isArray(rows)) {
-                rows.forEach(row => {
-                  const cid = 'cloud-' + row.id;
-                  if (!state.assignments.some(a => a.id === cid || a.cloudId === row.id)) {
-                    const snap = Array.isArray(row.words_snapshot) ? row.words_snapshot : [];
-                    const wIds = [];
-                    snap.forEach(w => {
-                      const ex = state.words.find(x => x.id === w.id || x.word.toLowerCase() === String(w.word || '').toLowerCase());
-                      if (ex) wIds.push(ex.id);
-                      else if (w && w.word) {
-                        const nid = w.id || ('w-cl-' + Math.random().toString(36).slice(2, 8));
-                        state.words.unshift(Object.assign({}, w, { id: nid }));
-                        wIds.push(nid);
-                      }
-                    });
-                    state.assignments.unshift({
-                      id: cid,
-                      cloudId: row.id,
-                      title: row.title || '선생님 시험 요청',
-                      studentName: row.student_name || state.activeStudentName,
-                      wordIds: wIds,
-                      examItemsSnapshot: Array.isArray(row.exam_items_snapshot) ? row.exam_items_snapshot : [],
-                      mode: row.mode || 'mixed',
-                      timeLimitMin: row.time_limit_min || 10,
-                      passScore: row.pass_score || 80,
-                      note: row.note || '',
-                      dueDate: row.due_date || '',
-                      createdAt: String(row.created_at || '').slice(0, 16).replace('T', ' '),
-                      status: row.status === 'submitted' ? 'completed' : 'pending',
-                      shareCode: ''
-                    });
-                    changed = true;
-                  }
-                });
-                setSyncState('동기화 완료 (' + nowLabel().slice(11) + ')');
-              }
-            }
-          } else {
-            const res = await fetch(`${cfg.url}/rest/v1/exam_results?select=*&order=submitted_at.desc&limit=25`, { headers });
-            if (res.status === 401 || res.status === 403) {
-              setSyncState('로그인 만료 (재로그인 필요)');
-            } else if (res.ok) {
-              const rows = await res.json();
-              if (Array.isArray(rows)) {
-                rows.forEach(row => {
-                  const rid = 'cloud-res-' + row.id;
-                  if (!state.results.some(r => r.id === rid)) {
-                    state.results.unshift({
-                      id: rid,
-                      assignmentId: row.assignment_id ? ('cloud-' + row.assignment_id) : '',
-                      cloudAssignmentId: row.assignment_id || '',
-                      title: row.title || '제출된 시험',
-                      studentName: row.student_name || '학생',
-                      total: row.total || 0,
-                      correctCount: row.correct_count || 0,
-                      score: row.score || 0,
-                      passed: Boolean(row.passed),
-                      tabLeaveCount: row.tab_leave_count || 0,
-                      avgLatencySec: row.avg_latency_sec || null,
-                      hesitantWordIds: Array.isArray(row.hesitant_word_ids) ? row.hesitant_word_ids : [],
-                      report: sanitizeLearningReport(row.progress_report),
-                      wrongWordIds: Array.isArray(row.wrong_word_ids) ? row.wrong_word_ids : [],
-                      details: Array.isArray(row.details) ? row.details : [],
-                      submittedAt: String(row.submitted_at || '').slice(0, 16).replace('T', ' ')
-                    });
-                    changed = true;
-                  }
-                });
-                setSyncState('동기화 완료 (' + nowLabel().slice(11) + ')');
-              }
-            }
-          }
-        } catch (err) {
-          setSyncState('동기화 실패 (네트워크 확인)');
-          if (!silent) showToast('서버 동기화에 실패했습니다. 네트워크 상태를 확인해 주세요.', 'error');
+    function vbAssignmentCreatedMs(a) {
+      const raw = a && (a.createdAt || a.created_at || '');
+      const t = Date.parse(String(raw).trim().replace(' ', 'T'));
+      return Number.isFinite(t) ? t : 0;
+    }
+
+    /** 미응시 먼저, 같은 상태 안에서는 최신순(createdAt desc). 서버 created_at.desc 순서를 뒤집지 않는다. */
+    function vbSortAssignments(list) {
+      return (Array.isArray(list) ? list : []).slice().sort((a, b) => {
+        const pa = vbAssignmentStatusKey(a && a.status) === 'pending' ? 0 : 1;
+        const pb = vbAssignmentStatusKey(b && b.status) === 'pending' ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        const tb = vbAssignmentCreatedMs(b);
+        const ta = vbAssignmentCreatedMs(a);
+        if (tb !== ta) return tb - ta;
+        return 0;
+      });
+    }
+
+    function vbCloudAssignmentFields(row) {
+      return {
+        cloudId: row.id,
+        title: row.title || '선생님 시험 요청',
+        studentName: row.student_name || '',
+        examItemsSnapshot: Array.isArray(row.exam_items_snapshot) ? row.exam_items_snapshot : [],
+        mode: row.mode || 'mixed',
+        timeLimitMin: row.time_limit_min || 10,
+        passScore: row.pass_score || 80,
+        note: row.note || '',
+        dueDate: row.due_date || '',
+        createdAt: String(row.created_at || '').slice(0, 16).replace('T', ' '),
+        status: vbAssignmentStatusKey(row.status)
+      };
+    }
+
+    function vbCloudRowToAssignment(row, fallbackName, wordIds) {
+      const f = vbCloudAssignmentFields(row);
+      return {
+        id: 'cloud-' + row.id,
+        cloudId: f.cloudId,
+        title: f.title,
+        studentName: f.studentName || fallbackName || '',
+        wordIds: Array.isArray(wordIds) ? wordIds.slice() : [],
+        examItemsSnapshot: f.examItemsSnapshot,
+        mode: f.mode,
+        timeLimitMin: f.timeLimitMin,
+        passScore: f.passScore,
+        note: f.note,
+        dueDate: f.dueDate,
+        createdAt: f.createdAt,
+        status: f.status,
+        shareCode: ''
+      };
+    }
+
+    /** 이미 로컬에 있는 시험도 서버의 status(submitted→completed)와 내용 갱신을 반영한다. */
+    function vbUpdateCloudAssignment(target, row, wordIds) {
+      const f = vbCloudAssignmentFields(row);
+      let changed = false;
+      // v11.7.2: 상태는 완료 방향으로만 반영 — 방금 로컬에서 제출한 completed를 서버의 이전 assigned가 되돌리지 않는다.
+      const mergedStatus = (vbAssignmentStatusKey(target.status) === 'completed' || f.status === 'completed') ? 'completed' : 'pending';
+      if (target.status !== mergedStatus) { target.status = mergedStatus; changed = true; }
+      ['title', 'mode', 'timeLimitMin', 'passScore', 'note', 'dueDate', 'createdAt'].forEach((k) => {
+        if (f[k] !== target[k]) { target[k] = f[k]; changed = true; }
+      });
+      if (f.studentName && f.studentName !== target.studentName) { target.studentName = f.studentName; changed = true; }
+      if (JSON.stringify(f.examItemsSnapshot) !== JSON.stringify(Array.isArray(target.examItemsSnapshot) ? target.examItemsSnapshot : [])) {
+        target.examItemsSnapshot = f.examItemsSnapshot;
+        changed = true;
+      }
+      if (Array.isArray(wordIds) && wordIds.length > 0 && JSON.stringify(wordIds) !== JSON.stringify(Array.isArray(target.wordIds) ? target.wordIds : [])) {
+        target.wordIds = wordIds.slice();
+        changed = true;
+      }
+      if (!target.cloudId) { target.cloudId = row.id; changed = true; }
+      return changed;
+    }
+
+    /** 서버 assignments 응답(newest first)을 기존 로컬 목록에 병합하고 정렬된 목록을 돌려준다. */
+    function vbApplyCloudAssignments(existing, rows, options = {}) {
+      const list = (Array.isArray(existing) ? existing : []).map(a => Object.assign({}, a));
+      const beforeOrder = list.map(a => a.id).join('|');
+      const beforeCount = list.length;
+      let changed = false;
+      const serverRows = (Array.isArray(rows) ? rows : [])
+        .filter(r => r && r.id != null)
+        .slice()
+        .sort((a, b) => {
+          const ta = Date.parse(String(a.created_at || ''));
+          const tb = Date.parse(String(b.created_at || ''));
+          if (Number.isFinite(ta) && Number.isFinite(tb) && tb !== ta) return tb - ta;
+          return 0;
+        });
+      serverRows.forEach((row) => {
+        const cid = 'cloud-' + row.id;
+        const idx = list.findIndex(a => a && (a.id === cid || a.cloudId === row.id));
+        const wordIds = typeof options.resolveWordIds === 'function' ? options.resolveWordIds(row) : [];
+        if (idx < 0) {
+          list.push(vbCloudRowToAssignment(row, options.activeStudentName, wordIds));
+          changed = true;
+        } else if (vbUpdateCloudAssignment(list[idx], row, wordIds)) {
+          changed = true;
         }
+      });
+      const sorted = vbSortAssignments(list);
+      if (list.length !== beforeCount || sorted.map(a => a.id).join('|') !== beforeOrder) changed = true;
+      return { assignments: sorted, changed };
+    }
+
+    /** v11.7.2: 포커스 복귀·탭 복귀·받은 시험 탭 전환 시 1.5초 쿨다운으로 즉시 동기화한다. */
+    function vbRequestImmediateSync(reason = '') {
+      if (typeof state === 'undefined' || state.role !== 'student') return;
+      const now = Date.now();
+      const elapsed = now - lastImmediateSyncAt;
+      if (elapsed >= VB_IMMEDIATE_SYNC_COOLDOWN_MS) {
+        lastImmediateSyncAt = now;
+        if (immediateSyncTimer) { clearTimeout(immediateSyncTimer); immediateSyncTimer = null; }
+        pullAutoSync(true);
+        return;
+      }
+      if (immediateSyncTimer) return;
+      immediateSyncTimer = setTimeout(() => {
+        immediateSyncTimer = null;
+        lastImmediateSyncAt = Date.now();
+        if (state.role === 'student') pullAutoSync(true);
+      }, VB_IMMEDIATE_SYNC_COOLDOWN_MS - elapsed);
+    }
+
+    async function pullAutoSync(silent = true) {
+      if (syncLoading) return;
+      let changed = false;
+      const firstLoadPending = state.role === 'student' && state.assignments.length === 0;
+      syncLoading = true;
+      if (firstLoadPending && state.studentTab === 'inbox') {
+        // 처음 불러오는 동안 "도착한 시험 요청이 없습니다." 대신 로딩 표시를 보여 준다.
+        render();
+      }
+      try {
+        const bus = readSharedBus();
+        if (state.role === 'student') {
+          let busChanged = false;
+          bus.assignments.forEach(a => {
+            if (!state.assignments.some(x => x.id === a.id)) {
+              if (a.shareCode) {
+                const dec = decodeTestCode(a.shareCode);
+                if (dec && Array.isArray(dec.w)) {
+                  dec.w.forEach(w => {
+                    if (!state.words.some(x => x.id === w.id)) state.words.unshift(w);
+                  });
+                }
+              }
+              state.assignments.push(a);
+              busChanged = true;
+            }
+          });
+          if (busChanged) {
+            state.assignments = vbSortAssignments(state.assignments);
+            changed = true;
+          }
+        } else {
+          bus.results.forEach(r => {
+            if (!state.results.some(x => x.id === r.id)) {
+              r.report = sanitizeLearningReport(r.report);
+              state.results.unshift(r);
+              const targetA = state.assignments.find(a => a.id === r.assignmentId);
+              if (targetA) targetA.status = 'completed';
+              changed = true;
+            }
+          });
+        }
+
+        if (isCloudAuthenticated() && navigator.onLine !== false) {
+          const cfg = state.cloudSync;
+          try {
+            const headers = getAuthHeaders();
+            if (state.role === 'student') {
+              const res = await fetch(`${cfg.url}/rest/v1/assignments?select=*&order=created_at.desc&limit=25`, { headers });
+              if (res.status === 401 || res.status === 403) {
+                setSyncState('로그인 만료 (재로그인 필요)');
+              } else if (res.ok) {
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                  const merged = vbApplyCloudAssignments(state.assignments, rows, {
+                    activeStudentName: state.activeStudentName,
+                    resolveWordIds: (row) => {
+                      const snap = Array.isArray(row.words_snapshot) ? row.words_snapshot : [];
+                      const wIds = [];
+                      snap.forEach(w => {
+                        if (!w) return;
+                        const ex = state.words.find(x => x.id === w.id || x.word.toLowerCase() === String(w.word || '').toLowerCase());
+                        if (ex) wIds.push(ex.id);
+                        else if (w.word) {
+                          const nid = w.id || ('w-cl-' + Math.random().toString(36).slice(2, 8));
+                          state.words.unshift(Object.assign({}, w, { id: nid }));
+                          wIds.push(nid);
+                        }
+                      });
+                      return wIds;
+                    }
+                  });
+                  state.assignments = merged.assignments;
+                  if (merged.changed) changed = true;
+                  setSyncState('동기화 완료 (' + nowLabel().slice(11) + ')');
+                }
+              }
+            } else {
+              const res = await fetch(`${cfg.url}/rest/v1/exam_results?select=*&order=submitted_at.desc&limit=25`, { headers });
+              if (res.status === 401 || res.status === 403) {
+                setSyncState('로그인 만료 (재로그인 필요)');
+              } else if (res.ok) {
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                  rows.forEach(row => {
+                    const rid = 'cloud-res-' + row.id;
+                    if (!state.results.some(r => r.id === rid)) {
+                      state.results.unshift({
+                        id: rid,
+                        assignmentId: row.assignment_id ? ('cloud-' + row.assignment_id) : '',
+                        cloudAssignmentId: row.assignment_id || '',
+                        title: row.title || '제출된 시험',
+                        studentName: row.student_name || '학생',
+                        total: row.total || 0,
+                        correctCount: row.correct_count || 0,
+                        score: row.score || 0,
+                        passed: Boolean(row.passed),
+                        tabLeaveCount: row.tab_leave_count || 0,
+                        avgLatencySec: row.avg_latency_sec || null,
+                        hesitantWordIds: Array.isArray(row.hesitant_word_ids) ? row.hesitant_word_ids : [],
+                        report: sanitizeLearningReport(row.progress_report),
+                        wrongWordIds: Array.isArray(row.wrong_word_ids) ? row.wrong_word_ids : [],
+                        details: Array.isArray(row.details) ? row.details : [],
+                        submittedAt: String(row.submitted_at || '').slice(0, 16).replace('T', ' ')
+                      });
+                      changed = true;
+                    }
+                  });
+                  setSyncState('동기화 완료 (' + nowLabel().slice(11) + ')');
+                }
+              }
+            }
+          } catch (err) {
+            setSyncState('동기화 실패 (네트워크 확인)');
+            if (!silent) showToast('서버 동기화에 실패했습니다. 네트워크 상태를 확인해 주세요.', 'error');
+          }
+        }
+      } finally {
+        syncLoading = false;
       }
 
       if (changed) {
         saveState();
         render();
         if (!silent) showToast(state.role === 'student' ? '새 시험 요청을 수신했습니다.' : '학생의 새 채점 결과를 수신했습니다.', 'success');
+      } else if (firstLoadPending && state.role === 'student' && state.studentTab === 'inbox') {
+        // 로딩 표시를 걷고 빈 상태(또는 결과)를 반영한다.
+        render();
       }
+      if (typeof vbRefreshInboxSyncBadgeDom === 'function') vbRefreshInboxSyncBadgeDom();
     }
 
     if (syncChannel) {
@@ -26837,7 +27087,10 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#9CA2AC',500:
           if (!btn) return;
           const tabId = btn.dataset.navTab;
           if (state.role === 'tutor') state.tutorTab = tabId;
-          else state.studentTab = tabId;
+          else {
+            state.studentTab = tabId;
+            if (tabId === 'inbox' && typeof vbRequestImmediateSync === 'function') vbRequestImmediateSync('inbox-tab');
+          }
           saveState();
           render();
         });
