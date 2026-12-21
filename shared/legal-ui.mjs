@@ -99,7 +99,7 @@ function vbLegalEsc(s) {
 export function vbLegalRootHtml() {
   return `
     <div class="vb-legal-overlay" id="vb-legal-overlay" hidden>
-      <div class="vb-legal-dialog" role="dialog" aria-modal="true" aria-labelledby="vb-legal-title">
+      <div class="vb-legal-dialog" role="dialog" aria-modal="true" aria-labelledby="vb-legal-title" tabindex="-1">
         <div class="vb-legal-head">
           <h2 id="vb-legal-title">이용약관</h2>
           <button type="button" class="vb-legal-x" data-vb-legal-close aria-label="닫기">×</button>
@@ -116,7 +116,7 @@ export function vbLegalRootHtml() {
       </div>
     </div>
     <div class="vb-legal-overlay" id="vb-consent-overlay" hidden>
-      <div class="vb-legal-dialog" role="dialog" aria-modal="true" aria-labelledby="vb-consent-title">
+      <div class="vb-legal-dialog" role="dialog" aria-modal="true" aria-labelledby="vb-consent-title" tabindex="-1">
         <div class="vb-legal-head">
           <h2 id="vb-consent-title">시작하기 전에 확인해 주세요</h2>
           <button type="button" class="vb-legal-x" data-vb-consent-close aria-label="닫기">×</button>
@@ -150,7 +150,23 @@ export function vbLegalRootHtml() {
     </div>`;
 }
 
-let vbLegalUiState = { mounted: false, pending: null, doc: 'terms' };
+let vbLegalUiState = { mounted: false, pending: null, doc: 'terms', legalReturnFocus: null, consentReturnFocus: null };
+
+function vbLegalOverlayOpenId(id) {
+  const el = vbLegalEl(id);
+  return Boolean(el && !el.hidden);
+}
+
+function vbLegalFocusEl(el) {
+  try { if (el && typeof el.focus === 'function') el.focus(); } catch (e) {}
+}
+
+/** Esc 한 번에 최상단 약관·동의 창 하나만 닫는다. 닫았으면 true. */
+export function vbLegalEscapeCloseTop() {
+  if (vbLegalOverlayOpenId('vb-legal-overlay')) { vbLegalClose(); return true; }
+  if (vbLegalOverlayOpenId('vb-consent-overlay')) { vbLegalCloseConsent(); return true; }
+  return false;
+}
 
 export function vbLegalIsMounted() {
   return Boolean(vbLegalUiState.mounted);
@@ -164,6 +180,7 @@ function vbLegalEl(id) {
 export function vbLegalOpen(kind) {
   const overlay = vbLegalEl('vb-legal-overlay');
   if (!overlay) return;
+  if (overlay.hidden && typeof document !== 'undefined') vbLegalUiState.legalReturnFocus = document.activeElement;
   const doc = kind === 'privacy' ? 'privacy' : 'terms';
   vbLegalUiState.doc = doc;
   const title = vbLegalEl('vb-legal-title');
@@ -175,24 +192,35 @@ export function vbLegalOpen(kind) {
   });
   overlay.hidden = false;
   overlay.classList.add('on');
+  vbLegalFocusEl(overlay.querySelector('.vb-legal-dialog'));
 }
 
 export function vbLegalClose() {
   const overlay = vbLegalEl('vb-legal-overlay');
-  if (overlay) { overlay.hidden = true; overlay.classList.remove('on'); }
+  if (!overlay || overlay.hidden) return;
+  overlay.hidden = true; overlay.classList.remove('on');
+  const back = vbLegalUiState.legalReturnFocus;
+  vbLegalUiState.legalReturnFocus = null;
+  if (back && (!document.contains || document.contains(back))) vbLegalFocusEl(back);
 }
 
 export function vbLegalOpenConsent() {
   const overlay = vbLegalEl('vb-consent-overlay');
   if (!overlay) return;
+  if (overlay.hidden && typeof document !== 'undefined') vbLegalUiState.consentReturnFocus = document.activeElement;
   overlay.hidden = false;
   overlay.classList.add('on');
   vbLegalRefreshConsentButton();
+  vbLegalFocusEl(overlay.querySelector('.vb-legal-dialog'));
 }
 
 export function vbLegalCloseConsent() {
   const overlay = vbLegalEl('vb-consent-overlay');
-  if (overlay) { overlay.hidden = true; overlay.classList.remove('on'); }
+  if (!overlay || overlay.hidden) return;
+  overlay.hidden = true; overlay.classList.remove('on');
+  const back = vbLegalUiState.consentReturnFocus;
+  vbLegalUiState.consentReturnFocus = null;
+  if (back && (!document.contains || document.contains(back))) vbLegalFocusEl(back);
 }
 
 function vbLegalConsentFormValid() {
@@ -286,11 +314,14 @@ export function vbLegalMount() {
   document.addEventListener('input', (e) => {
     if (e.target && e.target.id === 'vb-consent-guardian-name') vbLegalRefreshConsentButton();
   });
+  // v11.5.2: Esc는 최상단 약관·동의 창 하나만 닫는다. 아래의 일반 모달(sync-modal 등)은 그대로 둔다.
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    vbLegalClose();
-    vbLegalCloseConsent();
-  });
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (vbLegalEscapeCloseTop()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
 
   const body = vbLegalEl('vb-legal-body');
   if (body) body.innerHTML = vbLegalSectionsHtml('terms');

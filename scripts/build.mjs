@@ -63,15 +63,16 @@ function inlineTailwind(html, css) {
   return out;
 }
 
-fs.rmSync(dist, { recursive: true, force: true });
-fs.mkdirSync(path.join(dist, 'tutor'), { recursive: true });
-fs.mkdirSync(path.join(dist, 'student'), { recursive: true });
-
+// v11.5.2: 의존성 검사를 dist 삭제보다 먼저 한다. 빌드가 실패해도 커밋된 dist/는 그대로 남는다.
 const cli = tailwindCli();
 if (!cli && !allowCdn) {
   console.error('tailwindcss가 설치되어 있지 않습니다. `npm install` 후 다시 빌드하세요. (임시로 CDN을 쓰려면: node scripts/build.mjs --allow-cdn)');
   process.exit(1);
 }
+
+fs.rmSync(dist, { recursive: true, force: true });
+fs.mkdirSync(path.join(dist, 'tutor'), { recursive: true });
+fs.mkdirSync(path.join(dist, 'student'), { recursive: true });
 
 // v10.2: 아이콘·학습 데이터(data/*.json)도 함께 내보낸다. 빠지면 서비스워커 설치(cache.addAll)가 실패해 오프라인이 깨진다.
 const APP_FILES = ['index.html', 'manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png', 'data/toeic-pdf-pack.json', 'data/corpus-tiers.json'];
@@ -134,6 +135,7 @@ function renderLegalPage() {
   nav.tabs { display:flex; gap:8px; margin:0 0 14px; }
   nav.tabs a { padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); text-decoration:none; font-weight:700; font-size:13px; }
   nav.tabs a.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  nav.tabs a[aria-current="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
   article.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px 20px; margin-bottom:18px; }
   article.card h2 { margin:0 0 10px; font-size:19px; }
   h3 { margin:18px 0 6px; font-size:14.5px; }
@@ -144,6 +146,13 @@ function renderLegalPage() {
   th, td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
   th { background:#f5f7fb; }
   footer { max-width:860px; margin:0 auto; color:var(--sub); font-size:12px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
+  /* v11.5.2: 시스템 다크 모드에서도 약관 공개 페이지를 읽기 편하게 보정한다. */
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0b1220; --card:#111827; --ink:#f8fafc; --sub:#a7b3c4; --line:#334155; --accent:#8fa8ee; }
+    p { color:#cbd5e1; }
+    th { background:#1e293b; color:var(--ink); }
+    nav.tabs a.on, nav.tabs a[aria-current="true"] { color:#0b1220; }
+  }
 </style>
 </head>
 <body>
@@ -152,9 +161,9 @@ function renderLegalPage() {
     <h1>VocaBridge 약관·개인정보</h1>
     <a href="../">VocaBridge로 돌아가기 →</a>
   </header>
-  <nav class="tabs">
-    <a href="#terms" class="on">이용약관</a>
-    <a href="#privacy">개인정보처리방침</a>
+  <nav class="tabs" aria-label="약관 및 개인정보처리방침 목차">
+    <a href="#terms" class="on" aria-current="true" data-legal-tab="terms">이용약관</a>
+    <a href="#privacy" data-legal-tab="privacy">개인정보처리방침</a>
   </nav>
   <article class="card" id="terms">
     <h2>이용약관</h2>
@@ -172,6 +181,29 @@ function renderLegalPage() {
   <span>© VocaBridge · 무료 학습 서비스</span>
   <span>약관 ${VB_LEGAL_TERMS_VERSION} · 개인정보 ${VB_LEGAL_PRIVACY_VERSION}</span>
 </footer>
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('nav.tabs a[data-legal-tab]'));
+    if (!tabs.length) return;
+    function activate(id) {
+      tabs.forEach(function (a) {
+        var on = a.getAttribute('data-legal-tab') === id;
+        a.classList.toggle('on', on);
+        if (on) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    }
+    function syncFromHash() {
+      var id = String(location.hash || '').replace(/^#/, '');
+      activate(id === 'privacy' ? 'privacy' : 'terms');
+    }
+    tabs.forEach(function (a) {
+      a.addEventListener('click', function () { activate(a.getAttribute('data-legal-tab')); });
+    });
+    window.addEventListener('hashchange', syncFromHash);
+    syncFromHash();
+  })();
+</script>
 </body>
 </html>
 `;
