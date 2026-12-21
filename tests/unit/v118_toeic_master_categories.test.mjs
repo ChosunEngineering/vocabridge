@@ -384,7 +384,7 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
 }
 
 test('v11.8.0: 빌드·공유 동기화·서비스워커·버전·문서가 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.1');
+  assert.equal(pkg.version, '11.8.2');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v118_toeic_master_categories.test.mjs'));
   assert.ok(buildScript.includes("'data/toeic-122p-pack.json'"));
   assert.ok(buildScript.includes('sharedPack') && buildScript.includes('toeic-122p-pack.json mismatch'));
@@ -392,17 +392,17 @@ test('v11.8.0: 빌드·공유 동기화·서비스워커·버전·문서가 일�
   assert.ok(syncScript.includes('tutor/data') && syncScript.includes('student/data'));
   const tutorSw = read('tutor/sw.js');
   const studentSw = read('student/sw.js');
-  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-1';"));
-  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-1';"));
+  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-2';"));
+  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-2';"));
   assert.ok(tutorSw.includes("'./data/toeic-122p-pack.json'"));
   assert.ok(studentSw.includes("'./data/toeic-122p-pack.json'"));
   const rootHtml = read('index.html');
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.1</footer>'));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.2</footer>'));
   const readme = read('README.md');
-  assert.ok(readme.startsWith('# VocaBridge v11.8.1'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.2'));
   assert.ok(readme.includes('v118_toeic_master_categories.test.mjs'));
   assert.ok(readme.includes('4,346'));
   const gemini = read('GEMINI.md');
-  assert.ok(gemini.includes('v11.8.1'));
+  assert.ok(gemini.includes('v11.8.2'));
   assert.ok(gemini.includes('toeic-122p-pack.json'));
 });
