@@ -32,3 +32,11 @@ html.dark .vb-today-list .bar{background:#2A2D34}
 html.dark .vb-today-go{background:#1C1F25;color:#E4E6EA}html.dark .vb-today-go:hover{background:#23262D}
 html.dark .vb-today-go.primary{background:#4C70DA;color:#fff}
 html.dark .vb-today-done{color:#4FA97E}
+
+/* 자율 학습의 시험은 학생이 원할 때만 펼친다 */
+.vb-self-want>summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;border:1px solid #E3E6EC;border-radius:16px;font-size:15px;font-weight:600;color:#596170;cursor:pointer;list-style:none}
+.vb-self-want>summary::-webkit-details-marker{display:none}
+.vb-self-want>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px}
+.vb-self-want[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.vb-self-want[open]>summary{margin-bottom:10px}
+html.dark .vb-self-want>summary{border-color:#2C313C;color:#A7AEBD}

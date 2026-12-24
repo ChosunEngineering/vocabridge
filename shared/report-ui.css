@@ -52,11 +52,6 @@
 .vb-rp-dk-tag{display:inline-block;margin-left:3px;padding:1px 5px;border-radius:4px;background:#F0F2F5;color:#535965;font-style:normal;font-size:10px;font-weight:800;vertical-align:1px}
 html.dark .vb-rp-dk-pill{background:#1E2942;border-color:#324673;color:#8BA7F0}
 html.dark .vb-rp-dk-tag{background:#2A2E37;color:#CED2D8}
-.vb-rp-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media (min-width:640px){.vb-rp-kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.vb-rp-kv > div{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:#F7F8F9}
-.vb-rp-kv span{font-size:12px;color:#6F7581}
-.vb-rp-kv b{font-size:18px;font-weight:900;color:#17191E;font-variant-numeric:tabular-nums}
 .vb-rp-split{display:grid;grid-template-columns:1fr;gap:12px}
 @media (min-width:640px){.vb-rp-split{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .vb-rp-split > div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px}
@@ -66,8 +61,8 @@ html.dark .vb-rp-dk-tag{background:#2A2E37;color:#CED2D8}
 .vb-rp-split small{grid-column:1 / -1;font-size:12px;color:#8A909B}
 .vb-rp-note{font-size:13px;line-height:1.6;color:#535965}
 html.dark .vb-rp-tile,html.dark .vb-rp-card{background:#17191E}
-html.dark .vb-rp-tile b,html.dark .vb-rp-head h3,html.dark .vb-rp-tr .nm b,html.dark .vb-rp-grid h4,html.dark .vb-rp-scores b,html.dark .vb-rp-kv b,html.dark .vb-rp-split b,html.dark .vb-rp-words span{color:#F0F1F3}
-html.dark .vb-rp-tile span,html.dark .vb-rp-head p,html.dark .vb-rp-kv span,html.dark .vb-rp-note,html.dark .vb-rp-tr .wk,html.dark .vb-rp-split span{color:#9CA2AC}
+html.dark .vb-rp-tile b,html.dark .vb-rp-head h3,html.dark .vb-rp-tr .nm b,html.dark .vb-rp-grid h4,html.dark .vb-rp-scores b,html.dark .vb-rp-split b,html.dark .vb-rp-words span{color:#F0F1F3}
+html.dark .vb-rp-tile span,html.dark .vb-rp-head p,html.dark .vb-rp-note,html.dark .vb-rp-tr .wk,html.dark .vb-rp-split span{color:#9CA2AC}
 html.dark .vb-rp-tr{color:#E4E6EA;border-color:rgba(255,255,255,.07)}
 html.dark .vb-rp-roster{border-color:rgba(255,255,255,.07)}
 html.dark .vb-rp-tr:not(.th):hover{background:#1C1F25}
@@ -76,7 +71,6 @@ html.dark .vb-rp-scores > div{color:#CED2D8}
 html.dark .vb-rp-scores .k{background:#23262D;color:#9CA2AC}
 html.dark .vb-rp-scores .bar,html.dark .vb-rp-split .bar{background:#2A2D34}
 html.dark .vb-rp-words span{background:#1C1F25;box-shadow:inset 0 0 0 1px #2A2D34}
-html.dark .vb-rp-kv > div{background:#1C1F25}
 html.dark .vb-rp-back{color:#7090E6}
 /* 문법 시험지 (인쇄 미리보기와 인쇄 영역 모두 흰 종이 기준) */
 .vb-pr{background:#fff;color:#17191E;padding:24px;border-radius:12px;font-size:13px;line-height:1.55}

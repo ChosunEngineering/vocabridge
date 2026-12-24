@@ -224,7 +224,7 @@
    "word": "quarterly",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "분기의",
+   "meaning": "분기별의 / 분기별로",
    "prepositions": [
     "quarterly meeting 분기 회의"
    ],
@@ -259,7 +259,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "candidate"
+   ],
    "unit": "Unit 01",
    "volume": "Vol.1",
    "unitTitle": "U01 대명사",
@@ -277,7 +279,7 @@
    "word": "submit",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "제출하다",
+   "meaning": "제출하다 / 굴복하다",
    "prepositions": [
     "= turn in",
     "hand in"
@@ -304,7 +306,7 @@
    "word": "promote",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "승진시키다",
+   "meaning": "승진시키다 / 홍보하다 / 촉진하다",
    "prepositions": [
     "be promoted to ~로 승진하다",
     "promotion"
@@ -313,7 +315,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "encourage"
+   ],
    "unit": "Unit 01",
    "volume": "Vol.1",
    "unitTitle": "U01 대명사",
@@ -357,7 +361,7 @@
    "word": "contract",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "계약(서)",
+   "meaning": "계약(서) / 계약하다 / 수축하다",
    "prepositions": [
     "sign a contract 계약서에 서명하다"
    ],
@@ -409,7 +413,7 @@
    "word": "annual",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "연례의, 연간의",
+   "meaning": "매년의, 연간의",
    "prepositions": [
     "annual earnings 연간 수익"
    ],
@@ -435,7 +439,7 @@
    "word": "earnings",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "수익, 소득",
+   "meaning": "수익, 매출",
    "prepositions": [
     "= profits",
     "income"
@@ -444,7 +448,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "income"
+   ],
    "unit": "Unit 01",
    "volume": "Vol.1",
    "unitTitle": "U01 대명사",
@@ -462,7 +468,7 @@
    "word": "forward",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "(메일을) 전달하다",
+   "meaning": "(메일, 물건을) 보내다, 전달하다 / 앞으로",
    "prepositions": [
     "forward A to B A를 B에게 전달하다"
    ],
@@ -541,7 +547,7 @@
    "word": "relocation",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "이전, 이사",
+   "meaning": "이전, 재배치",
    "prepositions": [
     "relocate 이전하다"
    ],
@@ -567,7 +573,7 @@
    "word": "transport",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "운송하다",
+   "meaning": "운송, 교통 / 운송하다",
    "prepositions": [
     "= move",
     "deliver"
@@ -621,7 +627,7 @@
    "word": "extension",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "내선 번호; 연장",
+   "meaning": "연장, 연기 / 내선번호 / 증축, 확장",
    "prepositions": [
     "deadline extension 기한 연장"
    ],
@@ -806,7 +812,7 @@
    "word": "entrance",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "입구",
+   "meaning": "입구, 입장",
    "prepositions": [
     "enter 들어가다",
     "↔ exit"
@@ -902,12 +908,12 @@
   },
   {
    "id": "wb-u01-i04",
-   "word": "because of + 명사",
+   "word": "because of",
    "pos": "관용표현",
    "posRaw": "관용표현",
    "meaning": "~ 때문에",
    "prepositions": [],
-   "collocation": "because of + 명사",
+   "collocation": "because of",
    "grammar": "",
    "exampleEn": "Our proposal was accepted, but theirs was rejected because of the high cost.",
    "exampleKo": "우리 제안은 채택됐지만 그들의 것은 높은 비용 때문에 거절됐다.",
@@ -977,7 +983,7 @@
    "word": "be responsible for",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~할 책임이 있다",
+   "meaning": "~에 대해 책임이 있다",
    "prepositions": [],
    "collocation": "be responsible for",
    "grammar": "",
@@ -998,12 +1004,12 @@
   },
   {
    "id": "wb-u01-i08",
-   "word": "consider A (to be) B",
+   "word": "consider A to be B",
    "pos": "관용표현",
    "posRaw": "관용표현",
    "meaning": "A를 B로 여기다",
    "prepositions": [],
-   "collocation": "consider A (to be) B",
+   "collocation": "consider A to be B",
    "grammar": "",
    "exampleEn": "Many of the interns do not consider themselves to be experts in data analysis yet.",
    "exampleKo": "많은 인턴이 아직 자신을 데이터 분석 전문가로 여기지 않는다.",
@@ -1025,7 +1031,7 @@
    "word": "out of order",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "고장 난",
+   "meaning": "고장난",
    "prepositions": [],
    "collocation": "out of order",
    "grammar": "",
@@ -1046,13 +1052,13 @@
   },
   {
    "id": "wb-u01-i10",
-   "word": "help A (to) 동사원형",
+   "word": "help A do",
    "pos": "관용표현",
    "posRaw": "관용표현",
    "meaning": "A가 ~하도록 돕다",
    "prepositions": [],
-   "collocation": "help A (to) 동사원형",
-   "grammar": "",
+   "collocation": "help A do",
+   "grammar": "동사원형과 to부정사 둘 다 쓴다",
    "exampleEn": "The tour guide gave the visitors maps to help them find the museum entrance.",
    "exampleKo": "가이드는 방문객이 박물관 입구를 찾도록 지도를 나눠 주었다.",
    "synonyms": [],
@@ -1073,7 +1079,7 @@
    "word": "assignment",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "업무, 과제",
+   "meaning": "일, 임무, 과제",
    "prepositions": [
     "assign 맡기다"
    ],
@@ -1099,7 +1105,7 @@
    "word": "shift",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "교대 근무",
+   "meaning": "옮기다, 이동하다 / 변화 / 교대근무",
    "prepositions": [
     "schedule shifts 근무표를 짜다"
    ],
@@ -1177,7 +1183,7 @@
    "word": "cooperation",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "협조",
+   "meaning": "협동",
    "prepositions": [
     "cooperate 협조하다"
    ],
@@ -1309,7 +1315,7 @@
    "word": "fair",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "박람회",
+   "meaning": "공정한, 상당한 / 박람회",
    "prepositions": [
     "job fair 채용 박람회"
    ],
@@ -1361,7 +1367,7 @@
    "word": "contribution",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "기여, 공헌",
+   "meaning": "기부 / 기여, 공헌",
    "prepositions": [
     "make a contribution to ~에 기여하다"
    ],
@@ -1387,7 +1393,7 @@
    "word": "response",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "응답",
+   "meaning": "대답, 응답",
    "prepositions": [
     "response to ~에 대한 응답"
    ],
@@ -1439,7 +1445,7 @@
    "word": "delivery",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "배송",
+   "meaning": "배송, 배달",
    "prepositions": [
     "free delivery 무료 배송"
    ],
@@ -1465,7 +1471,7 @@
    "word": "inquiry",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "문의",
+   "meaning": "문의, 질문 / 조사",
    "prepositions": [
     "inquire 문의하다",
     "= question"
@@ -1720,7 +1726,7 @@
    "word": "be known for",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~로 유명하다",
+   "meaning": "~으로 알려져 있다",
    "prepositions": [],
    "collocation": "be known for",
    "grammar": "",
@@ -1918,7 +1924,7 @@
    "word": "exceptional",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "뛰어난; 예외적인",
+   "meaning": "뛰어난, 탁월한, 예외적인",
    "prepositions": [
     "exceptionally 대단히"
    ],
@@ -1978,7 +1984,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "convincing"
+   ],
    "unit": "Unit 03",
    "volume": "Vol.1",
    "unitTitle": "U03 품사 2 · 형용사",
@@ -2022,7 +2030,7 @@
    "word": "compelling",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "설득력 있는",
+   "meaning": "설득력 있는, 흡인력 있는 / 흥미진진한",
    "prepositions": [
     "= convincing",
     "persuasive"
@@ -2049,7 +2057,7 @@
    "word": "expand",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "확대하다",
+   "meaning": "확장하다, 확대하다",
    "prepositions": [
     "expansion 확장"
    ],
@@ -2075,7 +2083,7 @@
    "word": "reserve",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "예약하다",
+   "meaning": "예약하다, 남겨 두다, 보유하다 / 비축(물)",
    "prepositions": [
     "reservation 예약"
    ],
@@ -2083,7 +2091,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "retain"
+   ],
    "unit": "Unit 03",
    "volume": "Vol.1",
    "unitTitle": "U03 품사 2 · 형용사",
@@ -2109,7 +2119,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "enrollment"
+   ],
    "unit": "Unit 03",
    "volume": "Vol.1",
    "unitTitle": "U03 품사 2 · 형용사",
@@ -2127,7 +2139,7 @@
    "word": "fascinating",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "매우 흥미로운",
+   "meaning": "매혹적인, 황홀한",
    "prepositions": [
     "= very interesting"
    ],
@@ -2153,7 +2165,7 @@
    "word": "assembly",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "조립",
+   "meaning": "조립, 조립품 / 집회, 의회",
    "prepositions": [
     "assemble 조립하다"
    ],
@@ -2231,7 +2243,7 @@
    "word": "rewarding",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "보람 있는",
+   "meaning": "보람 있는 / 수익이 많이 나는",
    "prepositions": [
     "reward 보상"
    ],
@@ -2239,7 +2251,10 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "satisfying",
+    "profitable"
+   ],
    "unit": "Unit 03",
    "volume": "Vol.1",
    "unitTitle": "U03 품사 2 · 형용사",
@@ -2283,7 +2298,7 @@
    "word": "supplier",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "공급업체",
+   "meaning": "공급자",
    "prepositions": [
     "supply 공급하다"
    ],
@@ -2309,7 +2324,7 @@
    "word": "stable",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "안정적인",
+   "meaning": "안정된",
    "prepositions": [
     "= steady"
    ],
@@ -2387,7 +2402,7 @@
    "word": "reliable",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "믿을 수 있는",
+   "meaning": "신뢰할 수 있는",
    "prepositions": [
     "= dependable",
     "rely on"
@@ -2533,13 +2548,13 @@
   },
   {
    "id": "wb-u03-i05",
-   "word": "find A 형용사",
+   "word": "find A easy",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "A가 ~하다고 느끼다",
+   "meaning": "A가 쉽다고 느끼다",
    "prepositions": [],
-   "collocation": "find A 형용사",
-   "grammar": "",
+   "collocation": "find A easy",
+   "grammar": "find A 뒤에 형용사를 쓴다",
    "exampleEn": "We hope you will find the sessions rewarding.",
    "exampleKo": "수업이 보람 있으시길 바랍니다.",
    "synonyms": [],
@@ -2581,13 +2596,13 @@
   },
   {
    "id": "wb-u03-i07",
-   "word": "keep A 형용사",
+   "word": "keep A clean",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "A를 ~한 상태로 두다",
+   "meaning": "A를 깨끗한 상태로 두다",
    "prepositions": [],
-   "collocation": "keep A 형용사",
-   "grammar": "",
+   "collocation": "keep A clean",
+   "grammar": "keep A 뒤에 형용사를 쓴다",
    "exampleEn": "Please keep all confidential documents secure and out of sight when you leave your desk.",
    "exampleKo": "자리를 비울 땐 기밀 문서를 안전하게, 안 보이는 곳에 두세요.",
    "synonyms": [],
@@ -2629,12 +2644,12 @@
   },
   {
    "id": "wb-u03-i09",
-   "word": "despite + 명사",
+   "word": "despite",
    "pos": "관용표현",
    "posRaw": "관용표현",
    "meaning": "~에도 불구하고",
    "prepositions": [],
-   "collocation": "despite + 명사",
+   "collocation": "despite",
    "grammar": "",
    "exampleEn": "Shipping costs have remained stable despite the recent rise in fuel prices.",
    "exampleKo": "최근 연료비 상승에도 배송비는 그대로다.",
@@ -2680,7 +2695,7 @@
    "word": "promptly",
    "pos": "부사 (adv.)",
    "posRaw": "부",
-   "meaning": "즉시",
+   "meaning": "즉시 / 정각에 / 정시에",
    "prepositions": [
     "= immediately",
     "right away"
@@ -2733,7 +2748,7 @@
    "word": "steadily",
    "pos": "부사 (adv.)",
    "posRaw": "부",
-   "meaning": "꾸준히",
+   "meaning": "착실하게 / 꾸준히",
    "prepositions": [
     "= gradually",
     "steady 꾸준한"
@@ -2786,7 +2801,7 @@
    "word": "refund",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "환불",
+   "meaning": "환불, 환불금",
    "prepositions": [
     "refund request 환불 요청"
    ],
@@ -2812,7 +2827,7 @@
    "word": "process",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "처리하다",
+   "meaning": "처리하다, 가공하다 / 과정, 절차",
    "prepositions": [
     "명사로는 \"과정\""
    ],
@@ -2865,7 +2880,7 @@
    "word": "thoroughly",
    "pos": "부사 (adv.)",
    "posRaw": "부",
-   "meaning": "철저히",
+   "meaning": "철저하게 / 매우, 완전히",
    "prepositions": [
     "= carefully",
     "thorough"
@@ -2892,7 +2907,7 @@
    "word": "closely",
    "pos": "부사 (adv.)",
    "posRaw": "부",
-   "meaning": "긴밀히; 자세히",
+   "meaning": "면밀히",
    "prepositions": [
     "work closely with 긴밀히 협력하다"
    ],
@@ -2944,7 +2959,7 @@
    "word": "reasonably",
    "pos": "부사 (adv.)",
    "posRaw": "부",
-   "meaning": "적당히, 합리적으로",
+   "meaning": "상당히, 꽤, 적당히 / 합리적으로",
    "prepositions": [
     "reasonably priced 가격이 적당한"
    ],
@@ -2952,7 +2967,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "fairly"
+   ],
    "unit": "Unit 04",
    "volume": "Vol.1",
    "unitTitle": "U04 품사 3 · 부사",
@@ -2970,7 +2987,7 @@
    "word": "exceptionally",
    "pos": "부사 (adv.)",
    "posRaw": "부",
-   "meaning": "대단히",
+   "meaning": "예외적으로 / 대단히",
    "prepositions": [
     "exceptional 뛰어난"
    ],
@@ -2996,7 +3013,7 @@
    "word": "patience",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "인내, 기다림",
+   "meaning": "인내심",
    "prepositions": [
     "patient 참을성 있는; 환자"
    ],
@@ -3100,7 +3117,7 @@
    "word": "initially",
    "pos": "부사 (adv.)",
    "posRaw": "부",
-   "meaning": "처음에",
+   "meaning": "처음에, 당초에는",
    "prepositions": [
     "= at first",
     "originally"
@@ -3109,7 +3126,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "at first"
+   ],
    "unit": "Unit 04",
    "volume": "Vol.1",
    "unitTitle": "U04 품사 3 · 부사",
@@ -3179,7 +3198,7 @@
    "word": "interest rate",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "금리",
+   "meaning": "이자율, 금리",
    "prepositions": [
     "rate 비율, 요금"
    ],
@@ -3324,13 +3343,13 @@
   },
   {
    "id": "wb-u04-i05",
-   "word": "have A p.p.",
+   "word": "have A done",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "A를 ~하게 하다",
+   "meaning": "A를 ~되게 하다, 맡겨서 ~하다",
    "prepositions": [],
-   "collocation": "have A p.p.",
-   "grammar": "",
+   "collocation": "have A done",
+   "grammar": "have A 뒤에 과거분사를 쓴다",
    "exampleEn": "The director had the contract accurately translated into Spanish and Portuguese.",
    "exampleKo": "이사는 계약서를 스페인어와 포르투갈어로 정확하게 번역하게 했다.",
    "synonyms": [],
@@ -3498,7 +3517,7 @@
    "word": "receipt",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "영수증",
+   "meaning": "영수증 / 수령",
    "prepositions": [
     "receive 받다"
    ],
@@ -3524,7 +3543,7 @@
    "word": "purchase",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "구매하다",
+   "meaning": "구매하다 / 구매",
    "prepositions": [
     "명사로도 쓴다",
     "= buy"
@@ -3551,7 +3570,7 @@
    "word": "storage",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "보관, 창고",
+   "meaning": "보관, 저장, 창고",
    "prepositions": [
     "store 보관하다",
     "storage room 창고"
@@ -3631,7 +3650,7 @@
    "word": "ceremony",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "시상식, 기념식",
+   "meaning": "식, 의식",
    "prepositions": [
     "award ceremony 시상식"
    ],
@@ -3683,7 +3702,7 @@
    "word": "hire",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "신입 사원",
+   "meaning": "고용하다 / 신입 사원",
    "prepositions": [
     "new hires 신입 직원",
     "동사로는 고용하다"
@@ -3710,7 +3729,7 @@
    "word": "branch",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "지점",
+   "meaning": "지점, 지사, 나뭇가지",
    "prepositions": [
     "open a new branch 지점을 내다"
    ],
@@ -3736,7 +3755,7 @@
    "word": "board",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "이사회",
+   "meaning": "탑승하다 / 이사회",
    "prepositions": [
     "the board of directors 이사회"
    ],
@@ -3762,7 +3781,7 @@
    "word": "proposal",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "제안(서)",
+   "meaning": "제안, 제안서, 기획안",
    "prepositions": [
     "propose 제안하다"
    ],
@@ -3814,7 +3833,7 @@
    "word": "celebrate",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "기념하다, 축하하다",
+   "meaning": "축하하다, 기념하다",
    "prepositions": [
     "celebration 기념 행사"
    ],
@@ -3866,7 +3885,7 @@
    "word": "laboratory",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "연구실, 실험실",
+   "meaning": "실험실, 연구소",
    "prepositions": [
     "= lab"
    ],
@@ -4067,13 +4086,13 @@
   },
   {
    "id": "wb-u05-i04",
-   "word": "request that S (should) 동사원형",
+   "word": "request that",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~하라고 요청하다",
+   "meaning": "~해 줄 것을 요청하다",
    "prepositions": [],
-   "collocation": "request that S (should) 동사원형",
-   "grammar": "",
+   "collocation": "request that",
+   "grammar": "that 뒤 동사는 원형",
    "exampleEn": "The manager requested that every employee watch the new safety video.",
    "exampleKo": "매니저는 모든 직원에게 새 안전 영상을 보라고 요청했다.",
    "synonyms": [],
@@ -4115,13 +4134,13 @@
   },
   {
    "id": "wb-u05-i06",
-   "word": "make A 형용사 (수동)",
+   "word": "be made available",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "A가 ~하게 되다",
+   "meaning": "이용할 수 있게 되다",
    "prepositions": [],
-   "collocation": "make A 형용사 (수동)",
-   "grammar": "",
+   "collocation": "be made available",
+   "grammar": "make A 형용사의 수동태",
    "exampleEn": "The hotel guests were made comfortable by the friendly staff.",
    "exampleKo": "친절한 직원 덕분에 호텔 손님들이 편안하게 지냈다.",
    "synonyms": [],
@@ -4142,7 +4161,7 @@
    "word": "have been -ing for",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~ 동안 계속 해 오다",
+   "meaning": "~ 동안 계속해 오다",
    "prepositions": [],
    "collocation": "have been -ing for",
    "grammar": "",
@@ -4265,7 +4284,7 @@
    "word": "carry",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "(상품을) 취급하다",
+   "meaning": "운반하다 / 지니다 / (상품을) 취급하다, 판매하다 / (방송에서) 보도하다",
    "prepositions": [
     "carry a wide range of products"
    ],
@@ -4345,13 +4364,13 @@
    "word": "access",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "접근하다, 이용하다",
+   "meaning": "접근, 이용 권한, 통로 / 접근하다, 이용하다",
    "prepositions": [
     "명사로도 쓴다",
     "access to"
    ],
    "collocation": "명사로도 쓴다 · access to",
-   "grammar": "",
+   "grammar": "명사 access는 셀 수 없고, approach는 셀 수 있다",
    "exampleEn": "",
    "exampleKo": "",
    "synonyms": [],
@@ -4372,7 +4391,7 @@
    "word": "repair",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "수리",
+   "meaning": "수리하다",
    "prepositions": [
     "planned repairs 예정된 수리"
    ],
@@ -4424,7 +4443,7 @@
    "word": "location",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "위치",
+   "meaning": "위치, 장소, 지점",
    "prepositions": [
     "locate 위치시키다"
    ],
@@ -4450,7 +4469,7 @@
    "word": "confirmation",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "확인",
+   "meaning": "확인 / 확정",
    "prepositions": [
     "confirm 확인하다"
    ],
@@ -4476,7 +4495,7 @@
    "word": "policy",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "정책, 규정",
+   "meaning": "규정 / 보험증권 / 정책",
    "prepositions": [
     "travel policy 출장 규정"
    ],
@@ -4528,7 +4547,7 @@
    "word": "closure",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "폐쇄, 휴관",
+   "meaning": "폐쇄, 휴업",
    "prepositions": [
     "close 닫다"
    ],
@@ -4554,7 +4573,7 @@
    "word": "shipment",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "배송(품)",
+   "meaning": "수송 / 수송물 / 배송, 배송품",
    "prepositions": [
     "ship 보내다",
     "= delivery"
@@ -4607,7 +4626,7 @@
    "word": "affordable",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "가격이 적당한",
+   "meaning": "(가격이) 알맞은, 감당 가능한",
    "prepositions": [
     "= reasonably priced"
    ],
@@ -4680,12 +4699,12 @@
   },
   {
    "id": "wb-u06-i02",
-   "word": "due to + 명사",
+   "word": "due to",
    "pos": "관용표현",
    "posRaw": "관용표현",
    "meaning": "~ 때문에",
    "prepositions": [],
-   "collocation": "due to + 명사",
+   "collocation": "due to",
    "grammar": "",
    "exampleEn": "The museum will be closed next week due to planned repairs.",
    "exampleKo": "박물관은 예정된 수리로 다음 주에 문을 닫는다.",
@@ -4707,7 +4726,7 @@
    "word": "take effect",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "시행되다",
+   "meaning": "효력을 발휘하다",
    "prepositions": [],
    "collocation": "take effect",
    "grammar": "",
@@ -4779,7 +4798,7 @@
    "word": "be accompanied by",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~이 함께 있다",
+   "meaning": "~이 동반되다, 함께하다",
    "prepositions": [],
    "collocation": "be accompanied by",
    "grammar": "",
@@ -4827,7 +4846,7 @@
    "word": "in the meantime",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "그동안",
+   "meaning": "그동안에",
    "prepositions": [],
    "collocation": "in the meantime",
    "grammar": "",
@@ -4926,7 +4945,7 @@
    "word": "view",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "전망, 경치",
+   "meaning": "경치, 전망, 견해 / 보다",
    "prepositions": [
     "have a view of ~이 보이다"
    ],
@@ -4983,7 +5002,7 @@
     "satisfaction 만족"
    ],
    "collocation": "satisfaction 만족",
-   "grammar": "",
+   "grammar": "사람의 감정",
    "exampleEn": "",
    "exampleKo": "",
    "synonyms": [],
@@ -5004,7 +5023,7 @@
    "word": "performance",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "공연; 성과",
+   "meaning": "실적, 성과, 공연",
    "prepositions": [
     "perform 공연하다, 수행하다"
    ],
@@ -5030,7 +5049,7 @@
    "word": "replace",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "교체하다",
+   "meaning": "교체하다, 대체하다",
    "prepositions": [
     "replacement 교체(품)"
    ],
@@ -5056,7 +5075,7 @@
    "word": "complete",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "완료하다",
+   "meaning": "완료하다 / 완성된",
    "prepositions": [
     "형용사로는 \"완전한\""
    ],
@@ -5108,7 +5127,7 @@
    "word": "given",
    "pos": "전치사/접속사",
    "posRaw": "전",
-   "meaning": "~을 고려하면",
+   "meaning": "정해진, 특정한 / ~을 고려하면",
    "prepositions": [
     "= considering"
    ],
@@ -5116,7 +5135,10 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "particular",
+    "considering"
+   ],
    "unit": "Unit 07",
    "volume": "Vol.2",
    "unitTitle": "U07 나머지 형용사",
@@ -5134,7 +5156,7 @@
    "word": "raise",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "올리다",
+   "meaning": "높이다, 올리다 / (의문을) 제기하다",
    "prepositions": [
     "raise prices 가격을 올리다",
     "≠ rise"
@@ -5143,7 +5165,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "voice"
+   ],
    "unit": "Unit 07",
    "volume": "Vol.2",
    "unitTitle": "U07 나머지 형용사",
@@ -5187,7 +5211,7 @@
    "word": "prefer",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "더 좋아하다",
+   "meaning": "~을 더 선호하다",
    "prepositions": [
     "prefer to do ~하는 쪽을 택하다"
    ],
@@ -5213,7 +5237,7 @@
    "word": "candidate",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "후보자, 지원자",
+   "meaning": "지원자, 후보",
    "prepositions": [
     "= applicant"
    ],
@@ -5291,7 +5315,7 @@
    "word": "variety",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "다양성",
+   "meaning": "다양성, 종류",
    "prepositions": [
     "a wide variety of 매우 다양한"
    ],
@@ -5367,13 +5391,13 @@
   },
   {
    "id": "wb-u07-i01",
-   "word": "within ~ days of",
+   "word": "within five days of",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~ 후 며칠 이내에",
+   "meaning": "~ 후 5일 이내에",
    "prepositions": [],
-   "collocation": "within ~ days of",
-   "grammar": "",
+   "collocation": "within five days of",
+   "grammar": "within 뒤의 기간은 바꿔 쓴다",
    "exampleEn": "Customers may exchange any product within 30 days of purchase.",
    "exampleKo": "구매 후 30일 이내면 어떤 제품이든 교환할 수 있다.",
    "synonyms": [],
@@ -5463,13 +5487,13 @@
   },
   {
    "id": "wb-u07-i05",
-   "word": "every + 숫자 + 복수명사",
+   "word": "every two weeks",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~마다",
+   "meaning": "2주마다",
    "prepositions": [],
-   "collocation": "every + 숫자 + 복수명사",
-   "grammar": "",
+   "collocation": "every two weeks",
+   "grammar": "every 뒤에 숫자와 복수명사를 쓴다",
    "exampleEn": "The air filters in the building should be replaced every three months.",
    "exampleKo": "건물 공기 필터는 석 달마다 교체해야 한다.",
    "synonyms": [],
@@ -5487,13 +5511,13 @@
   },
   {
    "id": "wb-u07-i06",
-   "word": "take + 시간 + to do",
+   "word": "take two hours to do",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~하는 데 시간이 걸리다",
+   "meaning": "~하는 데 두 시간이 걸리다",
    "prepositions": [],
-   "collocation": "take + 시간 + to do",
-   "grammar": "",
+   "collocation": "take two hours to do",
+   "grammar": "take 뒤에 걸리는 시간을 쓴다",
    "exampleEn": "The road construction will take another two weeks to complete.",
    "exampleKo": "도로 공사가 끝나려면 2주가 더 걸린다.",
    "synonyms": [],
@@ -5511,16 +5535,19 @@
   },
   {
    "id": "wb-u07-i07",
-   "word": "given + 명사",
+   "word": "given",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~을 고려하면",
+   "meaning": "정해진, 특정한 / ~을 고려하면",
    "prepositions": [],
-   "collocation": "given + 명사",
+   "collocation": "given",
    "grammar": "",
    "exampleEn": "Given the recent rise in costs, the company will raise its prices.",
    "exampleKo": "최근 비용 상승을 고려해 회사는 가격을 올린다.",
-   "synonyms": [],
+   "synonyms": [
+    "particular",
+    "considering"
+   ],
    "unit": "Unit 07",
    "volume": "Vol.2",
    "unitTitle": "U07 나머지 형용사",
@@ -5538,7 +5565,7 @@
    "word": "a great deal of",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "많은 (셀 수 없는 명사)",
+   "meaning": "많은, 다량의",
    "prepositions": [],
    "collocation": "a great deal of",
    "grammar": "",
@@ -5637,7 +5664,7 @@
    "word": "available",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "이용 가능한",
+   "meaning": "이용할 수 있는 / (사람이) 시간이 있는",
    "prepositions": [
     "↔ booked",
     "occupied"
@@ -5664,7 +5691,7 @@
    "word": "fit",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "~에 맞다",
+   "meaning": "맞다",
    "prepositions": [
     "fit one's budget 예산에 맞다"
    ],
@@ -5690,7 +5717,7 @@
    "word": "permit",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "허가증",
+   "meaning": "허가하다 / 허가증",
    "prepositions": [
     "parking permit 주차증"
    ],
@@ -5742,7 +5769,7 @@
    "word": "certificate",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "수료증, 증명서",
+   "meaning": "증명서, 수료증",
    "prepositions": [
     "certify 증명하다"
    ],
@@ -5768,7 +5795,7 @@
    "word": "equip",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "(장비를) 갖추다",
+   "meaning": "~을 갖추다",
    "prepositions": [
     "be equipped with",
     "equipment"
@@ -5795,7 +5822,7 @@
    "word": "degree",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "학위",
+   "meaning": "(온도, 각도의) 도, 정도, 학위",
    "prepositions": [
     "a degree in ~ 전공 학위"
    ],
@@ -5847,7 +5874,7 @@
    "word": "charity",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "자선",
+   "meaning": "자선, 자선 단체",
    "prepositions": [
     "charity run 자선 달리기"
    ],
@@ -5873,7 +5900,7 @@
    "word": "volunteer",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "자원봉사자",
+   "meaning": "자원봉사하다",
    "prepositions": [
     "동사로는 자원하다"
    ],
@@ -5899,7 +5926,7 @@
    "word": "organizer",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "주최자",
+   "meaning": "주최자 / 정리함",
    "prepositions": [
     "organize 준비하다"
    ],
@@ -5925,7 +5952,7 @@
    "word": "interview",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "면접",
+   "meaning": "면접, 면담 / 면접을 보다",
    "prepositions": [
     "be invited for interviews"
    ],
@@ -5977,7 +6004,7 @@
    "word": "press",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "언론",
+   "meaning": "언론(계), 보도기관 / 누르다 / 신문",
    "prepositions": [
     "share with the press 언론에 알리다"
    ],
@@ -6003,7 +6030,7 @@
    "word": "overseas",
    "pos": "부사 (adv.)",
    "posRaw": "부",
-   "meaning": "해외에서",
+   "meaning": "해외의",
    "prepositions": [
     "come from overseas"
    ],
@@ -6029,7 +6056,7 @@
    "word": "discount",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "할인",
+   "meaning": "할인 / 할인하다",
    "prepositions": [
     "discount code 할인 코드"
    ],
@@ -6055,7 +6082,7 @@
    "word": "requirement",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "요건",
+   "meaning": "필요조건, 요건",
    "prepositions": [
     "require 요구하다",
     "meet requirements"
@@ -6064,7 +6091,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "prerequisite"
+   ],
    "unit": "Unit 08",
    "volume": "Vol.2",
    "unitTitle": "U08 나머지 대명사",
@@ -6324,7 +6353,7 @@
    "word": "sign up for",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~에 신청하다",
+   "meaning": "~을 신청하다, ~에 가입하다",
    "prepositions": [],
    "collocation": "sign up for",
    "grammar": "",
@@ -6400,7 +6429,7 @@
    "word": "extend",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "연장하다",
+   "meaning": "연장하다, 넓히다, (감사를) 전하다, (호의를) 베풀다",
    "prepositions": [
     "extension 연장",
     "= lengthen"
@@ -6435,7 +6464,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "enrollment"
+   ],
    "unit": "Unit 09",
    "volume": "Vol.3",
    "unitTitle": "U09 to부정사",
@@ -6531,12 +6562,12 @@
    "word": "announce",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "발표하다",
+   "meaning": "발표하다, 알리다",
    "prepositions": [
     "announcement 발표"
    ],
    "collocation": "announcement 발표",
-   "grammar": "",
+   "grammar": "announce 뒤에는 내용, inform 뒤에는 사람이 온다",
    "exampleEn": "",
    "exampleKo": "",
    "synonyms": [],
@@ -6557,7 +6588,7 @@
    "word": "expense",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "비용, 경비",
+   "meaning": "지출, 비용",
    "prepositions": [
     "travel expenses 출장비"
    ],
@@ -6583,7 +6614,7 @@
    "word": "identification",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "신분증",
+   "meaning": "신분증 / 신원확인 / 식별",
    "prepositions": [
     "= ID",
     "identify 확인하다"
@@ -6610,7 +6641,7 @@
    "word": "inform",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "알리다",
+   "meaning": "~에게 알리다",
    "prepositions": [
     "inform A about B",
     "information"
@@ -6637,7 +6668,7 @@
    "word": "accept",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "받아들이다",
+   "meaning": "수락하다, 받아들이다",
    "prepositions": [
     "acceptance",
     "↔ decline"
@@ -6690,7 +6721,7 @@
    "word": "loyal",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "충성스러운, 단골의",
+   "meaning": "충실한, 단골의",
    "prepositions": [
     "loyal customers 단골 고객"
    ],
@@ -6716,7 +6747,7 @@
    "word": "seasonal",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "계절의",
+   "meaning": "계절의, 계절적인",
    "prepositions": [
     "seasonal menu 계절 메뉴"
    ],
@@ -6742,7 +6773,7 @@
    "word": "regret",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "유감스럽게 생각하다",
+   "meaning": "후회하다, 유감스럽게 생각하다 / 유감",
    "prepositions": [
     "regret to inform 알리게 되어 유감이다"
    ],
@@ -6768,7 +6799,7 @@
    "word": "award",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "상",
+   "meaning": "상 / 수여하다",
    "prepositions": [
     "동사로는 수여하다"
    ],
@@ -6794,7 +6825,7 @@
    "word": "valid",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "유효한",
+   "meaning": "유효한, 타당한",
    "prepositions": [
     "valid license 유효한 면허",
     "↔ invalid"
@@ -6821,7 +6852,7 @@
    "word": "agreement",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "합의",
+   "meaning": "계약 / 타협 / 합의",
    "prepositions": [
     "reach an agreement 합의에 이르다"
    ],
@@ -6829,7 +6860,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "compromise"
+   ],
    "unit": "Unit 09",
    "volume": "Vol.3",
    "unitTitle": "U09 to부정사",
@@ -7087,7 +7120,7 @@
    "word": "attract",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "끌어들이다",
+   "meaning": "끌다, 유인하다",
    "prepositions": [
     "attract new clients 신규 고객을 유치하다"
    ],
@@ -7113,7 +7146,7 @@
    "word": "postpone",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "연기하다",
+   "meaning": "연기하다, 미루다",
    "prepositions": [
     "= put off",
     "delay"
@@ -7166,7 +7199,7 @@
    "word": "operate",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "작동시키다, 운영하다",
+   "meaning": "작동하다, 움직이다 / 운영하다",
    "prepositions": [
     "operation",
     "operator"
@@ -7193,7 +7226,7 @@
    "word": "proposal",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "제안(서)",
+   "meaning": "제안, 제안서, 기획안",
    "prepositions": [
     "approve a proposal 제안을 승인하다"
    ],
@@ -7219,7 +7252,7 @@
    "word": "renovate",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "보수하다",
+   "meaning": "(건물, 시설을) 보수하다, 개조하다",
    "prepositions": [
     "renovation 보수 공사"
    ],
@@ -7359,7 +7392,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "diminish"
+   ],
    "unit": "Unit 10",
    "volume": "Vol.3",
    "unitTitle": "U10 동명사",
@@ -7377,7 +7412,7 @@
    "word": "account",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "계정",
+   "meaning": "계정, 계좌, 거래처 / 설명",
    "prepositions": [
     "create an account 계정을 만들다"
    ],
@@ -7403,7 +7438,7 @@
    "word": "headquarters",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "본사",
+   "meaning": "본사, 본부",
    "prepositions": [
     "항상 -s로 쓴다",
     "= head office"
@@ -7430,7 +7465,7 @@
    "word": "decline",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "거절하다",
+   "meaning": "감소, 쇠퇴 / 감소하다, 거절하다",
    "prepositions": [
     "= turn down",
     "↔ accept"
@@ -7439,7 +7474,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "reject"
+   ],
    "unit": "Unit 10",
    "volume": "Vol.3",
    "unitTitle": "U10 동명사",
@@ -7457,7 +7494,7 @@
    "word": "inquiry",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "문의",
+   "meaning": "문의, 질문 / 조사",
    "prepositions": [
     "= question"
    ],
@@ -7509,7 +7546,7 @@
    "word": "remote",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "원격의",
+   "meaning": "외진, 외딴 / 원격의",
    "prepositions": [
     "remote workers 재택 근무자"
    ],
@@ -7535,7 +7572,7 @@
    "word": "annual",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "연간의",
+   "meaning": "매년의, 연간의",
    "prepositions": [
     "annual budget report 연간 예산 보고서"
    ],
@@ -7657,7 +7694,7 @@
    "word": "prior to",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~ 전에",
+   "meaning": "~에 앞서, ~ 전에",
    "prepositions": [],
    "collocation": "prior to",
    "grammar": "",
@@ -7753,7 +7790,7 @@
    "word": "appreciate",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~에 감사하다",
+   "meaning": "고맙게 생각하다 / 높이 평가하다 / 감상하다 / 가치가 오르다",
    "prepositions": [],
    "collocation": "appreciate",
    "grammar": "",
@@ -7801,7 +7838,7 @@
    "word": "offer",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "제공하다",
+   "meaning": "제공하다, 제안하다 / 제안, 할인",
    "prepositions": [
     "명사로는 제안",
     "job offer"
@@ -7828,7 +7865,7 @@
    "word": "application",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "지원서, 신청서",
+   "meaning": "신청, 지원서, 적용, 앱",
    "prepositions": [
     "apply 지원하다",
     "applicant"
@@ -7881,7 +7918,7 @@
    "word": "appointment",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "약속, 예약",
+   "meaning": "약속, 예약, 임명",
    "prepositions": [
     "doctor’s appointment 진료 예약"
    ],
@@ -7907,7 +7944,7 @@
    "word": "conference",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "회의, 학회",
+   "meaning": "학회, 회의",
    "prepositions": [
     "attend a conference 회의에 참석하다"
    ],
@@ -7933,7 +7970,7 @@
    "word": "available",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "시간이 되는; 이용 가능한",
+   "meaning": "이용할 수 있는 / (사람이) 시간이 있는",
    "prepositions": [
     "available for comment 입장을 밝힐 수 있는"
    ],
@@ -7985,7 +8022,7 @@
    "word": "newsletter",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "소식지",
+   "meaning": "(회사, 단체의) 회보",
    "prepositions": [
     "sign up for a newsletter"
    ],
@@ -8037,7 +8074,7 @@
    "word": "out of stock",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "품절인",
+   "meaning": "품절된, 재고가 떨어진",
    "prepositions": [
     "↔ in stock 재고가 있는"
    ],
@@ -8142,7 +8179,7 @@
    "word": "branch",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "지점",
+   "meaning": "지점, 지사, 나뭇가지",
    "prepositions": [
     "local branch 지역 지점"
    ],
@@ -8220,7 +8257,7 @@
    "word": "deliver",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "배달하다",
+   "meaning": "배달하다, (연설, 강연을) 하다",
    "prepositions": [
     "delivery 배달"
    ],
@@ -8267,12 +8304,12 @@
   },
   {
    "id": "wb-u11-i02",
-   "word": "have a doctor’s appointment",
+   "word": "have a doctor's appointment",
    "pos": "관용표현",
    "posRaw": "관용표현",
    "meaning": "진료 예약이 있다",
    "prepositions": [],
-   "collocation": "have a doctor’s appointment",
+   "collocation": "have a doctor's appointment",
    "grammar": "",
    "exampleEn": "Ms. Ito left the office early, for she had a doctor’s appointment.",
    "exampleKo": "이토 씨는 진료 예약이 있어서 일찍 퇴근했다.",
@@ -8342,7 +8379,7 @@
    "word": "sign up for",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~에 가입하다",
+   "meaning": "~을 신청하다, ~에 가입하다",
    "prepositions": [],
    "collocation": "sign up for",
    "grammar": "",
@@ -8438,7 +8475,7 @@
    "word": "out of stock",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "품절인",
+   "meaning": "품절된, 재고가 떨어진",
    "prepositions": [],
    "collocation": "out of stock",
    "grammar": "",
@@ -8486,7 +8523,7 @@
    "word": "provide",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "제공하다",
+   "meaning": "공급하다, 제공하다",
    "prepositions": [
     "provide A for B B에게 A를 제공하다"
    ],
@@ -8512,7 +8549,7 @@
    "word": "promote",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "승진시키다",
+   "meaning": "승진시키다 / 홍보하다 / 촉진하다",
    "prepositions": [
     "be promoted 승진하다",
     "promotion"
@@ -8521,7 +8558,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "encourage"
+   ],
    "unit": "Unit 12",
    "volume": "Vol.3",
    "unitTitle": "U12 관계사",
@@ -8539,7 +8578,7 @@
    "word": "display",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "전시하다",
+   "meaning": "전시하다, 보여주다 / 전시",
    "prepositions": [
     "be displayed 전시되다"
    ],
@@ -8565,7 +8604,7 @@
    "word": "release",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "공개하다, 발표하다",
+   "meaning": "발표하다, 공개하다, 출시하다 / 출시, 발매",
    "prepositions": [
     "명사로도 쓴다",
     "press release"
@@ -8592,7 +8631,7 @@
    "word": "quarter",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "분기",
+   "meaning": "분기 / 4분의 1",
    "prepositions": [
     "last quarter 지난 분기"
    ],
@@ -8618,7 +8657,7 @@
    "word": "local",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "지역의",
+   "meaning": "지역의, 현지의",
    "prepositions": [
     "local artists 지역 작가"
    ],
@@ -8696,7 +8735,7 @@
    "word": "consultant",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "자문 위원",
+   "meaning": "자문 위원, 컨설턴트",
    "prepositions": [
     "consult 상담하다"
    ],
@@ -8800,7 +8839,7 @@
    "word": "consider",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "고려하다",
+   "meaning": "고려하다, 여기다",
    "prepositions": [
     "be considered 고려되다"
    ],
@@ -8852,7 +8891,7 @@
    "word": "contest",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "대회",
+   "meaning": "대회, 공모전",
    "prepositions": [
     "photo contest 사진 대회"
    ],
@@ -8878,7 +8917,7 @@
    "word": "unexpected",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "예상치 못한",
+   "meaning": "예상 밖의",
    "prepositions": [
     "expect 예상하다"
    ],
@@ -8904,7 +8943,7 @@
    "word": "request",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "요청하다",
+   "meaning": "요청 / 요청하다",
    "prepositions": [
     "명사로도 쓴다"
    ],
@@ -8930,7 +8969,7 @@
    "word": "attach",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "첨부하다",
+   "meaning": "붙이다, 접착하다 / 첨부하다",
    "prepositions": [
     "be attached 첨부되다",
     "attachment"
@@ -8939,7 +8978,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "affix"
+   ],
    "unit": "Unit 12",
    "volume": "Vol.3",
    "unitTitle": "U12 관계사",
@@ -9173,7 +9214,7 @@
    "word": "reliable",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "믿을 수 있는",
+   "meaning": "신뢰할 수 있는",
    "prepositions": [
     "reliability 신뢰성"
    ],
@@ -9199,7 +9240,7 @@
    "word": "sample",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "견본",
+   "meaning": "표본, 견본",
    "prepositions": [
     "product samples 제품 견본"
    ],
@@ -9225,7 +9266,7 @@
    "word": "accessible",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "이용하기 쉬운",
+   "meaning": "이용할 수 있는, 출입할 수 있는 / 접근하기 쉬운",
    "prepositions": [
     "accessible to ~가 이용할 수 있는"
    ],
@@ -9303,7 +9344,7 @@
    "word": "process",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "처리하다",
+   "meaning": "처리하다, 가공하다 / 과정, 절차",
    "prepositions": [
     "process orders 주문을 처리하다"
    ],
@@ -9329,7 +9370,7 @@
    "word": "update",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "업데이트",
+   "meaning": "갱신하다, 최신 정보를 알려 주다 / 업데이트, 최신 소식",
    "prepositions": [
     "latest update 최신 업데이트"
    ],
@@ -9382,7 +9423,7 @@
    "word": "session",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "(활동) 시간",
+   "meaning": "시간, 회차",
    "prepositions": [
     "training session 연수 시간"
    ],
@@ -9408,7 +9449,7 @@
    "word": "improvement",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "개선",
+   "meaning": "향상 / 개선",
    "prepositions": [
     "improve 개선하다"
    ],
@@ -9512,7 +9553,7 @@
    "word": "feature",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "특별히 포함하다",
+   "meaning": "특징 / 기능 / ~을 특징으로 하다 / 포함하다",
    "prepositions": [
     "명사로는 특징"
    ],
@@ -9538,7 +9579,7 @@
    "word": "qualified",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "자격을 갖춘",
+   "meaning": "자격 있는, 적격의",
    "prepositions": [
     "qualification 자격"
    ],
@@ -9564,7 +9605,7 @@
    "word": "achieve",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "달성하다",
+   "meaning": "달성하다, 이루다",
    "prepositions": [
     "achievement 성취"
    ],
@@ -9590,7 +9631,7 @@
    "word": "shipping",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "배송",
+   "meaning": "배송, 운송",
    "prepositions": [
     "shipping costs 배송비"
    ],
@@ -9639,13 +9680,13 @@
   },
   {
    "id": "wb-u13-i01",
-   "word": "as ~ as possible",
+   "word": "as soon as possible",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "가능한 한 ~하게",
+   "meaning": "가능한 한 빨리",
    "prepositions": [],
-   "collocation": "as ~ as possible",
-   "grammar": "",
+   "collocation": "as soon as possible",
+   "grammar": "as와 as possible 사이에 형용사나 부사를 쓴다",
    "exampleEn": "Please send us as many product samples as possible by Friday.",
    "exampleKo": "금요일까지 제품 견본을 가능한 한 많이 보내 주세요.",
    "synonyms": [],
@@ -9666,7 +9707,7 @@
    "word": "place an order",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "주문하다",
+   "meaning": "주문을 하다",
    "prepositions": [],
    "collocation": "place an order",
    "grammar": "",
@@ -9687,13 +9728,13 @@
   },
   {
    "id": "wb-u13-i03",
-   "word": "by far the 최상급",
+   "word": "by far the best",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "단연 가장 ~한",
+   "meaning": "단연 가장 좋은",
    "prepositions": [],
-   "collocation": "by far the 최상급",
-   "grammar": "",
+   "collocation": "by far the best",
+   "grammar": "by far 뒤에 최상급을 쓴다",
    "exampleEn": "This is by far the most important improvement we have made this year.",
    "exampleKo": "이것이 올해 우리가 이룬 단연 가장 중요한 개선이다.",
    "synonyms": [],
@@ -9735,12 +9776,12 @@
   },
   {
    "id": "wb-u13-i05",
-   "word": "the second most ~",
+   "word": "the second most popular",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "두 번째로 가장 ~한",
+   "meaning": "두 번째로 인기 있는",
    "prepositions": [],
-   "collocation": "the second most ~",
+   "collocation": "the second most popular",
    "grammar": "",
    "exampleEn": "The Seoul Daily is the second most widely read newspaper in the country.",
    "exampleKo": "서울 데일리는 국내에서 두 번째로 많이 읽히는 신문이다.",
@@ -9786,7 +9827,7 @@
    "word": "thanks to",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~덕분에",
+   "meaning": "~ 덕분에",
    "prepositions": [],
    "collocation": "thanks to",
    "grammar": "",
@@ -9810,7 +9851,7 @@
    "word": "submit",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "제출하다",
+   "meaning": "제출하다 / 굴복하다",
    "prepositions": [
     "submission 제출",
     "= turn in"
@@ -9890,7 +9931,7 @@
    "word": "policy",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "정책, 규정",
+   "meaning": "규정 / 보험증권 / 정책",
    "prepositions": [
     "travel policy 출장 규정"
    ],
@@ -9916,7 +9957,7 @@
    "word": "renovate",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "보수하다",
+   "meaning": "(건물, 시설을) 보수하다, 개조하다",
    "prepositions": [
     "renovation 보수 공사"
    ],
@@ -9942,7 +9983,7 @@
    "word": "attend",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "참석하다",
+   "meaning": "~에 참석하다",
    "prepositions": [
     "attendance 참석",
     "attendee"
@@ -9969,7 +10010,7 @@
    "word": "operate",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "작동시키다",
+   "meaning": "작동하다, 움직이다 / 운영하다",
    "prepositions": [
     "operation 작동",
     "operator"
@@ -9996,7 +10037,7 @@
    "word": "maintain",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "유지 · 관리하다",
+   "meaning": "유지하다",
    "prepositions": [
     "maintenance 유지 보수"
    ],
@@ -10074,7 +10115,7 @@
    "word": "record",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "기록",
+   "meaning": "기록 / 경력, 이력 / 기록하다",
    "prepositions": [
     "동사로는 기록하다"
    ],
@@ -10082,7 +10123,9 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "register"
+   ],
    "unit": "Unit 14",
    "volume": "Vol.4",
    "unitTitle": "U14 분사구문",
@@ -10152,7 +10195,7 @@
    "word": "assemble",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "조립하다",
+   "meaning": "조립하다 / 모이다, 모으다",
    "prepositions": [
     "assembly 조립"
    ],
@@ -10178,7 +10221,7 @@
    "word": "expand",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "확장하다",
+   "meaning": "확장하다, 확대하다",
    "prepositions": [
     "expansion 확장"
    ],
@@ -10230,7 +10273,7 @@
    "word": "payment",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "지불, 납부",
+   "meaning": "지불, 결제",
    "prepositions": [
     "pay 지불하다"
    ],
@@ -10256,7 +10299,7 @@
    "word": "organizer",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "주최자",
+   "meaning": "주최자 / 정리함",
    "prepositions": [
     "organize 준비하다"
    ],
@@ -10502,7 +10545,7 @@
    "word": "location",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "위치, 지점",
+   "meaning": "위치, 장소, 지점",
    "prepositions": [
     "locate 위치시키다"
    ],
@@ -10554,7 +10597,7 @@
    "word": "shipment",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "배송품, 출하",
+   "meaning": "수송 / 수송물 / 배송, 배송품",
    "prepositions": [
     "ship 배송하다"
    ],
@@ -10580,7 +10623,7 @@
    "word": "steadily",
    "pos": "부사 (adv.)",
    "posRaw": "부",
-   "meaning": "꾸준히",
+   "meaning": "착실하게 / 꾸준히",
    "prepositions": [
     "steady 꾸준한"
    ],
@@ -10606,7 +10649,7 @@
    "word": "advise",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "알리다, 조언하다",
+   "meaning": "충고하다",
    "prepositions": [
     "advice 조언 (명사)"
    ],
@@ -10684,7 +10727,7 @@
    "word": "affect",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "영향을 주다",
+   "meaning": "영향을 미치다",
    "prepositions": [
     "= influence",
     "effect 영향 (명사)"
@@ -10711,7 +10754,7 @@
    "word": "photography",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "사진 촬영",
+   "meaning": "사진술",
    "prepositions": [
     "photographer 사진작가"
    ],
@@ -10737,7 +10780,7 @@
    "word": "refund",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "환불하다",
+   "meaning": "환불, 환불금",
    "prepositions": [
     "명사로도 쓴다",
     "full refund"
@@ -10764,7 +10807,7 @@
    "word": "director",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "이사, 책임자",
+   "meaning": "이사, 책임자, 감독",
    "prepositions": [
     "direct 지휘하다"
    ],
@@ -10790,7 +10833,7 @@
    "word": "client",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "고객",
+   "meaning": "고객, 의뢰인",
    "prepositions": [
     "= customer"
    ],
@@ -10816,7 +10859,7 @@
    "word": "supplier",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "공급업체",
+   "meaning": "공급자",
    "prepositions": [
     "supply 공급하다"
    ],
@@ -10866,7 +10909,7 @@
    "word": "depend on",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~에 달려 있다",
+   "meaning": "~에 달려 있다 / ~에 의존하다",
    "prepositions": [],
    "collocation": "depend on",
    "grammar": "",
@@ -10890,7 +10933,7 @@
    "word": "regardless of",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~와 관계없이",
+   "meaning": "~에 상관없이",
    "prepositions": [],
    "collocation": "regardless of",
    "grammar": "",
@@ -10962,7 +11005,7 @@
    "word": "step by step",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "단계별로",
+   "meaning": "차근차근, 단계별로",
    "prepositions": [],
    "collocation": "step by step",
    "grammar": "",
@@ -10986,7 +11029,7 @@
    "word": "on time",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "제시간에",
+   "meaning": "정시에",
    "prepositions": [],
    "collocation": "on time",
    "grammar": "",
@@ -11037,7 +11080,7 @@
    "word": "contract",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "계약(서)",
+   "meaning": "계약(서) / 계약하다 / 수축하다",
    "prepositions": [
     "sign a contract 계약하다"
    ],
@@ -11090,7 +11133,7 @@
    "word": "enclose",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "동봉하다",
+   "meaning": "동봉하다 / 둘러싸다, 에워싸다",
    "prepositions": [
     "enclosure 동봉물"
    ],
@@ -11116,7 +11159,7 @@
    "word": "complaint",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "불만, 항의",
+   "meaning": "불평 / 불만",
    "prepositions": [
     "complain 불평하다"
    ],
@@ -11142,7 +11185,7 @@
    "word": "shuttle",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "셔틀(버스)",
+   "meaning": "셔틀버스",
    "prepositions": [
     "shuttle service 셔틀 운행"
    ],
@@ -11168,7 +11211,7 @@
    "word": "valid",
    "pos": "형용사 (adj.)",
    "posRaw": "형",
-   "meaning": "유효한",
+   "meaning": "유효한, 타당한",
    "prepositions": [
     "↔ invalid",
     "validity 유효성"
@@ -11195,7 +11238,7 @@
    "word": "exhibition",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "전시(회)",
+   "meaning": "전시회",
    "prepositions": [
     "exhibit 전시하다"
    ],
@@ -11229,7 +11272,10 @@
    "grammar": "",
    "exampleEn": "",
    "exampleKo": "",
-   "synonyms": [],
+   "synonyms": [
+    "peer",
+    "coworker"
+   ],
    "unit": "Unit 16",
    "volume": "Vol.4",
    "unitTitle": "U16 가정법 · 도치",
@@ -11247,7 +11293,7 @@
    "word": "attract",
    "pos": "동사 (v.)",
    "posRaw": "동",
-   "meaning": "끌어들이다",
+   "meaning": "끌다, 유인하다",
    "prepositions": [
     "attractive 매력적인"
    ],
@@ -11299,7 +11345,7 @@
    "word": "interview",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "면접",
+   "meaning": "면접, 면담 / 면접을 보다",
    "prepositions": [
     "interviewer 면접관"
    ],
@@ -11377,7 +11423,7 @@
    "word": "crowd",
    "pos": "명사 (n.)",
    "posRaw": "명",
-   "meaning": "군중, 관중",
+   "meaning": "군중, 인파 / 붐비다",
    "prepositions": [
     "crowded 붐비는"
    ],
@@ -11472,13 +11518,13 @@
   },
   {
    "id": "wb-u16-i04",
-   "word": "Not only + 도치, S also ~",
+   "word": "not only A but also B",
    "pos": "관용표현",
    "posRaw": "관용표현",
    "meaning": "A뿐 아니라 B도",
    "prepositions": [],
-   "collocation": "Not only + 도치, S also ~",
-   "grammar": "",
+   "collocation": "not only A but also B",
+   "grammar": "Not only가 문장 앞에 오면 주어와 동사의 순서가 바뀐다",
    "exampleEn": "Not only does the hotel offer free breakfast, it also provides a shuttle service.",
    "exampleKo": "그 호텔은 무료 조식뿐 아니라 셔틀 서비스도 제공한다.",
    "synonyms": [],
@@ -11499,7 +11545,7 @@
    "word": "run late",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "예정보다 늦어지다",
+   "meaning": "늦어지다",
    "prepositions": [],
    "collocation": "run late",
    "grammar": "",
@@ -11523,7 +11569,7 @@
    "word": "apply for",
    "pos": "관용표현",
    "posRaw": "관용표현",
-   "meaning": "~에 지원하다",
+   "meaning": "~에 지원하다, ~을 신청하다",
    "prepositions": [],
    "collocation": "apply for",
    "grammar": "",

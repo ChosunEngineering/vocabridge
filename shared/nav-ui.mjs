@@ -24,7 +24,12 @@ const vbNav = {
   peekReturnFocus: null,
   dialogReturnFocus: null,
   peekCloseTimer: null,
-  exitHintTimer: null
+  exitHintTimer: null,
+  scroll: {},         // 화면별 마지막 스크롤 { key: { y, sig } }
+  before: null,       // render 직전의 화면·스크롤
+  lastSig: '',
+  tabTap: false,      // 탭을 눌러 이동하는 중 (떠날 때 위치로 복귀)
+  studyFit: null      // 단어 카드 맞춤 기준 { key, max }
 };
 
 const VB_NAV_STACK_MAX = 20;
@@ -66,6 +71,96 @@ function vbNavTrackScreen() {
   if (vbNav.peek.length) vbPeekClose(true);
 }
 
+// ---------------------------------------------------------------- 스크롤 위치
+// render()는 화면을 통째로 다시 그리므로 위치를 직접 챙긴다.
+//  - 같은 화면을 다시 그릴 때(동기화·별표·미니 퀴즈 등): 보던 자리 그대로
+//  - 탭이나 "이전 화면으로" 돌아올 때: 떠날 때 보던 자리로
+//  - 그 밖의 새 화면, 시험·문법의 다음 문항: 맨 위부터
+
+/** 같은 탭 안에서도 내용이 통째로 바뀌었는지 구분하는 표시 */
+function vbNavScrollSig(s) {
+  const tab = s.role === 'tutor' ? s.tutorTab : s.studentTab;
+  if (tab === 'exam') {
+    const ex = s.activeExam;
+    return ex ? `exam:${ex.assignmentId}:${ex.finished ? 'done' : ex.currentIdx}` : 'exam:none';
+  }
+  if (tab === 'grammar') {
+    const ss = s.grammarSession;
+    if (ss) return `grammar:${ss.startedAt}:${ss.finishedAt ? 'done' : ss.pos}`;
+    return `grammar:${s.grammarView || ''}:${s.grammarView === 'home' ? '' : s.activeGrammarId || ''}`;
+  }
+  if (tab === 'study' && s.role !== 'tutor' && typeof vbWordSig === 'function') return `study:${vbWordSig()}`;
+  return tab || '';
+}
+
+const VB_KEEP_SCROLL = '.vb-study-answer, .vb-study-tabs';
+
+/** render() 시작에서 호출: 지금 위치를 적어 둔다 */
+function vbNavScrollBefore() {
+  const main = document.getElementById('app-main');
+  vbNav.before = {
+    key: vbNav.cur ? vbNav.cur.key : '',
+    sig: vbNav.lastSig,
+    y: window.scrollY || 0,
+    back: vbNav.restoring || vbNav.tabTap,
+    inner: main ? Array.from(main.querySelectorAll(VB_KEEP_SCROLL)).map((el) => [el.className, el.scrollTop, el.scrollLeft]) : [],
+    open: main ? Array.from(main.querySelectorAll('details[open] > summary')).map((el) => el.textContent) : []
+  };
+}
+
+/** render() 끝에서 호출. fit 은 단어 카드를 화면에 맞추고, 카드를 새로 맞췄으면 true 를 돌려준다. */
+function vbNavScrollAfter(fit) {
+  const b = vbNav.before;
+  const key = vbNav.cur ? vbNav.cur.key : '';
+  const sig = vbNavScrollSig(state);
+  vbNav.before = null;
+  vbNav.lastSig = sig;
+  if (!b || !b.key) { fit(); return; }
+  if (b.key !== key) {
+    vbNav.scroll[b.key] = { y: b.y, sig: b.sig };
+    vbNav.studyFit = null;
+    const saved = vbNav.scroll[key];
+    window.scrollTo(0, b.back && saved && saved.sig === sig ? saved.y : 0);
+    fit();
+    return;
+  }
+  if (b.sig !== sig) {
+    // 같은 탭 안의 화면 이동 (단어장 → 주제 → 카드). 뒤로 올 때만 보던 자리로 돌린다.
+    vbNav.scroll[b.sig] = { y: b.y };
+    const was = vbNav.viewBack && vbNav.scroll[sig];
+    vbNav.viewBack = false;
+    window.scrollTo(0, was ? was.y : 0);
+    fit();
+    return;
+  }
+  const main = document.getElementById('app-main');
+  if (main && b.open.length) {
+    main.querySelectorAll('details:not([open]) > summary').forEach((el) => { if (b.open.includes(el.textContent)) el.parentElement.open = true; });
+  }
+  if (fit()) return; // 다음 단어 등으로 카드가 바뀌었다
+  if (main) {
+    main.querySelectorAll(VB_KEEP_SCROLL).forEach((el, i) => {
+      const was = b.inner[i];
+      if (was && was[0] === el.className) { el.scrollTop = was[1]; el.scrollLeft = was[2]; }
+    });
+  }
+  if (Math.abs((window.scrollY || 0) - b.y) > 1) window.scrollTo(0, b.y);
+}
+
+/** 탭을 누르면 그 탭에서 보던 자리로, 이미 보고 있는 탭을 다시 누르면 맨 위로 */
+function vbNavOnTabTap(e) {
+  const btn = e.target && e.target.closest ? e.target.closest('[data-nav-tab]') : null;
+  if (!btn) return;
+  const cur = state.role === 'tutor' ? state.tutorTab : state.studentTab;
+  const again = btn.getAttribute('data-nav-tab') === cur;
+  vbNav.tabTap = true;
+  if (btn.getAttribute('data-nav-tab') === 'study' && state.role !== 'tutor' && typeof vbWordOnTab === 'function') vbWordOnTab(again);
+  setTimeout(() => {
+    vbNav.tabTap = false;
+    if (again) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 0);
+}
+
 // ---------------------------------------------------------------- history 가드
 function vbNavArm() {
   if (vbNav.atGuard || vbNav.exiting) return;
@@ -79,6 +174,9 @@ function vbNavArm() {
 function vbNavInit() {
   if (vbNav.armed || typeof window === 'undefined' || !window.history || typeof history.pushState !== 'function') return;
   vbNav.armed = true;
+  // 뒤로가기로 창만 닫을 때 브라우저가 예전 스크롤 위치로 되돌리지 않게 한다. (위치는 위에서 직접 관리)
+  try { history.scrollRestoration = 'manual'; } catch (err) { /* 미지원 브라우저 */ }
+  window.addEventListener('click', vbNavOnTabTap, true);
   // Chrome은 사용자 조작 없이 넣은 history 칸을 뒤로가기에서 건너뛸 수 있어서, 첫 조작 때 가드를 건다.
   const armOnUse = () => {
     if (vbNav.exitHint) return;
@@ -131,6 +229,7 @@ function vbNavCloseTop() {
     else { top.classList.add('hidden'); top.classList.remove('flex'); }
     return true;
   }
+  if (typeof vbWordBack === 'function' && vbWordBack()) return true;
   return false;
 }
 
@@ -256,6 +355,7 @@ function vbPeekClose(silent) {
 /** "이 단어 학습하기": 지금 학습 덱을 유지한 채 바로 다음 칸에 끼워 넣는다 */
 function vbPeekStudy(id) {
   vbPeekClose(true);
+  if (state.role !== 'tutor' && typeof vbWordOpenOld === 'function') vbWordOpenOld();
   if (typeof stopAutoPlay === 'function') stopAutoPlay();
   if (!Array.isArray(state.studyListIds)) state.studyListIds = [];
   const idx = state.studyListIds.indexOf(id);
@@ -695,6 +795,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
 
   return `
     <div class="vb-study-card vb-study-details">
+      ${typeof vbWordNetSection === 'function' ? vbWordNetSection(w) : ''}
       <section>
         <h3>토익 Part 5 자리 · 문맥 해설</h3>
         <div class="vb-pos-coach">
@@ -710,7 +811,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
 
       ${(w.prepositions && w.prepositions.length > 0) ? `
       <section>
-        <h3>함께 외울 짝꿍 표현</h3>
+        <h3>함께 쓰는 표현</h3>
         <div class="flex flex-wrap gap-1.5">
           ${w.prepositions.map((p) => `<span class="vb-study-chip">${esc(p)}</span>`).join('')}
         </div>
@@ -724,7 +825,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
           </div>
           ${ety.summary ? `<p class="vb-study-body mt-1.5">${esc(ety.summary)}</p>` : ''}
         ` : ''}
-        ${posBuckets.length > 0 ? `
+        ${posBuckets.length > 0 && (state.role === 'tutor' || typeof vbWordUnlocked !== 'function' || vbWordUnlocked(w)) ? `
           <div class="vb-fam-table">
             ${posBuckets.map(([posName, list]) => `
               <div class="vb-fam-cell">

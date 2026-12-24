@@ -76,8 +76,11 @@ for (const [name, html] of [['student', studentHtml], ['tutor', tutorHtml]]) {
     assert.ok(autoSrc.includes('서버 오류(HTTP ${out.status})로 결과를 서버에 저장하지 못했습니다.'));
     // serverError에서는 대기열(enqueueSyncItem)로 보내지 않는다: catch 블록에만 존재해야 한다
     const catchPart = autoSrc.slice(autoSrc.indexOf('} catch (err) {'));
-    const beforeCatch = autoSrc.slice(0, autoSrc.indexOf('} catch (err) {'));
-    assert.ok(beforeCatch.includes("enqueueSyncItem") === false, 'serverError 경로에서 대기열 등록 없음');
+    const authAt = autoSrc.indexOf("record.deliveryState = 'auth_error';");
+    const afterAuth = autoSrc.slice(autoSrc.indexOf('return out;', authAt), autoSrc.indexOf('} catch (err) {'));
+    // v11.8.3: 로그인 만료(auth_error)는 재로그인 후 자동 전송하도록 대기열에 넣는다.
+    assert.ok(autoSrc.slice(authAt, autoSrc.indexOf('return out;', authAt)).includes('enqueueSyncItem'), '로그인 만료 결과는 대기열 보관');
+    assert.ok(afterAuth.includes("enqueueSyncItem") === false, 'serverError 경로에서 대기열 등록 없음');
     assert.ok(catchPart.includes("enqueueSyncItem({ kind: 'result'"), '네트워크 오류(catch)만 대기열 등록');
     assert.ok(autoSrc.includes("record.deliveryState = out.duplicate ? 'duplicate' : 'synced';"));
   });
@@ -107,15 +110,15 @@ test('v11.7.1: student 결과 화면이 실제 서버 저장 상태를 안내한
 });
 
 test('v11.7.1: 버전·서비스워커·문서가 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.2');
+  assert.equal(pkg.version, '11.8.3');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v1171_submit_error_handling.test.mjs'));
-  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-2';"));
-  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-2';"));
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.2</footer>'));
-  assert.ok(readme.startsWith('# VocaBridge v11.8.2'));
+  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3-2';"));
+  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-3-2';"));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.3</footer>'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.3'));
   assert.ok(readme.includes('011_v117_fix_service_role_guc_check.sql'));
   assert.ok(readme.includes('v1182_account_isolation.test.mjs'));
-  assert.ok(gemini.includes('v11.8.2'));
+  assert.ok(gemini.includes('v11.8.3'));
   assert.ok(gemini.includes('011_v117_fix_service_role_guc_check.sql'));
 });
 

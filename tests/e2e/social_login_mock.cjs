@@ -147,6 +147,7 @@ function seedScript(storageRole, sessionRole, extra) {
     const label = await page.textContent('#sync-auth-user').catch(() => '');
     if (OUT) await page.screenshot({ path: path.join(OUT, 'v116-student-after-login.png') });
     await page.evaluate(() => document.getElementById('btn-auth-logout').click());
+    await page.evaluate(() => document.getElementById('confirm-ok-btn').click());
     await page.waitForTimeout(700);
     const labelAfterLogout = await page.textContent('#sync-auth-user').catch(() => '');
     results.push({
@@ -185,6 +186,7 @@ function seedScript(storageRole, sessionRole, extra) {
     await page.evaluate(() => document.getElementById('btn-open-sync-modal').click());
     await page.waitForTimeout(300);
     await page.evaluate(() => document.getElementById('btn-auth-logout').click());
+    await page.evaluate(() => document.getElementById('confirm-ok-btn').click());
     await page.waitForTimeout(900);
     const urlAfterLogout = page.url();
     results.push({ name: 'root-login-tutor', url, info, urlAfterLogout, logoutCalled: state.logoutCalled, resolveCalls: state.resolveCalls, pageErrors: state.errors });

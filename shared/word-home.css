@@ -1,0 +1,156 @@
+/* VocaBridge 학생 단어 탭.
+   규격: 글자 13 · 15 · 17 · 22 · 28 (표제어만 더 크게), 간격 4의 배수, 모서리 12, 버튼 높이 52(도구 44).
+   색은 아래 변수만 쓴다. 기본 · 어두운 · 부드러운 화면(html.vb-soft)은 값만 다르다. */
+.vb-wh,.vb-wn{--wh-ink:#17191E;--wh-quiet:#596170;--wh-act:#3258C4;--wh-link:#3258C4;--wh-line:#E3E6EC;--wh-sky:#EDF1FA;--wh-paper:#fff;--wh-ok:#227A54;--wh-no:#C23D32}
+html.dark .vb-wh,html.dark .vb-wn{--wh-ink:#ECEEF3;--wh-quiet:#A7AEBD;--wh-act:#4C70DA;--wh-link:#9DB4F5;--wh-line:#2C313C;--wh-sky:#1B202B;--wh-paper:#12151B;--wh-ok:#7CCBA2;--wh-no:#F19A92}
+html.vb-soft .vb-wh,html.vb-soft .vb-wn{--wh-ink:var(--sf-ink);--wh-quiet:var(--sf-quiet);--wh-act:var(--sf-act);--wh-line:var(--sf-line);--wh-sky:var(--sf-sky);--wh-paper:var(--sf-paper)}
+html.vb-soft:not(.dark) .vb-wh,html.vb-soft:not(.dark) .vb-wn{--wh-link:var(--sf-act)}
+.vb-wh{max-width:720px;margin:0 auto;font-size:15px;line-height:1.5;color:var(--wh-ink);word-break:keep-all;overflow-wrap:anywhere}
+.vb-wh h2{font-size:28px;line-height:1.3;font-weight:700;letter-spacing:-.025em;color:var(--wh-ink)}
+.vb-wh h3,.vb-wn h3{font-size:17px;line-height:1.4;font-weight:700;color:var(--wh-ink)}
+.vb-wh button{touch-action:manipulation}
+.vb-wh button:focus-visible,.vb-wh summary:focus-visible,.vb-wn button:focus-visible{outline:2px solid var(--wh-act);outline-offset:2px}
+.vb-wh summary,.vb-wn summary{cursor:pointer;list-style:none}
+.vb-wh summary::-webkit-details-marker,.vb-wn summary::-webkit-details-marker{display:none}
+.vb-wh-oldbar{max-width:64rem}
+
+/* 버튼 */
+.vb-wh-main,.vb-wh-second{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 16px;border:1px solid transparent;border-radius:12px;font-size:17px;font-weight:600;line-height:1.3}
+.vb-wh-main{background:var(--wh-act);color:#fff}
+.vb-wh-second{border-color:var(--wh-line);background:var(--wh-paper);color:var(--wh-ink)}
+.vb-wh button:disabled{opacity:.4}
+.vb-wh-text{display:block;width:100%;min-height:52px;margin-top:16px;font-size:15px;font-weight:600;color:var(--wh-link);text-align:center}
+.vb-wh-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-right:12px;font-size:15px;font-weight:600;color:var(--wh-link)}
+.vb-wh-back span{font-size:22px;line-height:1;margin-top:-3px}
+.vb-wh-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px;margin-top:16px}
+
+/* 첫 화면 */
+.vb-wh-hero,.vb-wh-hard{padding:20px;border:1px solid var(--wh-line);border-radius:12px;background:var(--wh-paper)}
+.vb-wh-hero>p{color:var(--wh-quiet)}
+.vb-wh-hero>h2{margin:4px 0}
+.vb-wh-total{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:20px;font-size:13px;color:var(--wh-quiet);font-variant-numeric:tabular-nums}
+.vb-wh-total .vb-wh-bar{grid-column:1/-1}
+.vb-wh-bar{display:block;height:4px;border-radius:2px;background:var(--wh-line);overflow:hidden}
+.vb-wh-bar i{display:block;height:100%;border-radius:2px;background:var(--wh-act)}
+.vb-wh-hard{display:flex;align-items:center;gap:16px;margin-top:8px}
+.vb-wh-hard>div{flex:1;min-width:0}
+.vb-wh-hard p{margin-top:4px;color:var(--wh-quiet)}
+.vb-wh-search{margin-top:24px}
+.vb-wh input,.vb-wh textarea{width:100%;min-height:52px;padding:12px 16px;border:1px solid var(--wh-line);border-radius:12px;background:var(--wh-paper);color:var(--wh-ink);font-size:17px;line-height:1.5}
+.vb-wh input:focus,.vb-wh textarea:focus{border-color:var(--wh-act);outline:none}
+.vb-wh input::placeholder,.vb-wh textarea::placeholder{color:var(--wh-quiet)}
+.vb-wh-tabs{display:flex;margin-top:16px;border-bottom:1px solid var(--wh-line)}
+.vb-wh-tabs button{flex:1;min-height:48px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:15px;font-weight:600;color:var(--wh-quiet)}
+.vb-wh-tabs button.on{border-color:var(--wh-act);color:var(--wh-link)}
+.vb-wh-tabs small{margin-left:4px;font-size:13px;font-weight:500}
+.vb-wh-sub{margin-top:24px}
+.vb-wh-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:32px}
+.vb-wh-head span,.vb-wh-about{color:var(--wh-quiet)}
+.vb-wh-about{margin-top:12px}
+.vb-wh-title p{color:var(--wh-quiet)}
+.vb-wh-units button{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 0;border-bottom:1px solid var(--wh-line);text-align:left}
+.vb-wh-units em{flex:none;width:28px;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;color:var(--wh-quiet)}
+.vb-wh-units span{flex:1;min-width:0}
+.vb-wh-units b{display:block;font-size:17px;font-weight:600;line-height:1.4}
+.vb-wh-units small{display:block;font-size:13px;line-height:1.5;color:var(--wh-quiet)}
+.vb-wh-count{flex:none;font-style:normal;font-variant-numeric:tabular-nums;color:var(--wh-quiet)}
+.vb-wh-count strong{font-weight:600;color:var(--wh-link)}
+.vb-wh-preps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.vb-wh-preps button{display:flex;align-items:baseline;gap:12px;min-height:52px;padding:12px 0;border-bottom:1px solid var(--wh-line);text-align:left}
+.vb-wh-preps b{flex:none;min-width:56px;font-size:17px;font-weight:600}
+.vb-wh-preps small{font-size:13px;line-height:1.4;color:var(--wh-quiet)}
+.vb-wh-pick{display:flex;gap:8px;margin:16px -1rem 0;padding:0 1rem 4px;overflow-x:auto;scrollbar-width:none}
+.vb-wh-pick button{flex:none;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--wh-line);border-radius:12px;font-size:15px;font-weight:600;color:var(--wh-quiet)}
+.vb-wh-pick button.on{border-color:var(--wh-act);background:var(--wh-act);color:#fff}
+
+/* 주제 안: 회차 */
+.vb-wh-sets>li{border-bottom:1px solid var(--wh-line)}
+.vb-wh-sets summary{display:flex;align-items:center;gap:12px;min-height:60px}
+.vb-wh-sets summary em{flex:none;min-width:32px;font-style:normal;font-weight:600;color:var(--wh-quiet);font-variant-numeric:tabular-nums}
+.vb-wh-sets summary b{flex:1;min-width:0;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-wh-sets summary span{flex:none;color:var(--wh-quiet);font-variant-numeric:tabular-nums}
+.vb-wh-sets summary span.done{color:var(--wh-link);font-weight:600}
+.vb-wh-sets summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 0;border-right:2px solid var(--wh-quiet);border-bottom:2px solid var(--wh-quiet);transform:rotate(45deg)}
+.vb-wh-sets details[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+.vb-wh-sets .vb-wh-acts{margin:4px 0 8px}
+
+/* 단어 줄: 목록 · 찾기 · 연결망이 모두 같은 꼴 */
+.vb-wh-sets details li button,.vb-wh-again button,.vb-wn li button{display:block;width:100%;padding:12px 0;border-bottom:1px solid var(--wh-line);text-align:left}
+.vb-wh-sets details li:last-child button{border-bottom:0}
+.vb-wh-sets details li b,.vb-wh-again b,.vb-wn li b{display:block;font-size:17px;font-weight:600;line-height:1.4;color:var(--wh-ink)}
+.vb-wh-sets details li span,.vb-wh-again span,.vb-wn li span,.vb-wn p{display:block;font-size:15px;line-height:1.5;color:var(--wh-quiet)}
+.vb-wh-sets details li small{display:block;font-size:13px;color:var(--wh-link)}
+.vb-wn section{margin-top:28px}
+.vb-wn h3{padding-bottom:4px}
+.vb-wn mark{padding:0;background:none;color:var(--wh-link)}
+.vb-wn li i{margin-left:8px;font-style:normal;font-size:13px;font-weight:500;color:var(--wh-quiet)}
+.vb-wn summary{min-height:48px;padding:12px 0;font-size:15px;font-weight:600;color:var(--wh-link)}
+.vb-wn details[open] summary{display:none}
+
+/* 학습 화면 */
+.vb-wc{padding-bottom:128px}
+.vb-wc-top{display:flex;align-items:center;justify-content:space-between}
+.vb-wc-top>span{font-weight:600;color:var(--wh-quiet);font-variant-numeric:tabular-nums}
+.vb-wl-steps{display:flex;gap:8px;margin-top:4px}
+.vb-wl-steps li{flex:1;font-size:13px;font-weight:500;color:var(--wh-quiet)}
+.vb-wl-steps li.on{font-weight:700;color:var(--wh-link)}
+.vb-wl-steps li>i{display:block;height:4px;margin-bottom:4px;border-radius:2px;background:var(--wh-line);overflow:hidden}
+.vb-wl-steps li>i>i{display:block;height:100%;background:var(--wh-act)}
+.vb-wl-tools{display:flex;gap:8px;margin-top:12px}
+.vb-wl-tools button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border:1px solid var(--wh-line);border-radius:12px;background:var(--wh-paper);font-size:13px;font-weight:600;color:var(--wh-ink);white-space:nowrap}
+.vb-wl-ask{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:20px;font-size:15px;color:var(--wh-quiet)}
+.vb-wl-ask button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:600}
+.vb-wl-body{display:flex;flex-direction:column;justify-content:center;min-height:clamp(260px,46vh,440px);margin-top:4px;padding:24px 20px;border:1px solid var(--wh-line);border-radius:12px;background:var(--wh-paper)}
+.vb-wl-body.small{min-height:0;margin-top:20px;padding:20px}
+.vb-wl-body>.vb-use-listen{align-self:flex-start}
+.vb-wh .vb-wl-body h2{font-size:clamp(36px,11vw,48px);line-height:1.15;letter-spacing:-.03em}
+.vb-wh .vb-wl-body.small h2{font-size:36px}
+.vb-wh .vb-wl-body h2.long{font-size:28px;line-height:1.3}
+.vb-wh .vb-wl-body h2.answer{margin-top:24px;color:var(--wh-link)}
+.vb-wl-sub{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:44px;margin-top:4px;color:var(--wh-quiet)}
+.vb-wl-speak{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--wh-link)}
+.vb-wl-mean{margin-top:12px;counter-reset:m}
+.vb-wl-mean:first-child{margin-top:0}
+.vb-wl-mean li{font-size:22px;font-weight:600;line-height:1.45}
+.vb-wl-mean.many li{position:relative;padding-left:28px;counter-increment:m}
+.vb-wl-mean.many li+li{margin-top:4px}
+.vb-wl-mean.many li::before{content:counter(m);position:absolute;left:0;font-size:15px;line-height:32px;color:var(--wh-quiet);font-variant-numeric:tabular-nums}
+.vb-wl-hint{margin-top:16px;font-size:22px;font-weight:600;color:var(--wh-link)}
+.vb-wc-ex,.vb-wc-mine{margin-top:16px;padding-left:12px;border-left:2px solid var(--wh-line);font-size:17px}
+.vb-wc-ex mark{padding:0!important;background:none!important;color:var(--wh-link)!important;font-weight:600}
+.vb-wc-ex small,.vb-wc-mine small{display:block;font-size:15px;color:var(--wh-quiet)}
+.vb-wc-dock{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:30;padding:12px 16px;background:var(--wh-paper);border-top:1px solid var(--wh-line)}
+.vb-wl-dock{display:flex;gap:8px;max-width:688px;margin:0 auto}
+.vb-wl-dock button{flex:1}
+.vb-wl-clock{max-width:688px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--wh-line);overflow:hidden}
+.vb-wl-clock i{display:block;height:100%;background:var(--wh-act)}
+.vb-wl-veil .vb-wn li span{width:9em;max-width:60%;height:16px;margin:4px 0;border-radius:4px;background:var(--wh-line);color:transparent;overflow:hidden;user-select:none}
+.vb-wl-veil .vb-wn section>p{display:none}
+.vb-wl-veil .vb-wn section:has(>p){display:none}
+.vb-wl-tools+.vb-wh-hero{margin-top:20px}
+
+/* 실전 연습 */
+.vb-use .vb-use-line{margin-top:16px;font-size:28px;font-weight:600;line-height:1.35;letter-spacing:-.02em}
+.vb-use .vb-use-mean{margin-top:8px;font-size:17px;color:var(--wh-quiet)}
+.vb-use-line span{color:var(--wh-link)}
+.vb-use-line span.plain{color:inherit}
+.vb-use-line span.ok,.vb-use-fb.ok{color:var(--wh-ok)}
+.vb-use-line span.no,.vb-use-fb.no{color:var(--wh-no)}
+.vb-use input,.vb-use textarea{margin-top:24px}
+.vb-use-fb{margin-top:16px;font-size:17px;font-weight:600}
+.vb-use-tips{margin-top:8px;padding-left:16px;list-style:disc;color:var(--wh-quiet)}
+.vb-use-listen{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;color:var(--wh-link)}
+.vb-use .vb-use-listen,.vb-wl-body>.vb-use-listen{margin-top:8px}
+
+@media (min-width:640px){.vb-wh-preps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1024px){
+  .vb-wc{padding-bottom:32px}
+  .vb-wc-dock{position:sticky;bottom:0;margin-top:28px;padding:16px 0;background:var(--vb-bg)}
+  .vb-wh-units{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+}
+
+/* 집중 화면: 학습 중에는 메뉴를 치운다. 나가는 길은 왼쪽 위 하나. */
+body.vb-focus-mode #mobile-bottom-nav,body.vb-focus-mode header,body.vb-focus-mode .vb-sidebar{display:none!important}
+body.vb-focus-mode #app-main{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
+body.vb-focus-mode .vb-wc-dock{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+html.dark body.vb-focus-mode .vb-wc-dock{background:var(--vb-bg)}

@@ -150,7 +150,7 @@ export function vbNormalizeInviteCode(raw) {
   return cleanToken(s).slice(0, 16);
 }
 
-/** 선생님 → 학생 전달용 원클릭 초대 링크 및 안내 문구 생성 */
+/** 선생님 → 학생 전달용 초대 링크 및 안내 문구 생성 */
 export function vbBuildStudentInviteLink(currentHref, inviteCode) {
   const code = vbNormalizeInviteCode(inviteCode);
   const base = String(currentHref || '').replace(/\/(tutor|student)\/.*$/, '/student/').replace(/[?#].*$/, '');
