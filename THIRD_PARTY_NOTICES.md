@@ -17,7 +17,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## CMU Pronouncing Dictionary (발음기호 생성용 데이터)
 - 출처: https://github.com/cmusphinx/cmudict
 - 라이선스: BSD 2-Clause 형식 — Copyright (C) 1993-2015 Carnegie Mellon University
-- 사용 위치: v8에서 예문을 새로 쓴 단어 1,006개의 발음기호. CMUdict의 ARPAbet 발음을 미국식 학습자용 IPA로 바꿔 `tutor/index.html`, `student/index.html`의 단어 데이터(`EXTRA_VOCAB_COMPACT`)에 넣었습니다. 사전 파일 자체는 배포본에 들어 있지 않습니다.
+- 사용 위치: v8에서 예문을 새로 쓴 단어 1,006개의 발음기호. CMUdict의 ARPAbet 발음을 미국식 학습자용 IPA로 바꿔 `tutor/index.html`, `student/index.html`의 단어 데이터(`EXTRA_VOCAB_COMPACT`)에 넣었습니다. v11.8.4부터는 앱에 나오는 낱말의 발음을 뽑아 `media/pron/dict-v1.json`에 넣어 배포합니다. 사전에 없는 낱말의 발음은 eSpeak NG(GPL-3.0, 제작 도구로만 사용하고 배포하지 않음)로 만들었습니다.
 
 라이선스 전문:
 
@@ -120,6 +120,16 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## 발음 채점과 음성 (v11.8.4)
+Apache License 2.0 전문은 `media/pron/LICENSE-Apache-2.0.txt`에 있습니다.
+
+| 이름 | 라이선스 | 쓰는 방식 |
+|---|---|---|
+| HuBERT-base 영어 음소 인식 (`Peacockery/hubert-base-phoneme-en`, Hugging Face) | Apache-2.0 | `media/pron/model-v1.part*`. **변경함**: ONNX로 바꾸고 4비트·8비트로 줄여 나눠 담음 |
+| ONNX Runtime Web 1.31.1 | MIT (Copyright Microsoft Corporation) | `media/pron/ort.js`, `ort-wasm-simd-threaded.wasm` |
+| Kokoro-82M (`hexgrad/Kokoro-82M`), 목소리 af_heart | Apache-2.0 | 이 모델로 만든 음성 파일을 `media/audio/v1/`에 배포. 모델은 배포하지 않음 |
+| speechocean762 | CC BY 4.0 | 채점 정확도 검증에만 사용. 배포하지 않음 |
 
 ## 빌드 도구 · 외부 라이브러리
 | 이름 | 라이선스 | 쓰는 방식 |

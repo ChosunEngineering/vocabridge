@@ -711,25 +711,30 @@ function vbRenderStudyCueBar() {
   const cue = state.studyCueMode || 'word';
   const qMode = state.studyQueueMode || 'all';
   const cues = [
-    ['word', '영단어 → 뜻'],
-    ['cloze', '예문 빈칸 추론'],
-    ['meaning', '뜻 → 영단어']
+    ['word', '영어 보고 뜻'],
+    ['cloze', '예문 빈칸'],
+    ['meaning', '뜻 보고 영어']
   ];
   const queues = [
     ['all', '전체 순서'],
-    ['lowR', '잊기 직전 순'],
-    ['weak', '오답 · 별표'],
-    ['unseen', '안 본 새 단어']
+    ['lowR', '잊기 쉬운 순서'],
+    ['weak', '오답과 별표'],
+    ['unseen', '새 단어만']
   ];
   return `
-    <div class="vb-cue-bar max-w-5xl mx-auto" aria-label="능동 인출 방식 및 복습 순서">
-      <div class="vb-cue-seg" role="group" aria-label="떠올리기 단서 선택">
-        ${cues.map(([k, label]) => `<button type="button" data-study-cue="${k}" aria-pressed="${cue === k}" class="${cue === k ? 'on' : ''}">${label}</button>`).join('')}
+    <details class="vb-cue-bar u-fold max-w-5xl mx-auto">
+      <summary>학습 방법<span>${esc((cues.find(([k]) => k === cue) || cues[0])[1])}, ${esc((queues.find(([k]) => k === qMode) || queues[0])[1])}</span></summary>
+      <div class="u-stack">
+        <div><p class="u-label">무엇을 보고 떠올릴까요</p>
+          <div class="u-picks" role="group" aria-label="떠올리기 단서 선택">
+            ${cues.map(([k, label]) => `<button type="button" data-study-cue="${k}" aria-pressed="${cue === k}" class="u-pick ${cue === k ? 'on' : ''}">${label}</button>`).join('')}
+          </div></div>
+        <div><p class="u-label">어떤 순서로 볼까요</p>
+          <div class="u-picks" role="group" aria-label="학습 단어 정렬">
+            ${queues.map(([k, label]) => `<button type="button" data-study-queue="${k}" aria-pressed="${qMode === k}" class="u-pick ${qMode === k ? 'on' : ''}">${label}</button>`).join('')}
+          </div></div>
       </div>
-      <div class="vb-queue-chips" role="group" aria-label="학습 단어 정렬">
-        ${queues.map(([k, label]) => `<button type="button" data-study-queue="${k}" aria-pressed="${qMode === k}" class="${qMode === k ? 'on' : ''}">${label}</button>`).join('')}
-      </div>
-    </div>
+    </details>
   `;
 }
 
@@ -739,7 +744,7 @@ function vbRenderStudyMaskedHead(w, revealed) {
   if (cue === 'meaning') {
     return `<p class="vb-masked-word" aria-label="철자 힌트">${esc(vbMaskWordHead(w.word))} <span class="text-xs font-sans font-bold text-slate-400">(${String(w.word || '').replace(/\s+/g, '').length}자)</span></p>`;
   }
-  return `<p class="vb-masked-word" aria-label="예문 빈칸 추론 중">______ <span class="text-xs font-sans font-bold text-slate-400">(예문 속 알맞은 어휘 떠올리기)</span></p>`;
+  return `<p class="vb-masked-word" aria-label="예문 빈칸 추론 중">______</p>`;
 }
 
 function vbRenderStudyAnswerPrompt(w, revealed) {
@@ -749,7 +754,7 @@ function vbRenderStudyAnswerPrompt(w, revealed) {
     return `
       <div class="vb-study-answer vb-study-answer-hidden">
         <p class="vb-study-meaning">${esc(w.meaning)}</p>
-        <p class="vb-study-prompt mt-1">위 뜻에 맞는 영어 단어를 철자 힌트를 보고 먼저 떠올려 보세요</p>
+        <p class="vb-study-prompt mt-1">이 뜻의 영어 단어를 떠올려 보세요</p>
       </div>
     `;
   }
@@ -757,7 +762,7 @@ function vbRenderStudyAnswerPrompt(w, revealed) {
     const maskedEn = w.exampleEn ? vbMaskSentenceCloze(w.exampleEn, w.word, w.pos, w.ipa) : '';
     return `
       <div class="vb-study-answer vb-study-answer-hidden">
-        <p class="vb-study-prompt">토익 Part 5처럼 빈칸에 들어갈 단어를 문맥으로 추론해 보세요</p>
+        <p class="vb-study-prompt">빈칸에 들어갈 단어를 떠올려 보세요</p>
         ${maskedEn ? `<p class="vb-study-example-en">${esc(maskedEn)}</p>` : `<p class="vb-study-meaning">${esc(w.meaning)}</p>`}
         ${w.exampleKo ? `<p class="vb-study-example-ko mt-1">${esc(w.exampleKo)}</p>` : ''}
       </div>
@@ -770,7 +775,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
   if (!revealed) {
     return `
       <div class="vb-study-card vb-study-details vb-study-details-locked">
-        <p>정답을 확인하면 토익 Part 5 품사 자리 해설, 품사별 파생어 대조표, 발음·철자 혼동 어휘, 1문항 실전 체크가 열립니다.</p>
+        <p>뜻을 확인하면 쓰임, 파생어, 헷갈리는 단어가 여기에 열립니다.</p>
         ${note ? `<p class="vb-study-note-preview"><strong>내 메모</strong> ${esc(note)}</p>` : ''}
       </div>
     `;
@@ -797,13 +802,13 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
     <div class="vb-study-card vb-study-details">
       ${typeof vbWordNetSection === 'function' ? vbWordNetSection(w) : ''}
       <section>
-        <h3>토익 Part 5 자리 · 문맥 해설</h3>
+        <h3>문장에서의 자리</h3>
         <div class="vb-pos-coach">
           <b class="hd">${esc(coach.posTitle)}</b>
           <p>${esc(coach.slotTip)}</p>
           ${w.grammar ? `<p>${esc(w.grammar)}</p>` : ''}
           ${coach.uncountableTip ? `<div class="vb-pos-warn">${esc(coach.uncountableTip)}</div>` : ''}
-          ${coach.chunk ? `<div class="vb-chunk-box"><span>실전 덩어리 표현:</span><strong>${esc(coach.chunk)}</strong></div>` : ''}
+          ${coach.chunk ? `<div class="vb-chunk-box"><span>함께 외울 표현</span><strong>${esc(coach.chunk)}</strong></div>` : ''}
           ${grammarUnit ? `<button type="button" data-jump-grammar="${grammarUnit.id}" class="vb-study-link mt-1"><span>${grammarUnit.code} ${esc(grammarUnit.title)} 문법 단원 바로가기</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>` : ''}
         </div>
         ${coach.memoryNote ? `<p class="vb-mem-note ${coach.isWeakCard ? 'weak' : ''} mt-2">${esc(coach.memoryNote)}</p>` : ''}
@@ -818,7 +823,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
       </section>` : ''}
 
       <section>
-        <h3>어원 · 품사별 파생어 대조</h3>
+        <h3>어원과 파생어</h3>
         ${ety.parts.length > 0 ? `
           <div class="vb-study-morph">
             ${ety.parts.map((pt) => `<div class="${pt.main ? 'main' : ''}"><strong>${esc(pt.text)}</strong><span>${esc(pt.role)} · ${esc(pt.mean)}</span></div>`).join('<em>+</em>')}
@@ -829,7 +834,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
           <div class="vb-fam-table">
             ${posBuckets.map(([posName, list]) => `
               <div class="vb-fam-cell">
-                <span class="pos">${posName} 파생어</span>
+                <span class="pos">${posName}</span>
                 <div class="items">
                   ${list.map((fw) => `<button type="button" data-peek-word="${fw.id}" data-peek-from="${w.id}" data-peek-kind="family" class="vb-study-chip vb-study-chip-btn">${esc(fw.word)}</button>`).join('')}
                 </div>
@@ -839,23 +844,23 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
         ` : ''}
         ${(w.synonyms && w.synonyms.length > 0) ? `
           <div class="flex flex-wrap gap-1.5 mt-2">
-            ${w.synonyms.slice(0, 4).map((s) => `<span class="vb-study-chip vb-study-chip-quiet">유의어 · ${esc(s)}</span>`).join('')}
+            ${w.synonyms.slice(0, 4).map((s) => `<span class="vb-study-chip vb-study-chip-quiet">비슷한 말 ${esc(s)}</span>`).join('')}
           </div>
         ` : ''}
       </section>
 
       <section>
-        <h3>발음 · 철자 혼동 주의 어휘</h3>
+        <h3>헷갈리기 쉬운 단어</h3>
         ${confHits.length > 0 ? `
           <div class="vb-study-conf">
             ${confHits.map(({ wordObj: cw, reason }) => `<button type="button" data-peek-word="${cw.id}" data-peek-from="${w.id}" data-peek-kind="conf"><strong>${esc(cw.word)}<i class="vb-conf-tag">${esc(reason)}</i></strong><span>${esc(cw.meaning)}</span></button>`).join('')}
           </div>
-        ` : '<p class="vb-study-body vb-study-muted">발음이나 철자가 비슷해 시험에서 헷갈릴 만한 단어가 적습니다.</p>'}
+        ` : '<p class="vb-study-body vb-study-muted">비슷하게 생긴 단어가 없습니다.</p>'}
       </section>
 
       ${miniCloze ? `
       <section>
-        <h3>바로 확인 (Part 5 실전 빈칸)</h3>
+        <h3>빈칸으로 확인</h3>
         <div class="vb-mini-quiz">
           <p class="vb-mini-q">${esc(vbMaskSentenceCloze(w.exampleEn, w.word, w.pos, w.ipa))}</p>
           <div class="vb-mini-opts">
@@ -867,9 +872,9 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
               }
               return `<button type="button" class="${cls}" data-mini-word="${w.id}" data-mini-ans="${esc(miniCloze.answer)}" data-mini-cloze-pick="${esc(opt)}">(${['A', 'B', 'C', 'D'][idx] || idx + 1}) ${esc(opt)}</button>`;
             }).join('')}
-            <button type="button" class="vb-mini-opt dk ${pickedMini === VB_DONT_KNOW ? 'bad' : ''}" data-mini-word="${w.id}" data-mini-ans="${esc(miniCloze.answer)}" data-mini-cloze-pick="${VB_DONT_KNOW}">${VB_DONT_KNOW} (오답 · 복습 등록)</button>
+            <button type="button" class="vb-mini-opt dk ${pickedMini === VB_DONT_KNOW ? 'bad' : ''}" data-mini-word="${w.id}" data-mini-ans="${esc(miniCloze.answer)}" data-mini-cloze-pick="${VB_DONT_KNOW}">${VB_DONT_KNOW}</button>
           </div>
-          ${pickedMini ? `<p class="vb-mini-fb ${pickedMini === miniCloze.answer ? 'ok' : 'bad'}">${pickedMini === miniCloze.answer ? `정답입니다! 문맥 속 형태 '${miniCloze.answer}'까지 정확히 잡았습니다.` : (pickedMini === VB_DONT_KNOW ? `모름 선택 — 정답은 '${miniCloze.answer}'입니다. 복습 별표에 등록했습니다.` : `오답입니다. 문맥상 정답은 '${miniCloze.answer}'입니다. 복습 별표에 등록했습니다.`)}</p>` : ''}
+          ${pickedMini ? `<p class="vb-mini-fb ${pickedMini === miniCloze.answer ? 'ok' : 'bad'}">${pickedMini === miniCloze.answer ? `정답입니다.` : (pickedMini === VB_DONT_KNOW ? `정답은 ${miniCloze.answer}입니다. 복습에 넣었습니다.` : `정답은 ${miniCloze.answer}입니다. 복습에 넣었습니다.`)}</p>` : ''}
         </div>
       </section>` : ''}
 
@@ -879,7 +884,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
       </section>
       <section>
         <div class="vb-note-head"><h3>내 메모</h3><span id="study-note-saved" class="vb-note-saved" aria-live="polite">저장됨</span></div>
-        <input id="study-word-note-input" data-note-word-id="${w.id}" type="text" value="${esc(note)}" placeholder="이 단어만의 연상법이나 암기 포인트를 적어 두세요 (자동 저장)" class="vb-study-note" />
+        <input id="study-word-note-input" data-note-word-id="${w.id}" type="text" value="${esc(note)}" placeholder="기억에 도움이 되는 말을 적어 두세요" class="vb-study-note" />
       </section>
     </div>
   `;

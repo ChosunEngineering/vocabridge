@@ -39,12 +39,9 @@ function renderTodayPlan() {
   const dateLabel = `${d.getMonth() + 1}월 ${d.getDate()}일 ${['일', '월', '화', '수', '목', '금', '토'][d.getDay()]}요일`;
   return `
     <section class="vb-today" aria-labelledby="vb-today-title">
-      <div class="vb-today-head">
-        <div>
-          <p class="vb-today-date">${dateLabel}</p>
-          <h2 id="vb-today-title">오늘의 학습</h2>
-        </div>
-        <span class="vb-today-count">${plan.doneCount} / ${plan.total} 완료</span>
+      <div class="u-head">
+        <h2 id="vb-today-title" class="u-title">오늘의 학습</h2>
+        <span class="u-note">${plan.total}개 중 ${plan.doneCount}개 마침</span>
       </div>
       <ol class="vb-today-list">
         ${plan.rows.map((r) => `
@@ -66,31 +63,17 @@ function renderTodayPlan() {
 /** 사이드바 "오늘 할 일" 요약 (학생) */
 function renderTodaySidebarCard() {
   const plan = buildTodayPlan(todayPlanInput());
-  const get = (id) => plan.rows.find((r) => r.id === id);
   const exams = state.assignments.filter((a) => a.status === 'pending').length;
   const words = getFsrsDueWordIds().length;
   const gram = grammarReviewCounts(state.grammarSrs).total;
-  const allDone = plan.doneCount === plan.total;
+  const row = (label, n, attrs) => `<button type="button" ${attrs} ${n ? '' : 'disabled'}><span>${label}</span><b>${n}</b></button>`;
   return `
-    <div class="flex items-center justify-between mb-2">
-      <span class="font-extrabold text-slate-800">오늘 할 일</span>
-      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${allDone ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${plan.doneCount}/${plan.total} 완료</span>
+    <p class="vb-side-head">오늘 할 일<span>${plan.total}개 중 ${plan.doneCount}개</span></p>
+    <div class="vb-side-rows">
+      ${row('받은 시험', exams, 'data-nav-tab="inbox"')}
+      ${row('단어 복습', words, 'data-today-action="review" data-today-arg=""')}
+      ${row('문법 복습', gram, 'data-today-action="grammarReview" data-today-arg=""')}
     </div>
-    <div class="grid grid-cols-3 gap-1.5 text-center">
-      <button type="button" data-nav-tab="inbox" class="p-2 rounded-xl bg-white border border-slate-200/70 hover:border-slate-300">
-        <div class="text-sm font-extrabold ${exams ? 'text-slate-900' : 'text-slate-400'}">${exams}</div>
-        <div class="text-[10px] text-slate-500">시험</div>
-      </button>
-      <button type="button" data-today-action="review" data-today-arg="" class="p-2 rounded-xl bg-white border border-slate-200/70 hover:border-slate-300" ${words ? '' : 'disabled'}>
-        <div class="text-sm font-extrabold ${words ? 'text-indigo-600' : 'text-slate-400'}">${words}</div>
-        <div class="text-[10px] text-slate-500">단어 복습</div>
-      </button>
-      <button type="button" data-today-action="grammarReview" data-today-arg="" class="p-2 rounded-xl bg-white border border-slate-200/70 hover:border-slate-300" ${gram ? '' : 'disabled'}>
-        <div class="text-sm font-extrabold ${gram ? 'text-indigo-600' : 'text-slate-400'}">${gram}</div>
-        <div class="text-[10px] text-slate-500">문법 복습</div>
-      </button>
-    </div>
-    ${get('new') && !get('new').done ? `<p class="mt-2 text-[11px] text-slate-500">새 단어 ${esc(get('new').detail)}</p>` : ''}
   `;
 }
 
@@ -133,14 +116,6 @@ function runTodayAction(action, arg) {
 function bindTodayEvents() {
   document.querySelectorAll('[data-today-action]').forEach((btn) => {
     btn.addEventListener('click', () => runTodayAction(btn.getAttribute('data-today-action'), btn.getAttribute('data-today-arg')));
-  });
-  document.querySelectorAll('[data-stu-open-wrong]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.studentTab = 'wrong';
-      saveState();
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
   });
   document.querySelectorAll('[data-stu-weak-study]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -194,47 +169,23 @@ function vbComputeStudentWeakness() {
 
 function vbRenderStudentWeaknessCard() {
   const sum = vbComputeStudentWeakness();
-  const hasAny = sum.weakWordIds.length > 0 || sum.weakGrammarUnits.length > 0 || sum.examCount > 0;
+  // 틀린 기록이 없으면 0만 늘어놓게 되므로 아예 그리지 않는다.
+  if (!sum.topWrongWords.length && !sum.weakGrammarUnits.length && !sum.dontKnowIds.length) return '';
+  const chev = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   return `
-    <section class="vb-stu-weak" aria-labelledby="vb-stu-weak-title">
-      <div class="vb-stu-weak-head">
-        <div>
-          <h2 id="vb-stu-weak-title">내 약점 · 오답 요약</h2>
-          <p>${esc(sum.advice)}</p>
-        </div>
-        ${sum.examCount > 0 && sum.recentAvg !== null ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">최근 평균 ${sum.recentAvg}점 (${sum.examCount}회)</span>` : ''}
+    <section class="u-card u-stack" aria-labelledby="vb-stu-weak-title">
+      <div>
+        <h2 id="vb-stu-weak-title" class="u-sub">자주 틀리는 것</h2>
+        ${sum.recentAvg !== null ? `<p class="u-note">최근 시험 평균 ${sum.recentAvg}점</p>` : ''}
       </div>
-      <div class="vb-stu-kpis">
-        <div class="vb-stu-kpi"><span>집중 보완 단어</span><b>${sum.weakWordIds.length}개</b><small>오답 · 별표 · 반복 망각</small></div>
-        <div class="vb-stu-kpi"><span>모름 선택 단어</span><b>${sum.dontKnowIds.length}개</b><small>${sum.totalWrong ? `오답 중 ${sum.dkRatioPct}%` : '기본 뜻 우선 암기'}</small></div>
-        <div class="vb-stu-kpi"><span>자꾸 잊는 단어</span><b>${sum.leechIds.length}개</b><small>3회 이상 재학습</small></div>
-        <div class="vb-stu-kpi"><span>취약 문법 단원</span><b>${sum.weakGrammarUnits.length}개</b><small>${sum.weakGrammarUnits[0] ? esc(sum.weakGrammarUnits[0].title) : '연습 후 자동 진단'}</small></div>
+      <div class="u-list">
+        ${sum.topWrongWords.slice(0, 5).map((x) => `<button type="button" data-open-study="${x.wordObj.id}"><span class="grow"><b class="u-sub">${esc(x.wordObj.word)}</b><span class="u-text">${x.wrong}번 틀림${x.dk ? `, 그중 ${x.dk}번은 모름` : ''}</span></span>${chev}</button>`).join('')}
+        ${sum.weakGrammarUnits.map((u) => `<button type="button" data-today-action="grammar" data-today-arg="${esc(u.unitId)}"><span class="grow"><b class="u-sub">${esc(u.title)}</b><span class="u-text">문법, 정답률 ${u.pct}%</span></span>${chev}</button>`).join('')}
       </div>
-      ${sum.topWrongWords.length ? `
-        <div>
-          <p class="text-[11px] font-bold text-slate-500 mb-1.5">자주 틀린 단어 (누르면 학습 카드로 이동)</p>
-          <div class="vb-stu-tags">
-            ${sum.topWrongWords.slice(0, 8).map((x) => `<button type="button" class="vb-stu-tag" data-open-study="${x.wordObj.id}"><span>${esc(x.wordObj.word)}</span><i>×${x.wrong}</i>${x.dk ? `<em>모름 ${x.dk}</em>` : ''}</button>`).join('')}
-          </div>
-        </div>
-      ` : ''}
-      ${sum.weakGrammarUnits.length ? `
-        <div>
-          <p class="text-[11px] font-bold text-slate-500 mb-1.5">취약 문법 유형 (누르면 집중 연습)</p>
-          <div class="vb-stu-tags">
-            ${sum.weakGrammarUnits.map((u) => `<button type="button" class="vb-stu-tag" data-today-action="grammar" data-today-arg="${esc(u.unitId)}"><span>${esc(u.code.replace('UNIT ', 'U'))} ${esc(u.title)}</span><i>정답률 ${u.pct}%</i></button>`).join('')}
-          </div>
-        </div>
-      ` : ''}
-      ${hasAny ? `
-        <div class="vb-stu-actions">
-          ${sum.weakWordIds.length ? `<button type="button" class="vb-stu-btn pri" data-stu-weak-study="all">약점 단어 ${sum.weakWordIds.length}개 카드 복습</button>` : ''}
-          ${sum.dontKnowIds.length ? `<button type="button" class="vb-stu-btn" data-stu-weak-study="dk">'모름' 단어 ${sum.dontKnowIds.length}개 먼저 학습</button>` : ''}
-          ${sum.weakWordIds.length ? `<button id="btn-weak-part5-quiz" type="button" class="vb-stu-btn">약점 단어로 Part 5 미니 테스트</button>` : ''}
-          <button type="button" class="vb-stu-btn" data-stu-open-wrong="1">오답 복습 전체 보기</button>
-          ${sum.weakGrammarUnits[0] ? `<button type="button" class="vb-stu-btn" data-today-action="grammar" data-today-arg="${esc(sum.weakGrammarUnits[0].unitId)}">취약 문법 단원 연습</button>` : ''}
-        </div>
-      ` : ''}
+      <div class="u-btns fill">
+        ${sum.weakWordIds.length ? `<button type="button" class="u-btn" data-stu-weak-study="all">${sum.weakWordIds.length}개 카드로 보기</button>` : ''}
+        ${sum.weakWordIds.length ? '<button id="btn-weak-part5-quiz" type="button" class="u-btn">빈칸 문제로 풀기</button>' : ''}
+      </div>
     </section>
   `;
 }
@@ -244,45 +195,26 @@ function vbRenderStudentSelfQuizCard() {
   const curScope = state.selfQuizScope || 'weak';
   const curSize = Number(state.selfQuizSize) || 10;
   const curMode = state.selfQuizMode || 'collocation';
+  const opt = (v, cur, label) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(label)}</option>`;
   return `
-    <details class="vb-self-want"><summary>시험으로 확인하고 싶을 때</summary>
-    <section class="vb-self-quiz" aria-labelledby="vb-self-quiz-title">
-      <div class="vb-self-quiz-head">
-        <div>
-          <h2 id="vb-self-quiz-title">자율 토익 Part 5 어휘 실전 연습</h2>
-          <p>선생님 시험이 없어도 원하는 범위로 4지선다 + '모름' 실전 문제를 바로 풀고 복습 일정에 반영합니다.</p>
-        </div>
+    <details class="u-card u-fold">
+      <summary>혼자 시험 보기<span>원할 때만</span></summary>
+      <div class="u-stack">
+        <div><label class="u-label" for="vb-self-quiz-scope">어떤 단어로</label>
+          <select id="vb-self-quiz-scope" class="u-input">
+            ${opt('weak', curScope, '틀린 단어 먼저')}${opt('today', curScope, '오늘 복습할 단어')}${opt('all', curScope, '전체 단어')}
+            ${cats.map((c) => opt(`cat:${c}`, curScope, c)).join('')}
+          </select></div>
+        <div><label class="u-label" for="vb-self-quiz-mode">문제 종류</label>
+          <select id="vb-self-quiz-mode" class="u-input">
+            ${opt('collocation', curMode, '예문 빈칸')}${opt('meaning', curMode, '뜻 고르기')}
+          </select></div>
+        <div><label class="u-label" for="vb-self-quiz-size">문항 수</label>
+          <select id="vb-self-quiz-size" class="u-input">
+            ${opt(10, curSize, '10문항, 5분')}${opt(20, curSize, '20문항, 9분')}${opt(30, curSize, '30문항, 12분')}
+          </select></div>
+        <button id="btn-start-self-vocab-quiz" type="button" class="u-btn main big">시작</button>
       </div>
-      <div class="vb-self-controls">
-        <div class="vb-self-field">
-          <label for="vb-self-quiz-scope">출제 범위</label>
-          <select id="vb-self-quiz-scope">
-            <option value="weak" ${curScope === 'weak' ? 'selected' : ''}>약점 · 오답 · 모름 단어 우선</option>
-            <option value="today" ${curScope === 'today' ? 'selected' : ''}>오늘 복습 · 최근 학습 단어</option>
-            <option value="all" ${curScope === 'all' ? 'selected' : ''}>전체 토익 빈출 무작위</option>
-            ${cats.map((c) => `<option value="cat:${esc(c)}" ${curScope === `cat:${c}` ? 'selected' : ''}>주제 · ${esc(c)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="vb-self-field">
-          <label for="vb-self-quiz-mode">문제 형식</label>
-          <select id="vb-self-quiz-mode">
-            <option value="collocation" ${curMode === 'collocation' ? 'selected' : ''}>토익 Part 5 예문 빈칸 4지선다 (권장)</option>
-            <option value="meaning" ${curMode === 'meaning' ? 'selected' : ''}>품사별 뜻 고르기 4지선다</option>
-          </select>
-        </div>
-        <div class="vb-self-field">
-          <label for="vb-self-quiz-size">문항 수 · 제한 시간</label>
-          <select id="vb-self-quiz-size">
-            <option value="10" ${curSize === 10 ? 'selected' : ''}>10문항 · 5분 (빠른 점검)</option>
-            <option value="20" ${curSize === 20 ? 'selected' : ''}>20문항 · 9분 (실전 하프)</option>
-            <option value="30" ${curSize === 30 ? 'selected' : ''}>30문항 · 12분 (Part 5 한 세트)</option>
-          </select>
-        </div>
-      </div>
-      <div class="vb-stu-actions">
-        <button id="btn-start-self-vocab-quiz" type="button" class="vb-stu-btn pri">Part 5 실전 연습 시작</button>
-      </div>
-    </section>
     </details>
   `;
 }

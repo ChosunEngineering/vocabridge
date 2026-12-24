@@ -2,9 +2,9 @@
 .vb-oauth-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
 @media (min-width: 640px) { .vb-oauth-grid { grid-template-columns: 1fr 1fr; } }
 .vb-oauth-btn {
-  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
-  width: 100%; min-height: 46px; padding: 0 16px; border-radius: 12px;
-  font-size: 14px; font-weight: 700; letter-spacing: -0.01em; line-height: 1;
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; min-height: 44px; padding: 0 16px; border-radius: 12px;
+  font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1;
   cursor: pointer; transition: transform .12s ease, box-shadow .15s ease, filter .15s ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -22,21 +22,21 @@
   animation: vb-oauth-spin .7s linear infinite;
 }
 @keyframes vb-oauth-spin { to { transform: rotate(360deg); } }
-.vb-oauth-note { font-size: 11px; color: #64748b; text-align: center; line-height: 1.5; }
+.vb-oauth-note { font-size: 13px; color: #5F6672; text-align: center; line-height: 1.5; }
 html.dark .vb-oauth-google, .dark .vb-oauth-google { background: #131314; color: #e3e3e3; border-color: #8e918f; }
 html.dark .vb-oauth-note, .dark .vb-oauth-note { color: #94a3b8; }
 @media (prefers-reduced-motion: reduce) { .vb-oauth-btn { transition: none; } .vb-oauth-btn[aria-busy="true"] .vb-oauth-label::after { animation: none; } }
 
 /* v10.3: 로그인된 상태 카드 (로그인 버튼·이메일 입력 대신 표시) */
-.vb-account-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 1px solid #e4e7ec; background: #fff; }
+.vb-account-card { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 16px; border: 1px solid #E4E6EA; background: #fff; }
 .vb-account-card[hidden] { display: none; }
-.vb-account-avatar { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: #17191e; color: #fff; }
+.vb-account-avatar { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 600; font-size: 15px; background: #17191e; color: #fff; }
 .vb-account-card[data-p="kakao"] .vb-account-avatar { background: #FEE500; color: #191919; }
 .vb-account-card[data-p="google"] .vb-account-avatar { background: #e8f0fe; color: #1a56db; }
-.vb-account-name { font-size: 14px; font-weight: 800; color: #17191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vb-account-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
-.vb-account-logout { margin-left: auto; flex: none; min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #e4e7ec; background: #fff; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
-.vb-account-logout:hover { background: #f8fafc; color: #0f172a; }
+.vb-account-name { font-size: 15px; font-weight: 600; color: #17191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vb-account-sub { font-size: 13px; color: #5F6672; margin-top: 2px; }
+.vb-account-logout { margin-left: auto; flex: none; min-height: 36px; padding: 0 16px; border-radius: 12px; border: 1px solid #E4E6EA; background: #fff; font-size: 13px; font-weight: 600; color: #3E434D; cursor: pointer; }
+.vb-account-logout:hover { background: #F0F1F3; color: #17191E; }
 .vb-account-logout:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
 html.dark .vb-account-card, .dark .vb-account-card { background: #171a20; border-color: #2a2f38; }
 html.dark .vb-account-name, .dark .vb-account-name { color: #f2f4f7; }
@@ -45,10 +45,10 @@ html.dark .vb-account-logout, .dark .vb-account-logout { background: #1f232b; bo
 
 /* v10.3: 손가락 터치 영역 보강 (휴대폰·태블릿) */
 @media (pointer: coarse) {
-  #btn-open-guide-modal, #btn-toggle-dark, #btn-toggle-font, #btn-toggle-sidebar, #btn-open-peer-modal { min-width: 40px; min-height: 40px; }
-  #btn-open-sync-modal { min-height: 36px; }
-  .vb-link { padding-top: 10px; padding-bottom: 10px; margin-top: -10px; margin-bottom: -10px; }
-  [data-speak-word] { min-width: 32px; min-height: 32px; }
+  #btn-open-guide-modal, #btn-toggle-dark, #btn-toggle-font, #btn-toggle-sidebar, #btn-open-peer-modal { min-width: 44px; min-height: 44px; }
+  #btn-open-sync-modal { min-height: 44px; }
+  .vb-link { padding-top: 12px; padding-bottom: 12px; margin-top: -12px; margin-bottom: -12px; }
+  [data-speak-word] { min-width: 32px; min-height: 44px; }
 }
 :where(a[href], summary, [role="button"]):focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
 
@@ -59,19 +59,19 @@ html.dark .vb-account-logout, .dark .vb-account-logout { background: #1f232b; bo
 /* v11.1: 인앱 브라우저(카카오톡·네이버·인스타 등) Google 로그인 차단 안내 배너 */
 .vb-inapp-banner {
   display: flex; flex-direction: column; gap: 8px;
-  padding: 12px 14px; border-radius: 14px;
-  background: #F3F6FC; border: 1px solid #C9D6F5; color: #17191E;
-  font-size: 12.5px; line-height: 1.55; word-break: keep-all;
+  padding: 12px 16px; border-radius: 12px;
+  background: #E9EEFB; border: 1px solid #C9D6F5; color: #17191E;
+  font-size: 13px; line-height: 1.5; word-break: keep-all;
 }
 .vb-inapp-banner[hidden] { display: none !important; }
-.vb-inapp-banner b { color: #3258C4; font-weight: 800; }
-.vb-inapp-banner-title { font-size: 13px; font-weight: 800; color: #17191E; }
+.vb-inapp-banner b { color: #3258C4; font-weight: 600; }
+.vb-inapp-banner-title { font-size: 13px; font-weight: 600; color: #17191E; }
 .vb-inapp-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 2px; }
 .vb-inapp-copy-btn {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 34px; padding: 0 12px; border-radius: 9px;
+  min-height: 44px; padding: 0 12px; border-radius: 8px;
   background: #3258C4; color: #fff; border: 1px solid #3258C4;
-  font-size: 12px; font-weight: 700; cursor: pointer;
+  font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .vb-inapp-copy-btn:hover { filter: brightness(0.95); }
 .vb-inapp-copy-btn:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }

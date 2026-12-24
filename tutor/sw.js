@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vocabridge-tutor-v11-8-3-2';
+const CACHE_NAME = 'vocabridge-tutor-v11-8-4';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './data/toeic-pdf-pack.json', './data/corpus-tiers.json', './data/grammar-wordbook-pack.json', './data/toeic-122p-pack.json'];
 
 self.addEventListener('install', (event) => {
@@ -8,10 +8,11 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
+// 음성 파일(vb-audio-*)과 발음 채점기(vb-pron-*) 저장분, 다른 앱의 저장분은 지우지 않는다.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('vocabridge-tutor-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();

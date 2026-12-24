@@ -606,12 +606,13 @@ function vbUseStart(all, unit) {
   const set = all.filter((b) => pick.has(b));
   if (!set.length) { showToast('네 단계 학습을 마친 단어부터 연습할 수 있습니다.', 'info'); return; }
   vbWord.use = { tasks: vbUseTasks(ix, set), i: 0, value: '', checked: false, heard: null, peek: false, listening: false, tips: null, wrote: [], unit };
+  vbVoiceReady(vbWord.use.tasks.map((t) => t.text));
   vbWordGo('use');
 }
 
 function vbUseMove(to) {
   vbUseStopListening();
-  Object.assign(vbWord.use, { i: Math.max(0, to), value: '', checked: false, heard: null, peek: false, tips: null });
+  Object.assign(vbWord.use, { i: Math.max(0, to), value: '', checked: false, heard: null, pron: null, peek: false, tips: null });
   render();
 }
 
@@ -625,9 +626,24 @@ function vbUseStopListening() {
 
 /** 마이크로 듣고 u.heard(낱말별 일치)·u.said(들린 말)에 남긴다. 후보 가운데 가장 가까운 것을 고른다. */
 function vbListenFor(u, mode, target) {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR || u.listening) return;
+  if (u.listening) { if (u.recog && u.recog.result) u.recog.stop(); return; }
   if (typeof stopAllActiveMedia === 'function') stopAllActiveMedia();
+  // 발음 채점기를 받아 둔 기기에서는 소리로 채점한다 (pron-ui.mjs)
+  const same = (rec) => vbWord[mode] === u && u.recog === rec;
+  const rec = vbPronTry(target, (step) => { if (same(rec)) { u.listening = step; if (vbWord.mode === mode) render(); } });
+  if (rec) {
+    Object.assign(u, { recog: rec, listening: 'open', heard: null, pron: null, said: '' });
+    render();
+    rec.result.then((pron) => {
+      if (!same(rec)) return;
+      Object.assign(u, { recog: null, listening: false });
+      if (pron) Object.assign(u, { pron, heard: vbHeardWords(target, pron.words.filter((x) => pron.unsure || (!pron.off && x.score >= 60)).map((x) => x.text).join(' ')) });
+      if (vbWord.mode === mode) render();
+    });
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
   const recog = new SR();
   recog.lang = 'en-US';
   recog.interimResults = false;
@@ -646,9 +662,13 @@ function vbListenFor(u, mode, target) {
   u.recog = recog;
   u.listening = true;
   u.heard = null;
+  u.pron = null;
   try { recog.start(); } catch (err) { u.recog = null; u.listening = false; }
   render();
 }
+
+const vbCanHear = () => vbPronReady() || Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+const vbMicLabel = (step) => (step === 'judge' ? '채점하는 중' : step === 'open' ? '준비하는 중' : '듣는 중');
 
 function vbUseListen() {
   const u = vbWord.use;
@@ -684,7 +704,7 @@ function vbRenderUse(ix, learned) {
       ${u.wrote.length ? `<div class="vb-wh-head"><h3>작성한 문장</h3></div><ul class="vb-wh-again">${u.wrote.map((x) => `<li><button type="button" data-speak-word="${esc(x.text)}" data-speak-lang="en-US"><b>${esc(x.text)}</b></button></li>`).join('')}</ul>` : ''}</div>`;
   }
   const t = u.tasks[u.i];
-  const canHear = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const canHear = vbCanHear();
   const right = t.kind === 'blank' && vbNetKey(u.value) === vbNetKey(t.answer);
   const title = { blank: '빈칸에 알맞은 말을 쓰세요.', say: u.heard || u.peek ? '듣고 따라 말하세요.' : '뜻을 보고 영어로 말하세요.', write: '이 표현으로 문장을 쓰세요.' }[t.kind];
   const listen = (x) => `<button type="button" class="vb-use-listen" data-speak-word="${esc(x)}" data-speak-lang="en-US" aria-label="${esc(x)} 듣기"><i data-lucide="volume-2" class="w-5 h-5"></i><span>발음 듣기</span></button>`;
@@ -700,10 +720,10 @@ function vbRenderUse(ix, learned) {
     // 영어를 보고 읽으면 소리만 남고 뜻이 안 남는다. 뜻을 먼저 보여 주고, 막힐 때만 영어를 연다.
     const hidden = !u.heard && !u.peek;
     body = hidden ? `<p class="vb-use-line">${esc(t.mean)}</p><p class="vb-use-mean">${esc(t.text.split(' ').map((x) => (x.length > 3 ? vbBlankOf(x) : '__')).join(' '))}</p><button type="button" class="vb-use-listen" data-wh="usepeek" data-speak-word="${esc(t.text)}" data-speak-lang="en-US"><i data-lucide="volume-2" class="w-5 h-5"></i><span>발음 먼저 듣기</span></button>` : `<p class="vb-use-line">${u.heard ? u.heard.map((x) => `<span class="${x.hit ? 'ok' : 'plain'}">${esc(x.text)}</span>`).join(' ') : esc(t.text)}</p><p class="vb-use-mean">${esc(t.mean)}</p>${listen(t.text)}
-      ${u.heard ? `<p class="vb-use-fb">${u.heard.every((x) => x.hit) ? '정확하게 인식되었습니다.' : `인식된 말: ${esc(u.said)}`}</p>` : ''}
+      ${u.pron ? vbPronBrief(u.pron) : u.heard ? `<p class="vb-use-fb">${u.heard.every((x) => x.hit) ? '정확하게 인식되었습니다.' : `인식된 말: ${esc(u.said)}`}</p>` : ''}
       ${u.peek && !u.heard ? '<button type="button" class="vb-use-listen" data-wh="usehide"><span>영어 가리기</span></button>' : ''}`;
     body += `${canHear ? '' : '<p class="vb-wh-about">이 브라우저는 음성 인식을 지원하지 않습니다. 듣고 따라 말한 뒤 다음으로 넘어가세요.</p>'}`;
-    main = canHear ? `<button type="button" class="${u.heard ? 'vb-wh-second' : 'vb-wh-main'}" data-wh="uselisten" ${u.listening ? 'disabled' : ''}>${u.listening ? '듣는 중' : u.heard ? '다시 말하기' : '말하기'}</button>` : '';
+    main = canHear ? `<button type="button" class="${u.heard ? 'vb-wh-second' : 'vb-wh-main'}" data-wh="uselisten" ${u.listening && u.listening !== 'listen' ? 'disabled' : ''}>${u.listening ? vbMicLabel(u.listening) : u.heard ? '다시 말하기' : '말하기'}</button>` : '';
   } else {
     body = `<p class="vb-use-line">${esc(t.word.word)}</p><p class="vb-use-mean">${esc(t.mean)}</p>${vbNetKey(t.hint) !== vbNetKey(t.word.word) ? `<p class="vb-wh-about">활용할 표현: <b>${esc(t.hint)}</b></p>` : ''}
       <textarea id="vb-use-in" rows="3" autocomplete="off" aria-label="문장 쓰기" placeholder="영어 문장 입력">${esc(u.value)}</textarea>

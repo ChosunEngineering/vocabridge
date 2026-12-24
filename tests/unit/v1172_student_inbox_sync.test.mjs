@@ -385,11 +385,11 @@ test('v11.7.2: 받은 시험 상태 칩 클릭 이벤트가 state.inboxFilter를
 // 5. 버전 · 문서 일관성
 // ---------------------------------------------------------------------------
 test('v11.7.2: 버전·서비스워커·문서가 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.3');
+  assert.equal(pkg.version, '11.8.4');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v1172_student_inbox_sync.test.mjs'));
-  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3-2';"));
-  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-3-2';"));
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.3</footer>'));
-  assert.ok(readme.startsWith('# VocaBridge v11.8.3'));
+  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-4';"));
+  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-4';"));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.4</footer>'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.4'));
   assert.ok(gemini.includes('v11.8.3'));
 });

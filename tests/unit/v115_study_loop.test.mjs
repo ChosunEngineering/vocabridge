@@ -108,7 +108,7 @@ test('학습 카드: 휴대폰에서 카드가 화면에 맞고, 평가 버튼�
 test('학습 카드: 방금 고른 평가의 다음 복습 간격을 조용히 보여 준다', () => {
   for (const [name, html] of [['student', studentHtml], ['tutor', tutorHtml]]) {
     assert.ok(html.includes('state.lastRating = {'), `${name}: 직전 평가 기록 없음`);
-    assert.ok(html.includes('직전 평가 · <b>'), `${name}: 직전 평가 안내 문구 없음`);
+    assert.ok(html.includes('<b>${esc(state.lastRating.word)}</b>'), `${name}: 직전 평가 안내 문구 없음`);
   }
 });
 
@@ -120,19 +120,19 @@ test('학습 모드 탭: 선택한 모드가 가로 스크롤 밖이어도 보�
 });
 
 // ---------------------------------------------------------------- 접근성
-test('상단 아이콘 버튼: 이름과 상태를 읽어 주고, 터치 영역이 40px 이상이다', () => {
+test('상단 아이콘 버튼: 이름과 상태를 읽어 주고, 터치 영역이 44px 이상이다', () => {
   for (const [name, html] of [['student', studentHtml], ['tutor', tutorHtml]]) {
     assert.ok(html.includes('id="btn-toggle-dark" type="button" title="야간 다크 모드" aria-label="야간 다크 모드" aria-pressed="false"'), `${name}: 다크 모드 버튼 이름 없음`);
     assert.ok(html.includes("darkBtn.setAttribute('aria-pressed'"), `${name}: 다크 모드 상태 미갱신`);
-    assert.ok(html.includes('#btn-open-guide-modal, #btn-toggle-dark, #btn-toggle-font, #btn-toggle-sidebar, #btn-open-peer-modal { min-width: 40px; min-height: 40px; }'), `${name}: 터치 영역 미보강`);
+    assert.ok(html.includes('#btn-open-guide-modal, #btn-toggle-dark, #btn-toggle-font, #btn-toggle-sidebar, #btn-open-peer-modal { min-width: 44px; min-height: 44px; }'), `${name}: 터치 영역 미보강`);
   }
 });
 
 // ---------------------------------------------------------------- 학습 화면(쉐도잉)
-test('발음 쉐도잉: 3단계 안내와 이전/다음 단어 이동이 있다', () => {
+test('발음 연습: 소리별 안내와 이전/다음 단어 이동이 있다', () => {
   for (const [name, html] of [['student', studentHtml], ['tutor', tutorHtml]]) {
-    assert.ok(html.includes('vb-shadow-guide'), `${name}: 쉐도잉 안내 없음`);
-    assert.ok(html.includes('data-speak-lang="en-AU"'), `${name}: 호주식 발음 없음`);
+    assert.ok(html.includes('vb-pn-guide'), `${name}: 발음 안내 없음`);
+    assert.ok(html.includes("'en-AU')"), `${name}: 호주식 발음 없음`);
   }
 });
 
@@ -183,10 +183,8 @@ test('어휘 데이터: 두 표제어가 한 칸에 붙어 있는 행이 없다'
   assert.deepEqual(left, []);
 });
 
-test('오답 동선: 취약 카드에서 오답 복습 화면으로 바로 갈 수 있다', () => {
-  assert.ok(studentHtml.includes('data-stu-open-wrong="1"'), '오답 복습 열기 버튼 없음');
-  assert.ok(studentHtml.includes("document.querySelectorAll('[data-stu-open-wrong]')"), '오답 복습 이동 처리 없음');
-  assert.ok(studentHtml.includes("state.studentTab = 'wrong';"));
+test('오답 동선: 받은 시험 화면 맨 위에서 오답 복습 화면으로 바로 갈 수 있다', () => {
+  assert.ok(studentHtml.includes('data-nav-tab="${id}"') || studentHtml.includes('data-nav-tab="wrong"'), '오답 복습 전환 단추 없음');
 });
 
 test('학습 카드: 휴대폰에서 검색창은 접혀 있고 아이콘으로 연다', () => {
