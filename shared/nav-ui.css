@@ -48,7 +48,7 @@ html.vb-layer-open, html.vb-layer-open body{overflow:hidden}
 
 /* 뒤로가기 안내창 */
 .vb-exit{align-items:flex-end}
-.vb-exit-card{border-radius:22px 22px 0 0;padding:22px 20px calc(16px + env(safe-area-inset-bottom))}
+.vb-exit-card{border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
 .vb-exit-card h2{font-size:20px;font-weight:900;letter-spacing:-.03em}
 .vb-exit-card > p{margin-top:6px;font-size:13.5px;line-height:1.55;color:#6F7581}
 .vb-exit-card > p.warn{color:#C23D32;font-weight:700}

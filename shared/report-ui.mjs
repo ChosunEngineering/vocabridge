@@ -278,7 +278,7 @@ function renderReportTiles(scopeResults, scopeAssign) {
   const ga = avgScore(gram);
   return `
     <section class="vb-rp-tiles">
-      ${tile('보낸 시험', `${scopeAssign.length}`, pending ? `응시 대기 ${pending}` : '모두 응시함')}
+      ${tile('보낸 시험', `${scopeAssign.length}`, pending ? `응시 대기 ${pending}` : (scopeAssign.length ? '모두 응시함' : '아직 없음'))}
       ${tile('제출된 결과', `${scopeResults.length}`, scopeResults[0] ? `최근 ${esc(String(scopeResults[0].submittedAt || '').slice(5, 16))}` : '아직 없음')}
       ${tile('단어 시험 평균', va == null ? '-' : `${va}점`, `${vocab.length}회`)}
       ${tile('문법 시험 평균', ga == null ? '-' : `${ga}점`, `${gram.length}회`)}

@@ -19,6 +19,14 @@ export function planDayKey(nowMs = Date.now()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** 서버 시각(UTC ISO)을 기기 시간대의 'YYYY-MM-DD HH:mm' 으로 바꾼다. */
+export function vbLocalStamp(iso) {
+  const raw = String(iso || '');
+  const d = new Date(raw);
+  if (!raw || Number.isNaN(d.getTime())) return raw.slice(0, 16).replace('T', ' ');
+  return `${planDayKey(d.getTime())} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 export function normalizeDailyLog(log, nowMs = Date.now()) {
   const day = planDayKey(nowMs);
   const l = log && typeof log === 'object' && log.day === day ? log : {};

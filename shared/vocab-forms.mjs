@@ -305,6 +305,20 @@ export function vbSynonymHeads(list) {
 }
 
 // 두 단어가 같은 빈칸에 둘 다 맞을 수 있는지 (동의어 · 뜻 겹침)
+/**
+ * 스펠링 문제로 낼 수 있는 표제어인지. '+ 사람', 'A : B' 같은 표기나 두 표현이 한 칸에 붙은 항목
+ * (retain customers retain information)은 학생이 그대로 입력할 수 없으므로 뜻 고르기로 바꿔 낸다.
+ */
+export function vbIsSpellable(word) {
+  const w = String(word || '').trim();
+  if (!/^[A-Za-z][A-Za-z'’.\- ]*$/.test(w)) return false;
+  const tokens = w.split(/\s+/);
+  if (tokens.length > 5 || tokens.some((t) => t === 'A' || t === 'B')) return false; // provide A with B
+  const first = tokens[0].toLowerCase();
+  // as soon as possible 처럼 짧은 기능어가 반복되는 정상 표현은 남기고, 내용어가 반복되면 붙은 항목으로 본다.
+  return !(tokens.length >= 4 && first.length >= 4 && tokens.some((t, i) => i > 0 && t.toLowerCase() === first));
+}
+
 export function vbInterchangeable(a, b) {
   if (!a || !b) return false;
   const aw = String(a.word || '').toLowerCase();

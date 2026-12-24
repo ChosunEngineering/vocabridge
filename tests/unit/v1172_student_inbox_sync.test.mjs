@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { vbLocalStamp } from '../../shared/study-plan.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '../..');
@@ -103,7 +104,7 @@ function makePullHarness({ state, fetch, isCloudAuthenticated = () => true, navi
   const factory = new Function(
     'state', 'readSharedBus', 'decodeTestCode', 'isCloudAuthenticated', 'navigator', 'getAuthHeaders', 'fetch',
     'setSyncState', 'nowLabel', 'showToast', 'saveState', 'render', 'sanitizeLearningReport',
-    'setTimeout', 'clearTimeout',
+    'setTimeout', 'clearTimeout', 'vbLocalStamp',
     `let syncLoading = false;
      let lastImmediateSyncAt = 0;
      let immediateSyncTimer = null;
@@ -131,7 +132,8 @@ function makePullHarness({ state, fetch, isCloudAuthenticated = () => true, navi
     () => { calls.renders += 1; },
     (r) => r,
     (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
-    () => {}
+    () => {},
+    vbLocalStamp
   );
   return { api, calls };
 }
@@ -158,7 +160,7 @@ test('v11.7.2 실행: vbApplyCloudAssignments — created_at.desc 서버 배열�
   const out = api.vbApplyCloudAssignments([], rows, { activeStudentName: '한주', resolveWordIds: () => ['w1'] });
   assert.equal(out.changed, true);
   assert.deepEqual(out.assignments.map(a => a.id), ['cloud-r3', 'cloud-r1', 'cloud-r2'], '미응시 최신순 → 완료');
-  assert.equal(out.assignments[0].createdAt, '2026-12-21 07:10');
+  assert.equal(out.assignments[0].createdAt, vbLocalStamp('2026-12-21T07:10:00+00:00'));
   assert.equal(out.assignments[0].title, '최신 시험');
   assert.equal(out.assignments[2].status, 'completed', 'submitted → completed 매핑');
 
@@ -221,7 +223,7 @@ test('v11.7.2 실행: pullAutoSync — 첫 로딩 중 syncLoading=true·로딩 �
   assert.equal(api.getSyncLoading(), true);
   assert.equal(calls.renders >= 1, true, '첫 로딩 시작 시 로딩 표시 렌더');
   assert.equal(calls.fetches.length, 1);
-  assert.ok(calls.fetches[0].url.includes('/rest/v1/assignments?select=*&order=created_at.desc&limit=25'));
+  assert.ok(calls.fetches[0].url.includes('/rest/v1/assignments?select=*&order=created_at.desc&limit=100'));
   // 로딩 중 중복 호출은 무시
   await api.pullAutoSync(true);
   assert.equal(calls.fetches.length, 1);
@@ -287,7 +289,7 @@ function buildInboxRenderer(syncLoadingValue, currentSyncState = '동기화 완�
   const factory = new Function(
     'state', 'esc', 'loadExamDraft', 'formatTime', 'assignmentSizeLabel', 'MODE_LABELS', 'assignmentFirstUnit',
     'renderTodayPlan', 'vbRenderStudentWeaknessCard', 'vbRenderStudentSelfQuizCard',
-    'vbSortAssignments', 'vbAssignmentStatusKey', 'syncLoading', 'currentSyncState', 'navigator',
+    'vbSortAssignments', 'vbAssignmentStatusKey', 'syncLoading', 'currentSyncState', 'navigator', 'formatDueBadge',
     `${badgeSrc}\n${inboxSrc}\nreturn { renderStudentInbox, vbStudentInboxSyncBadge };`
   );
   const render = (statePatch = {}) => {
@@ -307,7 +309,8 @@ function buildInboxRenderer(syncLoadingValue, currentSyncState = '동기화 완�
       api.vbAssignmentStatusKey,
       syncLoadingValue,
       currentSyncState,
-      { onLine: true }
+      { onLine: true },
+      () => ''
     );
     return renderStudentInbox();
   };
@@ -382,11 +385,11 @@ test('v11.7.2: 받은 시험 상태 칩 클릭 이벤트가 state.inboxFilter를
 // 5. 버전 · 문서 일관성
 // ---------------------------------------------------------------------------
 test('v11.7.2: 버전·서비스워커·문서가 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.2');
+  assert.equal(pkg.version, '11.8.3');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v1172_student_inbox_sync.test.mjs'));
-  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-2';"));
-  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-2';"));
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.2</footer>'));
-  assert.ok(readme.startsWith('# VocaBridge v11.8.2'));
-  assert.ok(gemini.includes('v11.8.2'));
+  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3';"));
+  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-3';"));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.3</footer>'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.3'));
+  assert.ok(gemini.includes('v11.8.3'));
 });

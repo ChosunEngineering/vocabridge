@@ -1681,7 +1681,7 @@ function openGrammarAssignModal(unitIds, opts = {}) {
   const preset = new Set((unitIds || []).filter((id) => GRAMMAR_UNIT_MAP[id]));
   const presetKeys = Array.isArray(opts.keys) ? opts.keys.filter((k) => getGrammarItem(k)) : [];
   const students = Array.isArray(state.students) ? state.students : [];
-  const due = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  const due = planDayKey(Date.now() + 3 * 86400000);
   const wrap = document.createElement('div');
   wrap.id = 'vb-g-assign';
   wrap.className = 'vb-g-modal';
