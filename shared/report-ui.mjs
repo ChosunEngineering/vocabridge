@@ -183,10 +183,10 @@ export function diagnoseWrongBehavior(results) {
   } else if (totalWrong > 0) {
     if (unlearnedPct >= 50) {
       headline = `기본 뜻 미암기 비중 높음 (오답 중 '모름·미응답' ${unlearnedPct}% vs 함정 오선택 ${trapPct}%)`;
-      prescription = '모르는 단어를 억지로 찍지 않고 정직하게 표시하고 있습니다. 예문 빈칸보다 먼저 [모름 단어만 보강 시험]으로 기본 뜻부터 10~15개씩 끊어 외우게 지도하세요.';
+      prescription = '모르는 단어를 짐작하지 않고 표시하고 있습니다. 예문 빈칸보다 먼저 [모름 단어만 보강 시험]으로 기본 뜻부터 10~15개씩 끊어 외우게 지도하세요.';
     } else {
       headline = `유사 보기 · 품사 함정 혼동 비중 높음 (함정 오선택 ${trapPct}% vs '모름' ${unlearnedPct}%)`;
-      prescription = '단어의 대략적인 인상은 알지만 비슷한 철자·품사 파생어·짝꿍 전치사 함정에서 자주 틀립니다. 단어 학습창의 품사별 파생어 대조표와 [Part 5 예문 빈칸] 재시험이 효과적입니다.';
+      prescription = '단어의 대략적인 인상은 알지만 비슷한 철자·품사 파생어·함께 쓰는 전치사 함정에서 자주 틀립니다. 단어 학습창의 품사별 파생어 대조표와 [Part 5 예문 빈칸] 재시험이 효과적입니다.';
     }
   }
 
@@ -407,7 +407,7 @@ function renderVocabErrorCard(scopeResults) {
       </div>
       ${m.totalWrong ? `<div class="vb-rp-split">
         ${bar('철자 · 형태 혼동', m.orthoPct, '스펠링 문제에서 1~2글자 차이')}
-        ${bar('문맥 · 전치사 결합', m.contextPct, '예문 빈칸 · 짝꿍 표현 문제')}
+        ${bar('문맥 · 전치사 결합', m.contextPct, '예문 빈칸 · 함께 쓰는 표현 문제')}
         ${bar('뜻 떠올리기', m.semanticPct, '뜻 고르기 · 듣기 · 동의어')}
       </div>` : ''}
       <p class="vb-rp-note">${esc(diag.prescription)}</p>
@@ -581,7 +581,7 @@ export function buildVocabPart5PrintSheetHtml({
     // 정답이 곧 표제어인 빈칸 문제에서 'comply comply'처럼 단어가 두 번 찍히지 않게 한다.
     const head = it.headword && String(it.headword).toLowerCase() !== String(it.answer).toLowerCase() ? it.headword : '';
     const meta = [head, it.pos, it.meaning].filter(Boolean).join(' · ');
-    const sub = [it.exampleKo ? `해석: ${it.exampleKo}` : '', it.preps ? `짝꿍 표현: ${it.preps}` : ''].filter(Boolean).join(' / ');
+    const sub = [it.exampleKo ? `해석: ${it.exampleKo}` : '', it.preps ? `함께 쓰는 표현: ${it.preps}` : ''].filter(Boolean).join(' / ');
     return `<li><b>${it.num}. (${L[j] || '-'})</b> ${escFn(it.answer)}<span>${escFn(meta)}</span>${sub ? `<em>${escFn(sub)}</em>` : ''}</li>`;
   }).join('');
   const dStr = dateLabel || (typeof nowLabel === 'function' ? nowLabel().slice(0, 10) : '');

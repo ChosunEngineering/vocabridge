@@ -229,10 +229,10 @@ export function buildStudentWeaknessSummary({
   let advice = '오늘의 학습이나 자율 Part 5 테스트를 풀면 내 약점 단어와 취약 문법이 여기에 정리됩니다.';
   if (totalWrong > 0) {
     advice = dkRatioPct >= 50
-      ? `틀린 문제 중 ${dkRatioPct}%가 '모름' 선택입니다. 기본 뜻 암기가 우선이므로 '모름 단어 먼저 외우기'로 뜻을 익힌 뒤 다시 풀어 보세요.`
+      ? `틀린 문제 중 ${dkRatioPct}%가 '모름' 선택입니다. 기본 뜻 암기가 우선이므로 '모름 단어 먼저 학습'로 뜻을 익힌 뒤 다시 풀어 보세요.`
       : `틀린 문제의 ${100 - dkRatioPct}%가 비슷한 보기 혼동입니다. 단어 학습창의 '예문 빈칸 추론' 모드와 품사 파생어 대조표로 문맥 속 쓰임을 잡으세요.`;
   } else if (weakOrder.length > 0) {
-    advice = `별표·반복 복습 대상 단어 ${weakOrder.length}개가 모여 있습니다. 잊기 전에 카드로 가볍게 훑어보세요.`;
+    advice = `별표·반복 복습 대상 단어 ${weakOrder.length}개가 모여 있습니다. 잊기 전에 카드로 복습하세요.`;
   }
 
   return {

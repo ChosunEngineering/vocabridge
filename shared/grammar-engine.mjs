@@ -1617,7 +1617,7 @@ export const GRAMMAR_UNITS = [
       {
         "en": "We [have worked] here (since 2020).",
         "ko": "우리는 2020년부터 이곳에서 일해 오고 있다.",
-        "note": "since 2020은 '2020년부터 지금까지 쭉'이라는 선의 개념이라 현재완료 have worked와 짝꿍이에요."
+        "note": "since 2020은 '2020년부터 지금까지 쭉'이라는 선의 개념이라 현재완료 have worked와 함께 써요."
       },
       {
         "en": "Call me (when you [arrive]).",
@@ -2272,7 +2272,7 @@ export const GRAMMAR_UNITS = [
     "decisionSteps": [
       "빈칸 앞 동사가 자동사(comply, conform, pertain, respond, object, account 등)인지 확인한다.",
       "빈칸 뒤에 명사(구)가 바로 이어진다면 반드시 해당 동사의 고유 전치사가 필요하다.",
-      "수동태(be p.p.) 문장이라면 p.p. 뒤에 원래 짝꿍 전치사가 남아 있는지 최종 확인한다."
+      "수동태(be p.p.) 문장이라면 p.p. 뒤에 함께 쓰는 전치사가 남아 있는지 최종 확인한다."
     ],
     "refTable": [
       [
@@ -2288,7 +2288,7 @@ export const GRAMMAR_UNITS = [
       [
         "pertain to",
         "~와 관련이 있다",
-        "분사형 pertaining to (~에 관한) 최빈출"
+        "분사형 pertaining to (~에 관한) 빈출"
       ],
       [
         "account for",
@@ -2575,7 +2575,7 @@ export const GRAMMAR_UNITS = [
         "body": "예를 들어 discuss는 이미 \"~에 대해 논의하다\"라는 뜻에 \"에 대해\"를 포함하고 있습니다. 여기에 about을 붙이면 \"~에 대해에 대해 논의하다\"라는 중복 오류가 됩니다. accommodate(~을 수용하다), enter(~에 들어가다), reach(~에 도착하다) 모두 같은 원리입니다."
       },
       {
-        "head": "2. 타동사 vs 자동사 짝꿍 치환 구조",
+        "head": "2. 타동사 vs 자동사 + 전치사 치환 구조",
         "body": "동일한 뜻이라도 자동사는 전치사가 필요하고 타동사는 필요 없습니다. (예: discuss O = talk about O / reach O = arrive at O / attend O = participate in O / await O = wait for O). 빈칸 뒤에 전치사가 있는지 없는지만 보면 감 없이 1초 만에 정답이 갈립니다."
       },
       {
@@ -3231,7 +3231,7 @@ export const GRAMMAR_UNITS = [
       [
         "adjacent to + 장소",
         "~에 인접한, 바로 옆의",
-        "Part 1·5 최빈출 (next to 동의어)"
+        "Part 1·5 빈출 (next to 동의어)"
       ],
       [
         "inherent in + N",
@@ -3501,7 +3501,7 @@ export const GRAMMAR_UNITS = [
         "exp": "be qualified for + 직책(~에 자격을 갖춘)입니다."
       }
     ],
-    "teacherIntro": "형용사도 동사처럼 자기와 찰떡궁합인 전치사를 정해 두고 써요. 'be eligible for(~할 자격이 있다)', 'be adjacent to(~에 인접하다)'처럼요. 이걸 따로따로 외우지 말고 'be + 형용사 + 전치사' 세 단어를 하나의 단어처럼 소리 내어 읽으며 익히면 시험장에서 해석 없이도 1초 만에 손이 갑니다.",
+    "teacherIntro": "형용사도 동사처럼 함께 쓰는 전치사를 정해 두고 써요. 'be eligible for(~할 자격이 있다)', 'be adjacent to(~에 인접하다)'처럼요. 이걸 따로따로 외우지 말고 'be + 형용사 + 전치사' 세 단어를 하나의 단어처럼 소리 내어 읽으며 익히면 시험장에서 해석 없이도 1초 만에 손이 갑니다.",
     "walkthrough": [
       {
         "en": "Full-time staff are [eligible for] the bonus.",
@@ -3520,7 +3520,7 @@ export const GRAMMAR_UNITS = [
     "code": "UNIT 12",
     "group": "prep",
     "title": "시간 전치사: by · until · for · during",
-    "tag": "TOEIC Part 5 최빈출",
+    "tag": "TOEIC Part 5 빈출",
     "summary": "시간 전치사는 뜻이 비슷해 헷갈리지만 기준은 분명합니다. 마감인지 계속인지, 숫자 기간인지 사건 이름인지를 봅니다.",
     "formula": "by + 시점 (그때까지 완료)  /  until + 시점 (그때까지 계속)  /  for + 숫자 기간  /  during + 사건·기간 이름  /  within + 기간 (~ 이내)  /  in 월·연도 · on 요일·날짜 · at 시각",
     "deepTheory": [
@@ -4550,7 +4550,7 @@ export const GRAMMAR_UNITS = [
         "exp": "be on track for(~을 향해 순조롭게 진행 중이다)가 관용 표현입니다."
       }
     ],
-    "teacherIntro": "구전치사는 단어 두세 개가 뭉쳐서 '전치사 한 개'처럼 행동하는 표현이에요. prior to(= before), due to(= because of), regarding(= about)처럼 뜻이 통째로 하나라서 쪼개 해석하면 안 돼요. 특히 to로 끝나는 prior to, in addition to 뒤에는 동사원형이 아니라 꼭 명사나 동명사(-ing)가 온다는 점이 토익 최빈출 포인트예요!",
+    "teacherIntro": "구전치사는 단어 두세 개가 뭉쳐서 '전치사 한 개'처럼 행동하는 표현이에요. prior to(= before), due to(= because of), regarding(= about)처럼 뜻이 통째로 하나라서 쪼개 해석하면 안 돼요. 특히 to로 끝나는 prior to, in addition to 뒤에는 동사원형이 아니라 꼭 명사나 동명사(-ing)가 온다는 점이 토익 빈출 포인트예요.",
     "walkthrough": [
       {
         "en": "[Prior to] (the meeting), please read the agenda.",
@@ -7010,7 +7010,7 @@ export const GRAMMAR_UNITS = [
         "exp": "간접의문문은 의문사 + 주어 + 동사 어순입니다."
       }
     ],
-    "teacherIntro": "명사절은 '주어+동사' 문장 하나를 통째로 묶어 명사(주어·목적어·보어) 자리에 쏙 넣는 거예요. 이때 가장 중요한 규칙 3가지: ① 문장 속에 들어간 의문문은 질문 어순(does she live)이 아니라 평서문 어순(she lives)으로 얌전하게 쓰기! ② '~인지 아닌지'가 주어 자리에 올 땐 if 말고 whether만 쓰기! ③ that 뒤는 완전한 문장, what 뒤는 불완전한 문장!",
+    "teacherIntro": "명사절은 '주어+동사' 문장 하나를 통째로 묶어 명사(주어·목적어·보어) 자리에 넣는 거예요. 이때 가장 중요한 규칙 3가지: ① 문장 속에 들어간 의문문은 질문 어순(does she live)이 아니라 평서문 어순(she lives)으로 얌전하게 쓰기! ② '~인지 아닌지'가 주어 자리에 올 땐 if 말고 whether만 쓰기! ③ that 뒤는 완전한 문장, what 뒤는 불완전한 문장!",
     "walkthrough": [
       {
         "en": "Do you know [where she lives]?",
@@ -7087,7 +7087,7 @@ export const GRAMMAR_UNITS = [
       {
         "ok": "Either Tom or his staff are coming.",
         "bad": "Either Tom nor his staff are coming.",
-        "why": "Either의 정해진 짝은 nor가 아니라 or입니다. (nor는 Neither와 짝꿍!)"
+        "why": "Either의 정해진 짝은 nor가 아니라 or입니다. (nor는 Neither와 함께 씁니다.)"
       },
       {
         "ok": "The task is simple and quick.",
@@ -7318,7 +7318,7 @@ export const GRAMMAR_UNITS = [
         "exp": "both A and B입니다."
       }
     ],
-    "teacherIntro": "병렬 구조는 시소 양쪽의 무게를 맞추는 것과 같아요. and, or, but 같은 접속사 앞뒤에는 반드시 '같은 모양(명사-명사, 형용사-형용사, -ing--ing)'이 올라가야 균형이 맞아요. 그리고 상관접속사(both A and B, either A or B, neither A nor B, not only A but also B)는 정해진 짝꿍을 절대 바꾸면 안 돼요!",
+    "teacherIntro": "병렬 구조는 시소 양쪽의 무게를 맞추는 것과 같아요. and, or, but 같은 접속사 앞뒤에는 반드시 '같은 모양(명사-명사, 형용사-형용사, -ing--ing)'이 올라가야 균형이 맞아요. 그리고 상관접속사(both A and B, either A or B, neither A nor B, not only A but also B)는 정해진 짝을 바꿀 수 없어요.",
     "walkthrough": [
       {
         "en": "She likes [reading], [writing], and [drawing].",
@@ -8236,7 +8236,7 @@ export const GRAMMAR_UNITS = [
         "exp": "one of the + 최상급 + 복수명사입니다."
       }
     ],
-    "teacherIntro": "비교 구문은 '짝꿍 맞추기'예요. 원급은 as + 원급 + as, 비교급은 -er/more + than, '더 ~할수록 더 …하다'는 The 비교급, the 비교급! 여기서 학생분들이 제일 많이 걸리는 함정이 '비교급 강조'예요. 훨씬 더 크다고 할 때 very bigger는 틀리고, much / even / far / still / a lot만 비교급을 강조할 수 있어요.",
+    "teacherIntro": "비교 구문은 '짝 맞추기'예요. 원급은 as + 원급 + as, 비교급은 -er/more + than, '더 ~할수록 더 …하다'는 The 비교급, the 비교급! 여기서 학생분들이 제일 많이 걸리는 함정이 '비교급 강조'예요. 훨씬 더 크다고 할 때 very bigger는 틀리고, much / even / far / still / a lot만 비교급을 강조할 수 있어요.",
     "walkthrough": [
       {
         "en": "This model is [much lighter than] the old one.",
@@ -9478,7 +9478,7 @@ export const GRAMMAR_UNITS = [
       {
         "en": "The report has [not] been finished [yet].",
         "ko": "그 보고서는 아직 끝나지 않았다.",
-        "note": "부정문(not) 끝에서 '아직'이라고 말할 때는 already가 아니라 yet이 짝꿍이에요."
+        "note": "부정문(not) 끝에서 '아직'이라고 말할 때는 already가 아니라 yet을 써요."
       },
       {
         "en": "He works [hard] every day.",

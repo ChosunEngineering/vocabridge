@@ -811,7 +811,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
 
       ${(w.prepositions && w.prepositions.length > 0) ? `
       <section>
-        <h3>함께 외울 짝꿍 표현</h3>
+        <h3>함께 쓰는 표현</h3>
         <div class="flex flex-wrap gap-1.5">
           ${w.prepositions.map((p) => `<span class="vb-study-chip">${esc(p)}</span>`).join('')}
         </div>

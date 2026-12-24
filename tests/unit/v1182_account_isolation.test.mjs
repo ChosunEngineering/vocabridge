@@ -683,8 +683,8 @@ test('v11.8.2: 새 SW controllerchange 시 1회 자동 새로고침(무한 루�
     assert.ok(html.includes('시험이 끝나면 아래 버튼으로 새로고침해 주세요.'), `${name}: 시험 중 자동 새로고침 방지 안내`);
     assert.ok(html.includes('vbShowSwUpdateBar'), `${name}: 업데이트 바`);
   }
-  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3';"));
-  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-3';"));
+  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3-2';"));
+  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-3-2';"));
   // sw.js 는 skipWaiting + clients.claim 으로 새 버전을 즉시 활성화한다 (controllerchange 발화 조건)
   assert.ok(tutorSw.includes('self.skipWaiting();') && tutorSw.includes('self.clients.claim();'));
   assert.ok(studentSw.includes('self.skipWaiting();') && studentSw.includes('self.clients.claim();'));

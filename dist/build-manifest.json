@@ -1,16 +1,16 @@
 {
-  "builtAt": "2026-12-24T14:44:49.543Z",
+  "builtAt": "2026-12-24T15:19:41.780Z",
   "version": "11.8.3",
   "files": [
     {
       "file": "index.html",
-      "bytes": 105979,
-      "sha256": "dfbc846de267c755"
+      "bytes": 105969,
+      "sha256": "6aa75f3071eab7d4"
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2327357,
-      "sha256": "ee699a81e7b4ac09",
+      "bytes": 2336647,
+      "sha256": "f5385a6db797ee3e",
       "tailwind": {
         "mode": "compiled",
         "cssBytes": 35872
@@ -23,8 +23,8 @@
     },
     {
       "file": "tutor/sw.js",
-      "bytes": 1822,
-      "sha256": "50dc90daed6b4993"
+      "bytes": 1824,
+      "sha256": "3234fda529e836ba"
     },
     {
       "file": "tutor/icon-192.png",
@@ -38,8 +38,8 @@
     },
     {
       "file": "tutor/data/toeic-pdf-pack.json",
-      "bytes": 273658,
-      "sha256": "96b4095e749dea78"
+      "bytes": 263280,
+      "sha256": "2a907586135ca087"
     },
     {
       "file": "tutor/data/corpus-tiers.json",
@@ -48,18 +48,18 @@
     },
     {
       "file": "tutor/data/grammar-wordbook-pack.json",
-      "bytes": 295679,
-      "sha256": "c9bd4127d3594a38"
+      "bytes": 299275,
+      "sha256": "41ccbf5bc7a9d13b"
     },
     {
       "file": "tutor/data/toeic-122p-pack.json",
-      "bytes": 1596799,
-      "sha256": "99f5a5d60cdb09d3"
+      "bytes": 1617925,
+      "sha256": "0858f65cfee97346"
     },
     {
       "file": "student/index.html",
-      "bytes": 2406012,
-      "sha256": "31072af359d9f110",
+      "bytes": 2419598,
+      "sha256": "9277d7e796bdae39",
       "tailwind": {
         "mode": "compiled",
         "cssBytes": 35648
@@ -72,8 +72,8 @@
     },
     {
       "file": "student/sw.js",
-      "bytes": 1848,
-      "sha256": "d148862f92c1bd74"
+      "bytes": 1850,
+      "sha256": "f8321c7de2335a38"
     },
     {
       "file": "student/icon-192.png",
@@ -87,8 +87,8 @@
     },
     {
       "file": "student/data/toeic-pdf-pack.json",
-      "bytes": 273658,
-      "sha256": "96b4095e749dea78"
+      "bytes": 263280,
+      "sha256": "2a907586135ca087"
     },
     {
       "file": "student/data/corpus-tiers.json",
@@ -97,18 +97,18 @@
     },
     {
       "file": "student/data/grammar-wordbook-pack.json",
-      "bytes": 295679,
-      "sha256": "c9bd4127d3594a38"
+      "bytes": 299275,
+      "sha256": "41ccbf5bc7a9d13b"
     },
     {
       "file": "student/data/toeic-122p-pack.json",
-      "bytes": 1596799,
-      "sha256": "99f5a5d60cdb09d3"
+      "bytes": 1617925,
+      "sha256": "0858f65cfee97346"
     },
     {
       "file": "student/data/word-net.json",
-      "bytes": 87335,
-      "sha256": "9341bdc40d757e0a"
+      "bytes": 90684,
+      "sha256": "7d10205435b16cea"
     },
     {
       "file": "vercel.json",

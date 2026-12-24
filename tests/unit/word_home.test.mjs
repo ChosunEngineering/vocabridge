@@ -1,4 +1,4 @@
-// 학생 단어 탭: 주제별 기본·관용표현·심화, 단어 가족, 전치사, 써먹기
+// 학생 단어 탭: 주제별 기본·관용표현·심화, 단어 가족, 전치사, 실전 연습
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VB_SET_SIZE, VB_WORD_TOPICS, vbHeardWords, vbNetBuild, vbNetKey, vbNetOf, vbNetPhrase, vbNetPrepOf, vbSets, vbUseTasks } from '../../shared/word-home.mjs';
 import { studentSummaries } from '../../shared/report-ui.mjs';
-import { vbGrowCards, vbLearnAnswer, vbLearnStart, vbSayable } from '../../shared/word-learn.mjs';
+import { vbGrowCards, vbLearnAnswer, vbLearnRestart, vbLearnRestore, vbLearnSnap, vbLearnStart, vbLearnStepBack, vbSayable } from '../../shared/word-learn.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -23,7 +23,10 @@ test('단어장의 20개 주제가 순서대로 있고 기본 단어가 비어 �
 
 test('단어장의 모든 단어를 단어 탭 어딘가에서 배울 수 있다', () => {
   const reach = new Set(ix.units.flatMap((u) => u.tabs.flatMap((t) => t.bundles.flatMap((b) => b.items.map((w) => w.id)))));
-  assert.deepEqual(pack.filter((w) => !reach.has(w.id)).map((w) => w.id), []);
+  // 같은 단어·표현(관사와 be 차이 포함)은 한 곳에만 두므로 글자 기준으로 본다
+  const spot = (w) => ix.groupKey(w.word).replace(/^be /, '').replace(/\b(a|an|the) /g, '');
+  const spots = new Set(pack.filter((w) => reach.has(w.id)).map(spot));
+  assert.deepEqual(pack.filter((w) => !/ vs\. /.test(w.word) && !spots.has(spot(w))).map((w) => w.word), []);
 });
 
 test('심화 단어는 한 곳에만 있고 단어장 단어와 겹치지 않는다', () => {
@@ -62,7 +65,7 @@ test('한 번에 20개씩, 끝에 몇 개만 남으면 앞 세트와 고르게 �
 
 const five = () => topics[0].tabs[0].bundles.slice(0, 5);
 
-test('훑기 → 뜻 → 영어 → 말하기 차례로, 단계마다 모든 단어를 지나간다', () => {
+test('익히기 → 뜻 → 영어 → 말하기 차례로, 단계마다 모든 단어를 지나간다', () => {
   const run = vbLearnStart(five(), () => 0);
   const seen = [];
   let last = null;
@@ -98,7 +101,7 @@ test('중간에 그만둔 단어는 마친 단계 다음부터 이어 간다', (
   assert.deepEqual([run.phase, run.size], [1, 2]);
 });
 
-test('넓히기는 파생어·전치사를 모두 지난 뒤 관용표현으로 간다', () => {
+test('표현 확장은 파생어·전치사를 모두 지난 뒤 관용표현으로 간다', () => {
   const cards = vbGrowCards(ix, topics[0].tabs[0].bundles.slice(0, 20));
   const parts = cards.map((c) => c.part);
   assert.ok(parts.includes('form') && parts.includes('expr'));
@@ -111,7 +114,7 @@ test('음성으로 견줄 수 있는 말만 마이크를 쓴다', () => {
   assert.ok(!vbSayable('prompt + 명사') && !vbSayable('A / B'));
 });
 
-test('써먹기는 빈칸·말하기·쓰기를 섞고, 빈칸 답이 문제에 드러나지 않는다', () => {
+test('실전 연습은 빈칸·말하기·쓰기를 섞고, 빈칸 답이 문제에 드러나지 않는다', () => {
   topics.forEach((u) => vbSets(u.tabs[0].bundles).forEach((set) => {
     const tasks = vbUseTasks(ix, set);
     assert.equal(tasks.length, set.length);
@@ -140,7 +143,7 @@ test('연결 자료는 학생 앱에만 싣고, 시험은 접힌 상자 안에�
   assert.ok(!fs.existsSync(path.join(root, 'tutor/data/word-net.json')));
   assert.ok(read('student/sw.js').includes('word-net.json'));
   assert.match(read('shared/today-ui.mjs'), /<details class="vb-self-want">/);
-  assert.match(read('shared/word-home.mjs'), /원하면 시험으로 확인하기/);
+  assert.match(read('shared/word-home.mjs'), /시험으로 확인하기 \(선택\)/);
 });
 
 test('자율 학습 기록은 선생님에게 가지 않고, 선생님이 낸 시험의 결과만 보여 준다', () => {
@@ -158,4 +161,69 @@ test('자율 학습 기록은 선생님에게 가지 않고, 선생님이 낸 �
 
 test('말해보기에는 영어를 가리고 뜻만 보는 단계가 두 앱에 모두 있다', () => {
   ['student/index.html', 'tutor/index.html'].forEach((f) => assert.ok(read(f).includes('뜻 보고 말하기'), f));
+});
+
+test('같은 단어나 표현이 두 단원에 나오지 않는다', () => {
+  const keys = ix.units.flatMap((u) => u.tabs.flatMap((x) => x.bundles.map((b) => b.key.replace(/^be /, '').replace(/\b(a|an|the) /g, ''))));
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+/** 앱에 실린 모든 단어: 단어장, 문법 교재, PDF 팩, 화면 파일에 든 단어 */
+const allWords = (app) => {
+  const html = read(`${app}/index.html`);
+  const inline = JSON.parse(html.match(/const EXTRA_VOCAB_COMPACT = (\[\[.*\]);?\n/)[1]);
+  const at = html.indexOf('const INITIAL_WORDS = [');
+  const first = [...html.slice(at, html.indexOf('\n    ];', at)).matchAll(/id: '(w\d+)', word: '((?:[^'\\]|\\.)*)'[\s\S]*?meaning: '((?:[^'\\]|\\.)*)'/g)].map((m) => [m[1], m[2], m[3]]);
+  assert.equal(first.length, 40);
+  return [
+    ...first,
+    ...inline.map((r, i) => r && r[0] && [`wx-${i + 1}`, r[0], r[5]]).filter(Boolean),
+    ...JSON.parse(read(`${app}/data/toeic-pdf-pack.json`)).map((r, i) => r && r[0] && [`pdf-${i + 1}`, r[0], r[5]]).filter(Boolean),
+    ...JSON.parse(read(`${app}/data/grammar-wordbook-pack.json`)).words.map((w) => [w.id, w.word, w.meaning]),
+    ...pack.map((w) => [w.id, w.word, w.meaning])
+  ];
+};
+
+test('모든 단어의 뜻이 한 가지 표기 규칙을 따른다', () => {
+  const list = allWords('student');
+  assert.deepEqual(list, allWords('tutor'));
+  assert.ok(list.length > 11300);
+  const one = new Map();
+  list.forEach(([id, word, meaning]) => {
+    const at = `${id} ${word}: ${meaning}`;
+    assert.match(meaning, /[가-힣]/, at);
+    // 번호, 품사 약어, 등호, 세미콜론, 말줄임, 가운뎃점을 쓰지 않는다. 뜻갈래는 ' / ', 같은 갈래는 ', '
+    assert.doesNotMatch(meaning, /[①-⑳=;·→…]|\b(n|v|a|ad|adj|adv)[.)]|\s,|,[^\s\d]|\S\/|\/\S| {2}|[,/]$/, at);
+    assert.equal((meaning.match(/\(/g) || []).length, (meaning.match(/\)/g) || []).length, at);
+    const k = vbNetKey(word);
+    if (one.has(k)) assert.equal(meaning, one.get(k), `${at} (같은 단어의 뜻이 서로 다름)`);
+    one.set(k, meaning);
+  });
+});
+
+test('연결 자료의 단어는 모두 앱에 있는 단어이고, 뜻 표기도 같은 규칙이다', () => {
+  const keys = new Set(allWords('student').map((x) => vbNetKey(x[1])));
+  assert.deepEqual(net.families.flat().filter((k) => !keys.has(k)), []);
+  assert.ok(net.confuse.length >= 50 && net.confuse.every((c) => c.length === 4 && c.every(Boolean)));
+  Object.values(net.preps).flat().forEach(([form, mean]) => assert.doesNotMatch(mean, /[·;=]/, `${form} ${mean}`));
+});
+
+test('이전 단어로 되돌리고, 이전 단계와 처음부터 다시 할 수 있다', () => {
+  const run = vbLearnStart(five(), () => 0);
+  const first = run.q[0];
+  const snap = vbLearnSnap(run);
+  vbLearnAnswer(run, true);
+  assert.notEqual(run.q[0], first);
+  vbLearnRestore(run, snap);
+  assert.deepEqual([run.q[0], run.passed, run.items[first].step], [first, 0, 0]);
+  while (run.phase < 2) vbLearnAnswer(run, true);
+  vbLearnAnswer(run, true);
+  vbLearnStepBack(run);
+  assert.deepEqual([run.phase, run.size, run.passed], [1, 5, 0]);
+  const stuck = run.q[0];
+  vbLearnAnswer(run, false);
+  while (!run.items[stuck].aside) vbLearnAnswer(run, run.q[0] !== stuck);
+  vbLearnRestart(run);
+  assert.deepEqual([run.phase, run.size], [0, 5]);
+  assert.ok(run.items.every((x) => x.step === 0 && !x.aside));
 });

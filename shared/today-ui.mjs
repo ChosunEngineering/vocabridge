@@ -229,7 +229,7 @@ function vbRenderStudentWeaknessCard() {
       ${hasAny ? `
         <div class="vb-stu-actions">
           ${sum.weakWordIds.length ? `<button type="button" class="vb-stu-btn pri" data-stu-weak-study="all">약점 단어 ${sum.weakWordIds.length}개 카드 복습</button>` : ''}
-          ${sum.dontKnowIds.length ? `<button type="button" class="vb-stu-btn" data-stu-weak-study="dk">'모름' 단어 ${sum.dontKnowIds.length}개 먼저 외우기</button>` : ''}
+          ${sum.dontKnowIds.length ? `<button type="button" class="vb-stu-btn" data-stu-weak-study="dk">'모름' 단어 ${sum.dontKnowIds.length}개 먼저 학습</button>` : ''}
           ${sum.weakWordIds.length ? `<button id="btn-weak-part5-quiz" type="button" class="vb-stu-btn">약점 단어로 Part 5 미니 테스트</button>` : ''}
           <button type="button" class="vb-stu-btn" data-stu-open-wrong="1">오답 복습 전체 보기</button>
           ${sum.weakGrammarUnits[0] ? `<button type="button" class="vb-stu-btn" data-today-action="grammar" data-today-arg="${esc(sum.weakGrammarUnits[0].unitId)}">취약 문법 단원 연습</button>` : ''}

@@ -337,7 +337,7 @@ const PART6_PASSAGES = [
 // ----- 상태 -----------------------------------------------------------------
 
 // =========================================================================
-// VocaBridge v9.8: Step 0 영어 기본기 마스터 (지식의 적층 · 연계 · 확산 8강)
+// VocaBridge v9.8: Step 0 영어 기본기 (지식의 적층 · 연계 · 확산 8강)
 // =========================================================================
 
 // VocaBridge v9.9: compromise@14.14.0 실시간 품사 태거(정확 버전 고정 + SRI, 지연 로드 + 오프라인 폴백) & 입체 문장 도식
@@ -700,7 +700,7 @@ function renderStep0View() {
       <div class="vb-g-card vb-s0-hero">
         <div class="vb-s0-hero-top">
           <div>
-            <div class="vb-g-eyebrow">STEP 0 · 원리 기반 영어 기본기 마스터 (${doneCount}/${STEP0_CHAPTERS.length}강 완료 · ${pct}%)</div>
+            <div class="vb-g-eyebrow">STEP 0 · 원리 기반 영어 기본기 (${doneCount}/${STEP0_CHAPTERS.length}강 완료 · ${pct}%)</div>
             <h2 class="vb-g-title" style="margin-top:4px;">${ch.num}. ${esc(ch.title)}</h2>
             <p class="vb-s0-sub">${esc(ch.subtitle)}</p>
           </div>
@@ -850,7 +850,7 @@ function renderStep0View() {
           <button type="button" data-s0-idx="${Math.max(0, chIdx - 1)}" ${chIdx === 0 ? 'disabled' : ''} class="vb-g-btn">← 이전 강</button>
           ${chIdx < STEP0_CHAPTERS.length - 1
             ? `<button type="button" data-s0-idx="${chIdx + 1}" class="vb-g-btn is-on">다음 강 적층: ${STEP0_CHAPTERS[chIdx + 1].num}. ${esc(STEP0_CHAPTERS[chIdx + 1].title.split(':')[0])} →</button>`
-            : `<button type="button" data-grammar-view="part6" class="vb-g-btn is-on">Step 0 완주! Part 6 실전 지문 도전 →</button>`}
+            : `<button type="button" data-grammar-view="part6" class="vb-g-btn is-on">Step 0 완료. Part 6 실전 지문 도전 →</button>`}
         </div>
       </div>
 
@@ -1625,7 +1625,7 @@ function renderGrammarLab() {
   const mobileBar = `
     <div class="vb-g-mbar">
       <select class="vb-g-select" id="grammar-unit-select" aria-label="문법 단원 선택">
-        <option value="step0" ${!inSession && view === 'step0' ? 'selected' : ''}>Step 0 · 영어 기본기 마스터 (8강)</option>
+        <option value="step0" ${!inSession && view === 'step0' ? 'selected' : ''}>Step 0 · 영어 기본기 (8강)</option>
         <option value="home" ${!inSession && view === 'home' ? 'selected' : ''}>학습 현황</option>
         ${GRAMMAR_GROUPS.map((g) => `<optgroup label="${esc(g.label)}">${g.units.map((id) => {
           const u = GRAMMAR_UNIT_MAP[id];

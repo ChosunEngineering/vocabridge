@@ -402,8 +402,8 @@ test('v11.7.0: 빌드·서비스워커·버전·문서가 일관되게 갱신됐
   assert.ok(buildScript.includes("'data/grammar-wordbook-pack.json'"));
   const tutorSw = read('tutor/sw.js');
   const studentSw = read('student/sw.js');
-  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3';"));
-  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-3';"));
+  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3-2';"));
+  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-3-2';"));
   assert.ok(tutorSw.includes("'./data/grammar-wordbook-pack.json'"));
   assert.ok(studentSw.includes("'./data/grammar-wordbook-pack.json'"));
   const rootHtml = read('index.html');

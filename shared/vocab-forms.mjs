@@ -811,7 +811,7 @@ export function vbAnalyzeEtymology(word) {
     const tokens = clean.split(/\s+/);
     return {
       parts: tokens.map((tk, idx) => ({ role: idx === 0 ? '핵심어' : '결합어', text: tk, mean: idx === 0 ? '중심 동작·개념' : '방향·대상 연결', main: idx === 0 })),
-      summary: `${tokens.length}단어가 한 덩어리로 굳어진 토익 빈출 숙어·짝꿍 표현입니다. 단어 하나씩 끊지 말고 통째로 소리 내어 외우세요.`
+      summary: `${tokens.length}단어가 한 덩어리로 굳어진 토익 빈출 숙어 표현입니다. 단어 하나씩 끊지 말고 통째로 소리 내어 외우세요.`
     };
   }
   let rem = clean;
@@ -849,7 +849,7 @@ export function vbAnalyzeEtymology(word) {
   if (suffix) cues.push(`${suffix.text}(${suffix.mean})`);
   const summary = cues.length >= 2
     ? `${cues.join(' + ')} 구조입니다. 앞부분으로 방향·부정을 잡고 끝 철자(${suffix ? suffix.text : '어미'})로 문장 속 품사 자리를 바로 판별하세요.`
-    : (suffix ? `끝부분 ${suffix.text}(${suffix.mean}) 형태만 봐도 토익 Part 5 빈칸의 품사 자리를 3초 안에 좁힐 수 있습니다.` : '접사 변형이 적은 기본형 어휘입니다. 전치사·목적어와 결합하는 앞뒤 덩어리(짝꿍 표현)로 기억하세요.');
+    : (suffix ? `끝부분 ${suffix.text}(${suffix.mean}) 형태만 봐도 토익 Part 5 빈칸의 품사 자리를 3초 안에 좁힐 수 있습니다.` : '접사 변형이 적은 기본형 어휘입니다. 전치사·목적어와 결합하는 앞뒤 덩어리(함께 쓰는 표현)로 기억하세요.');
   return { parts, summary };
 }
 
@@ -898,7 +898,7 @@ export function vbBuildToeicStudyNarrative(wordObj, familyGroup = null, fsrsCard
   } else if (kind === 'v') {
     posTitle = '동사 자리 판별 (주어 수일치 · 능동/수동태 · 전치사 결합)';
     slotTip = preps.length > 0
-      ? `빈칸 뒤에 목적어가 바로 오는지, 짝꿍 전치사(${preps.slice(0, 2).join(', ')})와 함께 쓰이는지 구별하는 문제가 자주 출제됩니다. 주어와의 능동·수동 관계도 함께 확인하세요.`
+      ? `빈칸 뒤에 목적어가 바로 오는지, 함께 쓰는 전치사(${preps.slice(0, 2).join(', ')})와 함께 쓰이는지 구별하는 문제가 자주 출제됩니다. 주어와의 능동·수동 관계도 함께 확인하세요.`
       : '문장에 본동사가 없다면 시제·수일치 동사 자리이고, 이미 본동사가 있다면 분사(-ing/p.p.)나 to부정사 자리입니다. 뒤에 목적어 명사가 바로 오면 능동, 전치사구만 남으면 수동일 가능성이 높습니다.';
   } else if (kind === 'adj') {
     posTitle = '형용사 자리 판별 (명사 앞 수식 · 2형식/5형식 보어)';
@@ -926,7 +926,7 @@ export function vbBuildToeicStudyNarrative(wordObj, familyGroup = null, fsrsCard
     const rPct = stab > 0 ? Math.round(Math.pow(1 + (Math.pow(0.9, 1 / -0.1542) - 1) * elapsed / stab, -0.1542) * 100) : null;
     if (lapses >= 3) {
       isWeakCard = true;
-      memoryNote = `반복 오답 주의(${lapses}회 다시 외움): 단어만 단독으로 보면 또 잊기 쉽습니다. 상단 '예문 빈칸 추론' 모드로 바꾸고 짝꿍 표현을 소리 내어 읽으며 기억 고리를 만드세요.`;
+      memoryNote = `반복 오답 주의(${lapses}회 다시 외움): 단어만 단독으로 보면 또 잊기 쉽습니다. 상단 '예문 빈칸 추론' 모드로 바꾸고 함께 쓰는 표현을 소리 내어 읽으며 기억 고리를 만드세요.`;
     } else if (rPct != null) {
       memoryNote = `기억 추정 유지율 ${rPct}% · 기억 안정도 약 ${stab < 1 ? '하루 미만' : `${stab}일`} (${fsrsCard.reps}회 학습)`;
     }

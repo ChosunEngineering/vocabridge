@@ -112,8 +112,8 @@ test('v11.7.1: student 결과 화면이 실제 서버 저장 상태를 안내한
 test('v11.7.1: 버전·서비스워커·문서가 일관되게 갱신됐다', () => {
   assert.equal(pkg.version, '11.8.3');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v1171_submit_error_handling.test.mjs'));
-  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3';"));
-  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-3';"));
+  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3-2';"));
+  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-3-2';"));
   assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.3</footer>'));
   assert.ok(readme.startsWith('# VocaBridge v11.8.3'));
   assert.ok(readme.includes('011_v117_fix_service_role_guc_check.sql'));

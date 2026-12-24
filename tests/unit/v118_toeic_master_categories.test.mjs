@@ -392,8 +392,8 @@ test('v11.8.0: 빌드·공유 동기화·서비스워커·버전·문서가 일�
   assert.ok(syncScript.includes('tutor/data') && syncScript.includes('student/data'));
   const tutorSw = read('tutor/sw.js');
   const studentSw = read('student/sw.js');
-  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3';"));
-  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-3';"));
+  assert.ok(tutorSw.includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3-2';"));
+  assert.ok(studentSw.includes("const CACHE_NAME = 'vocabridge-student-v11-8-3-2';"));
   assert.ok(tutorSw.includes("'./data/toeic-122p-pack.json'"));
   assert.ok(studentSw.includes("'./data/toeic-122p-pack.json'"));
   const rootHtml = read('index.html');
