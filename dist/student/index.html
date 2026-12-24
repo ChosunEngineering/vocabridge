@@ -859,6 +859,14 @@
     html.dark .vb-today-go{background:#1C1F25;color:#E4E6EA}html.dark .vb-today-go:hover{background:#23262D}
     html.dark .vb-today-go.primary{background:#4C70DA;color:#fff}
     html.dark .vb-today-done{color:#4FA97E}
+
+    /* 자율 학습의 시험은 학생이 원할 때만 펼친다 */
+    .vb-self-want>summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 18px;border:1px solid #E3E6EC;border-radius:16px;font-size:15px;font-weight:600;color:#596170;cursor:pointer;list-style:none}
+    .vb-self-want>summary::-webkit-details-marker{display:none}
+    .vb-self-want>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px}
+    .vb-self-want[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+    .vb-self-want[open]>summary{margin-bottom:10px}
+    html.dark .vb-self-want>summary{border-color:#2C313C;color:#A7AEBD}
     /* @vb-shared-css:today-ui:end */
     /* @vb-shared-css:report-ui:begin */
     /* VocaBridge V8 Shared Styles: 선생님 결과 분석 + 문법 시험지 인쇄 (synced into both apps by scripts/sync-shared.mjs) */
@@ -915,11 +923,6 @@
     .vb-rp-dk-tag{display:inline-block;margin-left:3px;padding:1px 5px;border-radius:4px;background:#F0F2F5;color:#535965;font-style:normal;font-size:10px;font-weight:800;vertical-align:1px}
     html.dark .vb-rp-dk-pill{background:#1E2942;border-color:#324673;color:#8BA7F0}
     html.dark .vb-rp-dk-tag{background:#2A2E37;color:#CED2D8}
-    .vb-rp-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    @media (min-width:640px){.vb-rp-kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    .vb-rp-kv > div{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:#F7F8F9}
-    .vb-rp-kv span{font-size:12px;color:#6F7581}
-    .vb-rp-kv b{font-size:18px;font-weight:900;color:#17191E;font-variant-numeric:tabular-nums}
     .vb-rp-split{display:grid;grid-template-columns:1fr;gap:12px}
     @media (min-width:640px){.vb-rp-split{grid-template-columns:repeat(3,minmax(0,1fr))}}
     .vb-rp-split > div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px}
@@ -929,8 +932,8 @@
     .vb-rp-split small{grid-column:1 / -1;font-size:12px;color:#8A909B}
     .vb-rp-note{font-size:13px;line-height:1.6;color:#535965}
     html.dark .vb-rp-tile,html.dark .vb-rp-card{background:#17191E}
-    html.dark .vb-rp-tile b,html.dark .vb-rp-head h3,html.dark .vb-rp-tr .nm b,html.dark .vb-rp-grid h4,html.dark .vb-rp-scores b,html.dark .vb-rp-kv b,html.dark .vb-rp-split b,html.dark .vb-rp-words span{color:#F0F1F3}
-    html.dark .vb-rp-tile span,html.dark .vb-rp-head p,html.dark .vb-rp-kv span,html.dark .vb-rp-note,html.dark .vb-rp-tr .wk,html.dark .vb-rp-split span{color:#9CA2AC}
+    html.dark .vb-rp-tile b,html.dark .vb-rp-head h3,html.dark .vb-rp-tr .nm b,html.dark .vb-rp-grid h4,html.dark .vb-rp-scores b,html.dark .vb-rp-split b,html.dark .vb-rp-words span{color:#F0F1F3}
+    html.dark .vb-rp-tile span,html.dark .vb-rp-head p,html.dark .vb-rp-note,html.dark .vb-rp-tr .wk,html.dark .vb-rp-split span{color:#9CA2AC}
     html.dark .vb-rp-tr{color:#E4E6EA;border-color:rgba(255,255,255,.07)}
     html.dark .vb-rp-roster{border-color:rgba(255,255,255,.07)}
     html.dark .vb-rp-tr:not(.th):hover{background:#1C1F25}
@@ -939,7 +942,6 @@
     html.dark .vb-rp-scores .k{background:#23262D;color:#9CA2AC}
     html.dark .vb-rp-scores .bar,html.dark .vb-rp-split .bar{background:#2A2D34}
     html.dark .vb-rp-words span{background:#1C1F25;box-shadow:inset 0 0 0 1px #2A2D34}
-    html.dark .vb-rp-kv > div{background:#1C1F25}
     html.dark .vb-rp-back{color:#7090E6}
     /* 문법 시험지 (인쇄 미리보기와 인쇄 영역 모두 흰 종이 기준) */
     .vb-pr{background:#fff;color:#17191E;padding:24px;border-radius:12px;font-size:13px;line-height:1.55}
@@ -1616,6 +1618,199 @@
       .vb-legal-overlay { padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
     }
     /* @vb-shared-css:legal-ui:end */
+    /* @vb-shared-css:word-home:begin */
+    /* VocaBridge 학생 단어 탭. 기본 화면과 부드러운 화면(html.vb-soft)이 같은 구조를 쓰고 색만 다르다. */
+    .vb-wh{--wh-ink:#17191E;--wh-quiet:#596170;--wh-act:#3258C4;--wh-line:#E3E6EC;--wh-sky:#E6ECFA;--wh-paper:#fff;--wh-mark:#DDE6FC;max-width:720px;margin:0 auto;color:var(--wh-ink);word-break:keep-all;overflow-wrap:anywhere}
+    .vb-wn{--wh-ink:#17191E;--wh-quiet:#596170;--wh-act:#3258C4;--wh-line:#E3E6EC;--wh-mark:#DDE6FC}
+    html.dark .vb-wh,html.dark .vb-wn{--wh-ink:#ECEEF3;--wh-quiet:#A7AEBD;--wh-act:#4C70DA;--wh-line:#2C313C;--wh-sky:#1B202B;--wh-paper:#12151B;--wh-mark:#2B3A66}
+    html.vb-soft .vb-wh,html.vb-soft .vb-wn{--wh-ink:var(--sf-ink);--wh-quiet:var(--sf-quiet);--wh-act:var(--sf-act);--wh-line:var(--sf-line);--wh-sky:var(--sf-sky);--wh-paper:var(--sf-paper)}
+    .vb-wh h2{font-size:28px;line-height:1.3;font-weight:700;letter-spacing:-.025em;color:var(--wh-ink)}
+    .vb-wh h3,.vb-wn h3{font-size:17px;font-weight:700;color:var(--wh-ink)}
+    .vb-wh button{touch-action:manipulation}
+    .vb-wh button:focus-visible,.vb-wh summary:focus-visible,.vb-wn button:focus-visible{outline:2px solid var(--wh-act);outline-offset:2px}
+    .vb-wh summary,.vb-wn summary{cursor:pointer;list-style:none}
+    .vb-wh summary::-webkit-details-marker,.vb-wn summary::-webkit-details-marker{display:none}
+    .vb-wh-oldbar{max-width:64rem}
+
+    .vb-wh-hero{padding:24px 22px;border-radius:24px;background:var(--wh-sky)}
+    .vb-wh-hero p{font-size:15px;line-height:1.5;color:var(--wh-quiet)}
+    .vb-wh-hero h2{margin-top:6px}
+    .vb-wh-hero .vb-wh-sub{margin-top:8px}
+    .vb-wh-main,.vb-wh-second{display:block;width:100%;min-height:52px;margin-top:16px;padding:0 18px;border-radius:26px;font-size:17px;font-weight:600}
+    .vb-wh-main{background:var(--wh-act);color:#fff}
+    .vb-wh-second{border:1px solid var(--wh-line);background:var(--wh-paper);color:var(--wh-ink)}
+    .vb-wh-main+.vb-wh-second{margin-top:10px}
+    .vb-wh-text{display:block;width:100%;min-height:48px;margin-top:16px;padding:8px;font-size:15px;font-weight:600;color:var(--wh-act);text-align:center}
+    html.dark .vb-wh-text,html.dark .vb-wh-back{color:#9DB4F5}
+    .vb-wh-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 0;font-size:15px;font-weight:600;color:var(--wh-act)}
+    .vb-wh-back span{font-size:22px;line-height:1;margin-top:-3px}
+
+    .vb-wh-search{margin-top:18px}
+    .vb-wh-search input{width:100%;min-height:48px;padding:0 18px;border:1px solid var(--wh-line);border-radius:24px;background:var(--wh-paper);color:var(--wh-ink);font-size:16px}
+    .vb-wh-search input::placeholder{color:var(--wh-quiet)}
+    .vb-wh-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:32px;padding:0 4px}
+    .vb-wh-head span,.vb-wh-about{font-size:14px;color:var(--wh-quiet)}
+    .vb-wh-about{margin-top:14px;padding:0 4px;line-height:1.5}
+
+    .vb-wh-units{margin-top:6px}
+    .vb-wh-units button{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:12px 4px;border-bottom:1px solid var(--wh-line);text-align:left}
+    .vb-wh-units em{flex:none;width:26px;font-style:normal;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--wh-quiet)}
+    .vb-wh-units span{flex:1;min-width:0}
+    .vb-wh-units b{display:block;font-size:18px;font-weight:600;line-height:1.35}
+    .vb-wh-units span small{display:block;margin-top:1px;font-size:14px;line-height:1.45;color:var(--wh-quiet)}
+    .vb-wh-bar{display:block;height:4px;margin-top:8px;border-radius:2px;background:var(--wh-line);overflow:hidden}
+    .vb-wh-bar i{display:block;height:100%;border-radius:2px;background:var(--wh-act)}
+    .vb-wh-count{flex:none;min-width:58px;text-align:right;font-style:normal;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+    .vb-wh-count small{font-size:13px;font-weight:500;color:var(--wh-quiet)}
+
+    .vb-wh-preps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+    .vb-wh-preps button{min-height:64px;padding:10px 12px;border-radius:14px;background:var(--wh-sky);text-align:left}
+    .vb-wh-preps b{display:block;font-size:18px;font-weight:600;line-height:1.3}
+    .vb-wh-preps small{display:block;font-size:12.5px;line-height:1.4;color:var(--wh-quiet)}
+    .vb-wh-pick{display:flex;gap:6px;margin:12px -1rem 0;padding:0 1rem 4px;overflow-x:auto;scrollbar-width:none}
+    .vb-wh-pick button{flex:none;min-width:44px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--wh-sky);font-size:16px;font-weight:600;color:var(--wh-quiet)}
+    .vb-wh-pick button.on{background:var(--wh-act);color:#fff}
+    .vb-wh-group{margin-top:14px;border-top:1px solid var(--wh-line)}
+    .vb-wh-head+.vb-wh-preps+.vb-wh-group{margin-top:28px}
+    .vb-wh-group>summary{display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:0 4px}
+    .vb-wh-group>summary b{font-size:17px;font-weight:600}
+    .vb-wh-group>summary span{font-size:14px;color:var(--wh-quiet)}
+    .vb-wh-group>summary span::after,.vb-wh-sets summary::after{content:"";display:inline-block;width:8px;height:8px;margin:0 4px 3px 10px;border-right:2px solid var(--wh-quiet);border-bottom:2px solid var(--wh-quiet);transform:rotate(45deg);flex:none}
+    .vb-wh-group[open]>summary span::after,.vb-wh-sets details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+
+    .vb-wh-title p{margin-top:2px;font-size:16px;color:var(--wh-quiet)}
+    .vb-wh-tabs{display:flex;gap:4px;margin-top:18px;padding:4px;border-radius:24px;background:var(--wh-sky)}
+    .vb-wh-tabs button{flex:1;min-height:44px;border-radius:20px;font-size:15px;font-weight:600;color:var(--wh-quiet)}
+    .vb-wh-tabs button.on{background:var(--wh-paper);color:var(--wh-ink)}
+    .vb-wh-tabs small{margin-left:5px;font-size:13px;font-weight:500}
+    .vb-wh-sets{margin-top:8px}
+    .vb-wh-sets>li{border-bottom:1px solid var(--wh-line)}
+    .vb-wh-sets summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px}
+    .vb-wh-sets summary em{flex:none;width:24px;font-style:normal;font-size:15px;font-weight:600;color:var(--wh-quiet);font-variant-numeric:tabular-nums}
+    .vb-wh-sets summary b{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vb-wh-sets summary span{flex:none;font-size:14px;color:var(--wh-quiet);font-variant-numeric:tabular-nums}
+    .vb-wh-sets summary span.done{color:var(--wh-act);font-weight:600}
+    html.dark .vb-wh-sets summary span.done{color:#9DB4F5}
+    .vb-wh-sets details ul,.vb-wh-again{padding:0 4px}
+    .vb-wh-sets details li button,.vb-wh-again button{display:block;width:100%;padding:10px 0 10px 36px;text-align:left}
+    .vb-wh-again button{padding-left:0;border-bottom:1px solid var(--wh-line)}
+    .vb-wh-sets details li b,.vb-wh-again b{display:block;font-size:17px;font-weight:600;line-height:1.35}
+    .vb-wh-sets details li span,.vb-wh-again span{display:block;font-size:15px;line-height:1.45;color:var(--wh-quiet)}
+    .vb-wh-sets details li small{display:block;margin-top:2px;font-size:14px;color:var(--wh-act)}
+    html.dark .vb-wh-sets details li small{color:#9DB4F5}
+    .vb-wh-acts{display:flex;gap:8px;padding:4px 0 18px}
+    .vb-wh-acts button{flex:1;margin-top:10px}
+
+    .vb-wc{padding-bottom:120px}
+    .vb-wc-top{display:flex;align-items:center;justify-content:space-between}
+    .vb-wc-top>span{font-size:15px;font-weight:600;color:var(--wh-quiet);font-variant-numeric:tabular-nums}
+    .vb-wc-steps{display:flex;gap:5px;margin-top:4px}
+    .vb-wc-steps i{flex:1;height:5px;border-radius:3px;background:var(--wh-line)}
+    .vb-wc-steps i.done{background:var(--wh-act)}
+    .vb-wc-steps i.on{background:var(--wh-act);opacity:.45}
+    .vb-wc-word{padding:32px 0 0}
+    .vb-wh .vb-wc-word h2{font-size:clamp(34px,10vw,46px);line-height:1.15;letter-spacing:-.03em}
+    .vb-wh .vb-wc-word h2.long{font-size:clamp(24px,6.6vw,32px);line-height:1.3}
+    .vb-wc-word p{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px;font-size:16px;color:var(--wh-quiet)}
+    .vb-wc-word p button{display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:var(--wh-sky);color:var(--wh-act)}
+    html.dark .vb-wc-word p button{color:#9DB4F5}
+    .vb-wc-word p button.say{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 16px;font-size:15px;font-weight:600}
+    .vb-wc-mean{margin-top:14px}
+    .vb-wc-mean>p{font-size:21px;font-weight:600;line-height:1.45}
+    .vb-wc-ex{margin-top:12px;font-size:16px;line-height:1.55}
+    .vb-wc-ex mark{background:var(--wh-sky)!important;color:inherit!important}
+    html.dark .vb-wc-ex mark{background:var(--wh-mark)!important}
+    .vb-wc-ex small{display:block;margin-top:2px;font-size:15px;color:var(--wh-quiet)}
+    .vb-wc-dock{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:30;padding:10px 16px 12px;background:var(--wh-paper);border-top:1px solid var(--wh-line)}
+    .vb-wc-dock .vb-wh-main{max-width:688px;margin:0 auto}
+
+    .vb-wn section{margin-top:26px}
+    .vb-wn ul{margin-top:4px}
+    .vb-wn li button{display:block;width:100%;padding:9px 0;border-bottom:1px solid var(--wh-line);text-align:left}
+    .vb-wn li b{display:block;font-size:17px;font-weight:600;line-height:1.4;color:var(--wh-ink)}
+    .vb-wn li span{display:block;font-size:15px;line-height:1.45;color:var(--wh-quiet)}
+    .vb-wn mark{padding:0 5px;border-radius:5px;background:var(--wh-mark);color:inherit}
+    .vb-wn .vb-wn-fam button{display:grid;grid-template-columns:auto auto 1fr auto;gap:0 8px;align-items:baseline}
+    .vb-wn .vb-wn-fam i{font-style:normal;font-size:13px;color:var(--wh-quiet)}
+    .vb-wn .vb-wn-fam span{grid-column:1/-1}
+    .vb-wn .vb-wn-fam .vb-wn-deep{grid-row:1;grid-column:4;color:var(--wh-act);font-weight:600}
+    html.dark .vb-wn .vb-wn-fam .vb-wn-deep{color:#9DB4F5}
+    .vb-wn summary{min-height:44px;padding:12px 0;font-size:15px;font-weight:600;color:var(--wh-act)}
+    html.dark .vb-wn summary{color:#9DB4F5}
+    .vb-wn details[open] summary{display:none}
+    @media (min-width:640px){.vb-wh-preps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media (min-width:1024px){
+      .vb-wc{padding-bottom:32px}
+      .vb-wc-dock{position:sticky;bottom:0;margin-top:28px;padding:14px 0;background:var(--vb-bg)}
+      .vb-wh-units{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
+    }
+
+    /* 써먹기 */
+    .vb-use h2{margin-top:28px;font-size:24px}
+    .vb-use .vb-use-line{margin-top:24px;font-size:clamp(26px,7.4vw,34px);font-weight:600;line-height:1.35;letter-spacing:-.02em}
+    .vb-use .vb-use-mean{margin-top:12px;font-size:18px;line-height:1.5;color:var(--wh-quiet)}
+    .vb-use-line span{color:var(--wh-act);letter-spacing:.02em}
+    .vb-use-line span.plain{color:inherit;letter-spacing:inherit}
+    .vb-use-line span.ok,.vb-use-fb.ok{color:#227A54}
+    .vb-use-line span.no,.vb-use-fb.no{color:#C23D32}
+    html.dark .vb-use-line span{color:#9DB4F5}
+    html.dark .vb-use-line span.plain{color:inherit}
+    html.dark .vb-use-line span.ok,html.dark .vb-use-fb.ok{color:#7CCBA2}
+    html.dark .vb-use-line span.no,html.dark .vb-use-fb.no{color:#F19A92}
+    .vb-use input,.vb-use textarea{width:100%;margin-top:22px;padding:14px 18px;border:1.5px solid var(--wh-line);border-radius:18px;background:var(--wh-paper);color:var(--wh-ink);font-size:19px;line-height:1.5}
+    .vb-use input:focus,.vb-use textarea:focus{border-color:var(--wh-act);outline:none}
+    .vb-use input::placeholder,.vb-use textarea::placeholder{color:var(--wh-quiet)}
+    .vb-use-fb{margin-top:16px;font-size:16px;font-weight:600;line-height:1.5}
+    .vb-use-tips{margin-top:8px;padding-left:18px;list-style:disc;font-size:15px;line-height:1.55;color:var(--wh-quiet)}
+    .vb-use-listen{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;font-size:15px;font-weight:600;color:var(--wh-act)}
+    html.dark .vb-use-listen{color:#9DB4F5}
+    .vb-wc-mine{margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--wh-sky)}
+    .vb-wc-mine small{font-size:13px;color:var(--wh-quiet)}
+    .vb-wc-mine p{font-size:16px;line-height:1.5}
+
+    /* 외우기: 훑기 → 뜻 → 영어 → 말하기 */
+    .vb-wl-steps{display:flex;gap:8px;margin-top:4px}
+    .vb-wl-steps li{flex:1;font-size:13px;font-weight:500;line-height:1.4;color:var(--wh-quiet)}
+    .vb-wl-steps li.on{font-weight:700;color:var(--wh-act)}
+    html.dark .vb-wl-steps li.on{color:#9DB4F5}
+    .vb-wl-steps li>i{display:block;height:5px;margin-bottom:5px;border-radius:3px;background:var(--wh-line);overflow:hidden}
+    .vb-wl-steps li>i>i{display:block;height:100%;border-radius:3px;background:var(--wh-act)}
+    .vb-wl-ask{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:22px}
+    .vb-wl-ask p{font-size:17px;line-height:1.45;color:var(--wh-quiet)}
+    .vb-wl-ask button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;color:var(--wh-quiet)}
+    .vb-wl-body{padding-top:clamp(12px,5vh,44px)}
+    .vb-wl .vb-wl-body h2{font-size:clamp(36px,11vw,52px);line-height:1.15;letter-spacing:-.03em}
+    .vb-wl .vb-wl-body h2.long{font-size:clamp(25px,7vw,34px);line-height:1.3}
+    .vb-wl .vb-wl-body h2.answer{margin-top:22px;color:var(--wh-act)}
+    html.dark .vb-wl .vb-wl-body h2.answer{color:#9DB4F5}
+    .vb-wl-sub{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:16px;color:var(--wh-quiet)}
+    .vb-wl-speak{display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:var(--wh-sky);color:var(--wh-act)}
+    html.dark .vb-wl-speak{color:#9DB4F5}
+    .vb-wl-mean{margin-top:14px}
+    .vb-wl-mean:first-child{margin-top:0}
+    .vb-wl-mean p{font-size:clamp(23px,6.4vw,28px);font-weight:600;line-height:1.4}
+    .vb-wl-hint{margin-top:16px;font-size:24px;font-weight:600;color:var(--wh-act)}
+    html.dark .vb-wl-hint{color:#9DB4F5}
+    .vb-wl-dock{display:flex;gap:10px;max-width:688px;margin:0 auto}
+    .vb-wl-dock button{flex:1;margin:0!important}
+    .vb-wl-clock{max-width:688px;height:4px;margin:0 auto 10px;border-radius:2px;background:var(--wh-line);overflow:hidden}
+    .vb-wl-clock i{display:block;height:100%;border-radius:2px;background:var(--wh-act)}
+    .vb-wl-veil .vb-wn li span{color:transparent!important;background:var(--wh-line);border-radius:8px;width:9em;max-width:60%;height:1.1em;margin:4px 0;overflow:hidden;user-select:none}
+    .vb-wl-steps+.vb-wh-hero{margin-top:18px}
+    .vb-wh-sets .vb-wh-acts{padding:0 0 8px}
+    .vb-wh-sets .vb-wh-acts button{margin-top:4px}
+    .vb-wh-hard{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px 18px;border:1px solid var(--wh-line);border-radius:20px;background:var(--wh-paper)}
+    .vb-wh-hard>div{flex:1;min-width:0}
+    .vb-wh-hard p{margin-top:2px;font-size:14px;line-height:1.5;color:var(--wh-quiet)}
+    .vb-wh-hard .vb-wh-second{flex:none;width:auto;margin:0;padding:0 16px;background:var(--wh-sky);border-color:transparent;color:var(--wh-act);font-size:15px}
+    html.dark .vb-wh-hard .vb-wh-second{color:#9DB4F5}
+
+    /* 집중 화면: 배우는 동안에는 메뉴를 치운다. 나가는 길은 왼쪽 위 하나. */
+    body.vb-focus-mode #mobile-bottom-nav,body.vb-focus-mode header,body.vb-focus-mode .vb-sidebar{display:none!important}
+    body.vb-focus-mode #app-main{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
+    body.vb-focus-mode .vb-wc-dock{bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+    html.dark body.vb-focus-mode .vb-wc-dock{background:var(--vb-bg)}
+    /* @vb-shared-css:word-home:end */
     /* @vb-shared-css:soft-ui:begin */
     /* VocaBridge 시험 디자인 "부드러운 화면". 모든 규칙은 html.vb-soft 일 때만 적용된다. */
     html.vb-soft{--sf-sky:#E9EEFB;--sf-ink:#28324F;--sf-quiet:#566080;--sf-act:#3258C4;--sf-on-act:#fff;--sf-line:#DDE4F4;--sf-paper:#fff;--sf-node:#EFA0B8;--sf-rest:#A9B8E2}
@@ -3361,6 +3556,8 @@
         fsrs: {},
         fsrsRetention: 0.9,
         wordNotes: {},
+        wordSteps: {},
+        wordHard: {},
         activeGrammarId: 'g31',
         grammarDrillAnswers: {},
         grammarStats: null,
@@ -3769,7 +3966,9 @@
           const category = TOEIC122_CATEGORY;
           const difficulty = DIFF_LIST.includes(raw.difficulty) ? raw.difficulty : '필수';
           const kind = raw.kind === 'idiom' ? 'idiom' : 'vocab';
-          const idiomNote = raw.idiom ? [(raw.idiom + (raw.idiomMeaning ? ' — ' + raw.idiomMeaning : ''))] : [];
+          // 단어장의 같은 줄에 있어도 뿌리가 다른 표현이면 짝꿍으로 붙이지 않는다 (예: cover letter 와 a requirement of)
+          const idiomFits = Boolean(raw.idiom) && w.toLowerCase().split(/[^a-z]+/).some((t) => t.length >= 4 && raw.idiom.toLowerCase().includes(t.slice(0, Math.max(4, t.length - 3))));
+          const idiomNote = idiomFits ? [(raw.idiom + (raw.idiomMeaning ? ' — ' + raw.idiomMeaning : ''))] : [];
           const rawItem = {
             id,
             word: w,
@@ -3783,7 +3982,7 @@
             cefr: deriveCefrLevel(difficulty, category),
             meaning: raw.meaning || '',
             prepositions: Array.isArray(raw.prepositions) ? raw.prepositions.slice() : idiomNote,
-            collocation: raw.collocation || (raw.idiom ? (raw.idiom + (raw.idiomMeaning ? ' — ' + raw.idiomMeaning : '')) : ''),
+            collocation: raw.collocation || (idiomFits ? (raw.idiom + (raw.idiomMeaning ? ' — ' + raw.idiomMeaning : '')) : ''),
             grammar: raw.grammar || '',
             exampleEn: raw.exampleEn || '',
             exampleKo: raw.exampleKo || '',
@@ -3969,6 +4168,8 @@
           fsrsRetention: state.fsrsRetention,
           studyRecall: state.studyRecall,
           wordNotes: state.wordNotes,
+          wordSteps: state.wordSteps,
+          wordHard: state.wordHard,
           grammarDrillAnswers: state.grammarDrillAnswers,
           grammarSrs: state.grammarSrs,
           grammarStats: state.grammarStats,
@@ -4382,7 +4583,7 @@
               vbKokoroLoadingId = null;
               if (!vbKokoroFallbackNotified && typeof navigator !== 'undefined' && navigator.onLine !== false) {
                 vbKokoroFallbackNotified = true;
-                showToast('AI 원어민 발음 연결이 지연되어 기기 기본 음성으로 재생해요.', 'info');
+                if (!vbFocusing()) showToast('AI 원어민 발음 연결이 지연되어 기기 기본 음성으로 재생해요.', 'info');
               }
               speakLocal();
             }
@@ -5969,7 +6170,7 @@
         wrongWordIds,
         details,
         kind: ex.questions.length && ex.questions.every(q => q.qType === 'grammar') ? 'grammar' : 'vocab',
-        report: buildStudentReport(),
+        report: null, // 자율 학습 기록은 학생만 본다. 선생님께는 이 시험의 결과만 간다.
         submittedAt: nowLabel()
       };
       ex.finished = true;
@@ -7208,12 +7409,14 @@
       if (typeof document === 'undefined') return;
       const inExam = state.role !== 'tutor' && state.studentTab === 'exam' && !!state.activeExam && !state.activeExam.finished;
       document.body.classList.toggle('vb-exam-mode', inExam);
+      document.body.classList.toggle('vb-focus-mode', vbFocusing());
     }
 
     function render() {
       const main = document.getElementById('app-main');
       try {
         vbNavScrollBefore();
+        vbWordEnter(vbNav.restoring);
         renderHeader();
         if (state.role === 'tutor') {
           if (state.tutorTab === 'bank') main.innerHTML = renderTutorBank();
@@ -7221,7 +7424,7 @@
           else main.innerHTML = renderTutorRequests();
         } else {
           if (state.studentTab === 'inbox') main.innerHTML = vbSoftOn() ? vbSoftHome() + renderStudentSegment() + renderStudentInbox() + vbSoftFooter() : renderStudentSegment() + renderStudentInbox();
-          else if (state.studentTab === 'study') main.innerHTML = renderStudentSegment() + renderSingleWordScreen();
+          else if (state.studentTab === 'study') main.innerHTML = renderStudentSegment() + vbRenderWordTab();
           else if (state.studentTab === 'grammar') main.innerHTML = renderStudentSegment() + renderGrammarLab();
           else if (state.studentTab === 'exam') main.innerHTML = renderStudentExam();
           else main.innerHTML = renderStudentSegment() + renderStudentWrong();
@@ -7241,6 +7444,7 @@
         bindDynamicEvents();
         vbNavTrackScreen();
         vbNavScrollAfter(vbStudyFitViewport);
+        vbWordAfter();
         vbExamModeChrome();
       } catch (renderErr) {
         if (main) {
@@ -8842,6 +9046,7 @@
       if (isInputFocused) return;
       const onStudy = (state.role === 'tutor' && state.tutorTab === 'study') || (state.role === 'student' && state.studentTab === 'study');
       if (!onStudy) return;
+      if (state.role !== 'tutor' && vbWord.mode !== 'old' && vbWordIndex()) return;
       if (e.key === 'ArrowRight') {
         state.studyIndex += 1;
         render();
@@ -9765,6 +9970,8 @@
       fuzzyIds: () => [],
       fsrs: () => ({}),
       wordNotes: () => ({}),
+      wordSteps: () => ({}),
+      wordHard: () => ({}),
       grammarDrillAnswers: () => ({}),
       grammarStats: () => null,
       grammarSrs: () => ({ cards: {}, wrong: [] }),
@@ -9864,7 +10071,7 @@
       if (!obj || typeof obj !== 'object') return false;
       const arrKeys = ['students', 'assignments', 'results', 'selectedWordIds', 'masteredIds', 'starredIds', 'fuzzyIds', 'customWords', 'deletedWordIds', 'grammarMocks', 'exams'];
       for (const k of arrKeys) if (Array.isArray(obj[k]) && obj[k].length > 0) return true;
-      const mapKeys = ['wordNotes', 'fsrs', 'grammarDrillAnswers', 'editedWords', 'part6Answers'];
+      const mapKeys = ['wordNotes', 'wordSteps', 'wordHard', 'fsrs', 'grammarDrillAnswers', 'editedWords', 'part6Answers'];
       for (const k of mapKeys) if (obj[k] && typeof obj[k] === 'object' && Object.keys(obj[k]).length > 0) return true;
       if (obj.activeStudentName) return true;
       if (obj.dailyLog || obj.grammarStats) return true;
@@ -10696,7 +10903,7 @@
         paragraphs: [
           '이용자가 작성한 학습 기록·시험 답안의 내용은 이용자에게 귀속됩니다. 운영자는 서비스 제공과 개선을 위한 범위에서만 이를 처리합니다.',
           '서비스의 화면·문항·어휘 데이터·코드에 대한 권리는 운영자 또는 정당한 권리자에게 있습니다. 이용자는 이를 무단으로 복제·배포·판매할 수 없습니다.',
-          '학생이 시험을 제출하면 학습량 요약(학습한 단어 수, 복습 대기 수, 문법 단원별 정답 수 등 숫자 정보)이 담당 선생님에게 함께 전달됩니다.'
+          '학생이 시험을 제출하면 그 시험의 점수, 문항별 답과 풀이 시간이 담당 선생님에게 전달됩니다. 혼자 공부한 기록(외우던 단어, 막힌 단어, 복습 현황, 연습 문제 결과)은 선생님에게 전달되지 않습니다.'
         ]
       },
       {
@@ -10755,7 +10962,7 @@
       {
         title: '3. 개인정보의 처리 목적',
         paragraphs: [
-          '① 회원 식별과 로그인, ② 시험 출제·응시·채점과 학습 리포트 제공, ③ 학습 기록의 기기 간 동기화, ④ 서비스 장애 대응과 보안 유지, ⑤ 법령상 의무 이행. 위 목적 이외로 이용하지 않으며, 목적이 바뀌면 사전에 알리고 동의를 받습니다.'
+          '① 회원 식별과 로그인, ② 시험 출제·응시·채점과 결과 제공, ③ 학습 기록의 기기 간 동기화, ④ 서비스 장애 대응과 보안 유지, ⑤ 법령상 의무 이행. 위 목적 이외로 이용하지 않으며, 목적이 바뀌면 사전에 알리고 동의를 받습니다.'
         ]
       },
       {
@@ -11311,6 +11518,1128 @@
       return '<p class="vb-soft-foot">새 디자인을 시험하는 화면입니다. <a href="?look=basic">기존 화면으로 보기</a></p>';
     }
     /* @vb-shared:soft-ui:end */
+    /* @vb-shared:word-home:begin */
+    // VocaBridge Shared Module: 학생 '단어' 탭 (주제별 기본·관용표현·심화, 단어 가족, 전치사)
+    // ---------------------------------------------------------------------------
+    // 학생 앱에만 들어간다 (scripts/sync-shared.mjs). 자료: student/data/word-net.json (원본 shared/word-net.json)
+    //  - 기본   = 『토익 영단어』 단어장의 단어, 심화 = 같은 주제로 묶은 앱의 나머지 단어
+    //  - 묶음   = 모양만 바뀐 단어(qualify · qualified · qualification)를 하나로 본 것. 한 번에 20개를 배운다(word-learn).
+    //  - 배움   = 묶음 안의 단어 하나라도 복습 기록이 있으면 배운 것으로 센다. 파생어·전치사·관용표현은 세 단계를 마친 단어만 연다.
+    // ---------------------------------------------------------------------------
+
+    const VB_SET_SIZE = 20;
+
+    const VB_WORD_TOPICS = [
+      ['01', '채용', '지원서를 쓰고 면접을 준비할 때'],
+      ['02', '규칙·법률', '규정을 읽고 지켜야 할 것을 가려낼 때'],
+      ['03', '사무 1', '일을 맡고 지시를 주고받을 때'],
+      ['04', '사무 2', '동료와 의견을 나누고 협력할 때'],
+      ['05', '사무 3', '자료를 만들고 보고할 때'],
+      ['06', '여가·공동체', '공연과 행사에 참여할 때'],
+      ['07', '마케팅 1', '시장을 조사하고 경쟁사와 비교할 때'],
+      ['08', '마케팅 2', '광고를 만들고 고객을 끌 때'],
+      ['09', '경제', '경기 흐름을 다룬 기사를 읽을 때'],
+      ['10', '쇼핑', '물건을 고르고 환불받을 때'],
+      ['11', '제품개발', '새 제품을 기획하고 소개할 때'],
+      ['12', '생산', '공장 설비와 안전을 이야기할 때'],
+      ['13', '고객서비스', '불만을 듣고 해결해 줄 때'],
+      ['14', '여행·공항', '비행기를 타고 일정을 짤 때'],
+      ['15', '계약', '조건을 협상하고 계약서를 쓸 때'],
+      ['16', '상거래', '주문하고 대금을 치를 때'],
+      ['17', '무역·배송', '물건을 보내고 받을 때'],
+      ['18', '숙박·식당', '호텔과 식당을 이용할 때'],
+      ['19', '수익', '매출이 오르내린 까닭을 설명할 때'],
+      ['20', '회계', '예산을 짜고 비용을 정리할 때']
+    ];
+
+    const VB_WORD_EXTRA = [
+      ['health', '건강·의료'], ['nature', '자연·과학'], ['society', '학문·사회'], ['feeling', '감정·성격'],
+      ['action', '동작·사물 (Part 1)'], ['general', '두루 쓰는 말'], ['lc', 'LC 실전 패턴'], ['para', '바꿔 쓰는 표현'],
+      ['conf', '헷갈리는 짝'], ['idiom', '관용표현 더하기'], ['book', '교재 표현'], ['review', '실전 리뷰']
+    ];
+
+    const VB_PREP_IMAGE = [
+      ['to', '닿는 곳, 대상'], ['for', '목적, 대가'], ['with', '함께하는 상대'], ['of', '속한 것, 내용'],
+      ['in', '안, 분야'], ['on', '붙어 있음, 주제'], ['from', '출발, 분리'], ['at', '지점, 시점'],
+      ['about', '관련된 내용'], ['by', '수단, 차이'], ['into', '안으로, 변화'], ['against', '맞섬, 대비'],
+      ['over', '위로, 넘어섬'], ['out', '밖으로, 끝까지'], ['up', '위로, 완전히'], ['off', '떨어짐, 중단'],
+      ['back', '되돌림'], ['down', '아래로, 줄어듦'], ['as', '자격, 역할'], ['under', '아래, 진행 중'], ['without', '없이'], ['within', '범위 안'],
+      ['to do', '앞으로 할 일'], ['그 밖에', '사이, 통과, 뒤']
+    ];
+
+    function vbNetKey(text) {
+      return String(text || '').toLowerCase().replace(/\s*\(\d\)\s*$/, '').replace(/\s+/g, ' ').trim();
+    }
+
+    /** 전치사 꼴 → 실제 표현. '~' 자리에 단어가 들어간다: ('honor','in ~ of') → 'in honor of' */
+    function vbNetPhrase(head, form) {
+      return form.includes('~') ? form.replace('~', head) : `${head} ${form}`;
+    }
+
+    /** 이 꼴을 어느 전치사 아래에 둘지 */
+    function vbNetPrepOf(form) {
+      if (form === 'to do') return 'to do';
+      const names = VB_PREP_IMAGE.map((x) => x[0]);
+      return form.split(' ').find((t) => names.includes(t)) || '그 밖에';
+    }
+
+    const VB_POS_SHORT = [[/^명사/, '명사'], [/^동사/, '동사'], [/^형용사/, '형용사'], [/^부사/, '부사'], [/^전치사/, '전치사'], [/^접속/, '접속사']];
+    /** 품사 표시. 자료에 없으면 확실한 어미일 때만 알려 주고, 아니면 비워 둔다. */
+    function vbNetPos(text, pos) {
+      const hit = VB_POS_SHORT.find(([re]) => re.test(pos || ''));
+      if (hit) return hit[1];
+      const t = vbNetKey(text);
+      if (/[^a-z]/.test(t)) return '';
+      if (/(tion|sion|ment|ness|ity|ance|ence|ship)$/.test(t) && t.length > 6) return '명사';
+      if (/(ous|ful|able|ible)$/.test(t) && t.length > 6) return '형용사';
+      if (/(ify|ize)$/.test(t) && t.length > 5) return '동사';
+      return '';
+    }
+
+    /** 단어 목록 + 연결 자료 → 단어 탭이 쓰는 색인. 화면과 무관한 순수 함수. */
+    function vbNetBuild(words, net) {
+      const byId = new Map();
+      const byKey = new Map();
+      const famOf = new Map();
+      (net.families || []).forEach((g, i) => g.forEach((t) => famOf.set(t, i)));
+      words.forEach((w) => {
+        if (!w || !w.id || !w.word) return;
+        byId.set(w.id, w);
+        const k = vbNetKey(w.word);
+        if (!byKey.has(k)) byKey.set(k, []);
+        byKey.get(k).push(w);
+      });
+      const isBook = (w) => String(w.id).startsWith('tp-');
+      byKey.forEach((list) => list.sort((a, b) => (isBook(b) ? 1 : 0) - (isBook(a) ? 1 : 0)));
+      const groupKey = (text) => { const k = vbNetKey(text); return famOf.has(k) ? `f${famOf.get(k)}` : k; };
+      const rank = (w) => { const k = vbNetKey(w.word); return famOf.has(k) ? net.families[famOf.get(k)].indexOf(k) : 0; };
+      /** 같은 가족·같은 철자를 한 묶음으로. 순서는 단어장에 처음 나온 순서. */
+      const bundle = (list) => {
+        const map = new Map();
+        list.forEach((w) => {
+          const key = groupKey(w.word);
+          if (!map.has(key)) map.set(key, { key, items: [] });
+          map.get(key).items.push(w);
+        });
+        return [...map.values()].map((b) => ({ key: b.key, items: b.items, lead: b.items.reduce((a, c) => (rank(c) < rank(a) ? c : a)) }));
+      };
+      const units = [];
+      const unit = (id, group, name, hint, tabs) => {
+        const made = tabs.map(([tab, label, list]) => ({ tab, label, words: list.length, bundles: bundle(list) })).filter((t) => t.words);
+        if (made.length) units.push({ id, group, name, hint, tabs: made });
+      };
+      const book = words.filter((w) => w && isBook(w));
+      const extra = (code) => ((net.topics || {})[code] || []).map((id) => byId.get(id)).filter(Boolean);
+      VB_WORD_TOPICS.forEach(([no, name, hint]) => {
+        const mine = (w) => String(w.topicCategory || w.subCategory || '').startsWith(`${no}.`);
+        unit(no, 'topic', name, hint, [
+          ['base', '기본', book.filter((w) => w.kind !== 'idiom' && w.section === 'topic' && mine(w))],
+          ['idiom', '관용표현', book.filter((w) => w.kind === 'idiom' && mine(w))],
+          ['deep', '심화', extra(no)]
+        ]);
+      });
+      const rest = [['day', '회사 이야기'], ['extra', '전치사·연어 정리'], ['date', '파트별 정리'], ['review', '기출 정리']];
+      rest.forEach(([section, group]) => {
+        [...new Set(book.filter((w) => w.section === section).map((w) => w.subCategory))].forEach((sub) => {
+          unit(`${section}:${sub}`, group, String(sub).replace(/^day\d+\s*/, '').replace(/^출 4권/, '기출 4권').replace(/^S기출/, '기출').replace('RC ·', 'RC').replace('LC ·', 'LC'), '', [
+            ['base', '기본', book.filter((w) => w.section === section && w.subCategory === sub)],
+            ['idiom', '관용표현', section === 'day' ? book.filter((w) => w.kind === 'idiom' && w.topicCategory === sub) : []]
+          ]);
+        });
+      });
+      VB_WORD_EXTRA.forEach(([code, name]) => unit(`x:${code}`, '심화 모음', name, '', [['deep', '심화', extra(code)]]));
+
+      // 여러 낱말로 된 표현을 낱말로 찾는 색인
+      const phrases = new Map();
+      const seen = new Set();
+      [...words].sort((a, b) => (isBook(b) ? 1 : 0) - (isBook(a) ? 1 : 0)).forEach((w) => {
+        const k = vbNetKey(w.word);
+        if (!k.includes(' ') || k.length > 48 || seen.has(k)) return;
+        seen.add(k);
+        new Set(k.match(/[a-z][a-z'-]+/g) || []).forEach((t) => {
+          if (t.length < 3) return;
+          if (!phrases.has(t)) phrases.set(t, []);
+          phrases.get(t).push(w);
+        });
+      });
+      return { net, byId, byKey, famOf, units, phrases, groupKey, isBook };
+    }
+
+    const vbCorePhrase = (t) => vbNetKey(t).replace(/\([^)]*\)|\+.*$/g, '').replace(/\b(be|a|an|the|to do|something|someone|one's)\b|~/g, ' ').replace(/\b[ab]\b|\bn\b/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+    /** 단어 하나에서 뻗는 것: 모양이 바뀐 단어, 전치사별 뜻, 실제 표현 */
+    function vbNetOf(ix, word) {
+      const key = vbNetKey(word.word);
+      const members = ix.famOf.has(key) ? ix.net.families[ix.famOf.get(key)] : [key];
+      const family = members.filter((t) => t !== key && ix.byKey.has(t)).map((t) => ix.byKey.get(t)[0]);
+      const preps = [];
+      [key, ...members.filter((t) => t !== key)].forEach((t) => (ix.net.preps[t] || []).forEach(([form, mean]) => preps.push({ head: t, form, prep: vbNetPrepOf(form), text: vbNetPhrase(t, form), mean })));
+      const shown = new Set([vbCorePhrase(word.word), ...preps.map((p) => vbCorePhrase(p.text))]);
+      let look = members;
+      if (key.includes(' ')) {
+        const last = (key.replace(/\(.*?\)|\/.*$/g, '').match(/[a-z][a-z'-]+/g) || []).pop() || '';
+        look = last.length >= 5 && !VB_PREP_IMAGE.some(([p]) => p === last) ? [last] : [];
+      }
+      const exprs = [];
+      look.forEach((t) => (ix.phrases.get(t) || []).forEach((w) => {
+        const core = vbCorePhrase(w.word);
+        if (w.id === word.id || !w.meaning || shown.has(core)) return;
+        shown.add(core);
+        exprs.push(w);
+      }));
+      exprs.sort((a, b) => a.word.length - b.word.length);
+      return { family, preps, exprs };
+    }
+
+    /** 같은 철자 항목의 뜻을 한데 모은다 (단어장에 두 번 나온 단어) */
+    function vbNetMeanings(ix, bundle) {
+      const key = vbNetKey(bundle.lead.word);
+      const all = [...new Set(bundle.items.filter((w) => vbNetKey(w.word) === key).map((w) => String(w.meaning || '').trim()).filter(Boolean))];
+      const parts = (m) => m.split(/[,;/]/).map((x) => x.trim()).filter(Boolean);
+      // '확장하다'가 '확장하다, 확대하다'에 이미 들어 있으면 한 번만 보여 준다
+      return all.filter((m) => !all.some((o) => o !== m && o.length > m.length && parts(m).every((x) => parts(o).includes(x))));
+    }
+
+    /** 자료에 빠진 발음·품사·예문은 같은 철자의 다른 항목에서 빌려 온다 */
+    function vbNetInfo(ix, word) {
+      const same = ix.byKey.get(vbNetKey(word.word)) || [];
+      const pick = (f) => word[f] || (same.find((w) => w[f]) || {})[f] || '';
+      const ex = word.exampleEn ? word : same.find((w) => w.exampleEn) || {};
+      // pdf-* 자료는 품사가 모두 '명사'로 채워져 있어 믿지 않는다
+      const pos = same.filter((w) => !String(w.id).startsWith('pdf-')).map((w) => vbNetPos('', w.pos)).find(Boolean) || vbNetPos(word.word, '');
+      return { ipa: pick('ipa'), pos, exampleEn: ex.exampleEn || '', exampleKo: ex.exampleKo || '' };
+    }
+
+    function vbSets(bundles, size = VB_SET_SIZE) {
+      const out = [];
+      for (let i = 0; i < bundles.length; i += size) out.push(bundles.slice(i, i + size));
+      // 마지막에 몇 개만 남으면 앞 세트와 고르게 나눈다
+      if (out.length > 1 && out[out.length - 1].length < size / 4) {
+        const rest = out.splice(-2).flat();
+        const half = Math.ceil(rest.length / 2);
+        out.push(rest.slice(0, half), rest.slice(half));
+      }
+      return out;
+    }
+
+    // ---------------------------------------------------------------- 상태
+    const vbWord = { net: null, ix: null, ixLen: -1, ixRef: null, mode: 'home', unit: '', tab: 'base', prep: '', run: null, learn: null, grow: null, clock: null, inStudy: false, tapped: false, use: null, q: '', focus: null, stack: [] };
+
+    async function vbWordLoadNet() {
+      if (vbWord.net || typeof fetch !== 'function') return;
+      try {
+        const res = await fetch('./data/word-net.json', { cache: 'default' });
+        if (!res || !res.ok) return;
+        const data = await res.json();
+        if (!data || !data.topics || !data.preps) return;
+        vbWord.net = data;
+        if (state.studentTab === 'study' && typeof render === 'function') render();
+      } catch (err) { /* 오프라인 첫 실행: 예전 카드 화면으로 계속 쓴다 */ }
+    }
+
+    function vbWordIndex() {
+      if (!vbWord.net || !state.words.some((w) => w && String(w.id).startsWith('tp-'))) return null;
+      if (!vbWord.ix || vbWord.ixLen !== state.words.length || vbWord.ixRef !== state.words) {
+        vbWord.ix = vbNetBuild(state.words, vbWord.net);
+        vbWord.ixLen = state.words.length;
+        vbWord.ixRef = state.words;
+      }
+      return vbWord.ix;
+    }
+
+    function vbWordLearned(ix) {
+      const out = new Set();
+      Object.keys(getFsrsMap()).forEach((id) => { const w = ix.byId.get(id); if (w) out.add(ix.groupKey(w.word)); });
+      return out;
+    }
+
+    const vbDoneCount = (bundles, learned) => bundles.reduce((n, b) => n + (learned.has(b.key) ? 1 : 0), 0);
+    const vbUnitOf = (ix, id) => ix.units.find((u) => u.id === id);
+    const vbTabOf = (u, tab) => u.tabs.find((t) => t.tab === tab) || u.tabs[0];
+
+    /** 배웠거나, 막혀서 따로 모아 둔 단어. 다음 학습에서는 둘 다 지나간다. */
+    const vbWordPassed = (ix, learned) => new Set([...learned, ...vbHardWords(ix).map((b) => b.key)]);
+
+    /** 다음에 배울 세트: 주제 01 기본부터 차례로. 모두 배웠으면 관용표현, 심화 순서. */
+    function vbWordNext(ix, learned, from) {
+      const topics = ix.units.filter((u) => u.group === 'topic');
+      const passed = vbWordPassed(ix, learned);
+      const plan = [];
+      ['base', 'idiom', 'deep'].forEach((tab) => topics.forEach((u) => { const t = u.tabs.find((x) => x.tab === tab); if (t) plan.push([u, t]); }));
+      ix.units.filter((u) => u.group !== 'topic').forEach((u) => plan.push([u, u.tabs[0]]));
+      if (from) { const i = plan.findIndex(([u, t]) => u.id === from.unit && t.tab === from.tab); if (i > 0) plan.unshift(plan[i]); }
+      for (const [u, t] of plan) {
+        const sets = vbSets(t.bundles);
+        const no = sets.findIndex((s) => s.some((b) => !passed.has(b.key)));
+        if (no >= 0) return { unit: u, tab: t, no, total: sets.length, set: sets[no] };
+      }
+      return null;
+    }
+
+    // ---------------------------------------------------------------- 이동
+    function vbWordGo(mode, patch) {
+      vbWord.stack.push({ mode: vbWord.mode, unit: vbWord.unit, tab: vbWord.tab, prep: vbWord.prep });
+      Object.assign(vbWord, { mode }, patch || {});
+      vbWord.tapped = true;
+      state.studentTab = 'study';
+      render();
+    }
+
+    /** 단어 탭 안에서 한 단계 뒤로. 더 돌아갈 곳이 없으면 false */
+    function vbWordBack() {
+      if (state.role === 'tutor' || state.studentTab !== 'study' || !vbWordIndex() || !vbWord.stack.length) return false;
+      const was = vbWord.mode;
+      if (was === 'old' && state.studySubMode === 'shadow') { state.studySubMode = 'card'; state.shadowListening = false; }
+      if (was === 'use' || was === 'learn') vbUseStopListening();
+      Object.assign(vbWord, vbWord.stack.pop());
+      // 끝난 외우기·넓히기 화면으로 되돌아가지 않고 단원으로 간다
+      while (['use', 'grow'].includes(was) && ['learn', 'grow'].includes(vbWord.mode) && vbWord.stack.length) Object.assign(vbWord, vbWord.stack.pop());
+      vbNav.viewBack = true;
+      if (typeof stopAllActiveMedia === 'function') stopAllActiveMedia();
+      render();
+      return true;
+    }
+
+    /** 하단 '단어' 탭을 눌렀을 때. 보고 있던 탭을 다시 누르면 첫 화면으로 간다. */
+    function vbWordOnTab(again) {
+      vbWord.tapped = true;
+      if (again || vbWord.mode === 'old') { vbWord.mode = 'home'; vbWord.stack = []; vbWord.run = null; }
+    }
+
+    function vbWordOpenSet(unit, tab, no, redo) {
+      const ix = vbWordIndex();
+      const u = ix && vbUnitOf(ix, unit);
+      if (!u) return false;
+      const t = vbTabOf(u, tab);
+      const set = vbSets(t.bundles)[no];
+      if (!set) return false;
+      const learned = vbWordLearned(ix);
+      const passed = vbWordPassed(ix, learned);
+      const fresh = set.filter((b) => !passed.has(b.key));
+      const again = redo || !fresh.length;
+      if (vbWord.mode === 'use' || vbWord.mode === 'grow') { vbUseStopListening(); vbWord.mode = 'learn'; while (vbWord.stack.length && ['learn', 'grow'].includes(vbWord.stack[vbWord.stack.length - 1].mode)) vbWord.stack.pop(); }
+      if (vbWord.mode === 'home' || vbWord.mode === 'old') { vbWord.stack = [{ mode: 'home', unit: '', tab: 'base', prep: '' }]; Object.assign(vbWord, { mode: 'unit', unit: u.id, tab: t.tab }); }
+      vbLearnOpen(again ? set : fresh, { unit: u.id, tab: t.tab, no, name: u.name }, again);
+      return true;
+    }
+
+    /** '오늘 할 일'의 새 단어, 홈의 이어서 배우기 */
+    function vbWordStartNext(from) {
+      const ix = vbWordIndex();
+      if (!ix) return false;
+      const next = vbWordNext(ix, vbWordLearned(ix), from);
+      return next ? vbWordOpenSet(next.unit.id, next.tab.tab, next.no) : false;
+    }
+
+    /** 미리보기 창의 '이 단어 학습하기': 예전 카드 화면으로 연다 */
+    function vbWordOpenOld() {
+      if (vbWord.mode !== 'old') vbWord.stack = vbWord.inStudy ? vbWord.stack.concat({ mode: vbWord.mode, unit: vbWord.unit, tab: vbWord.tab, prep: vbWord.prep }) : [];
+      vbWord.mode = 'old';
+      vbWord.tapped = true;
+    }
+
+    /** 카드의 '말해 보기': 지금 단어로 말하기 화면을 연다. 뒤로 가면 보던 카드로 온다. */
+    function vbWordOpenLab() {
+      const c = vbWord.grow && vbWord.grow.cards[vbWord.grow.i];
+      if (c) { state.studyListIds = [c.b.lead.id]; state.studyIndex = 0; }
+      vbWordOpenOld();
+      state.studySubMode = 'shadow';
+      state.shadowMode = 'word';
+      state.shadowResult = null;
+      render();
+    }
+
+    /** 화면 구분값: 스크롤 위치 관리(nav-ui)가 쓴다 */
+    function vbWordSig() {
+      if (vbWord.mode === 'learn') return `learn:${vbWord.learn ? `${vbWord.learn.phase}:${vbWord.learn.q[0]}:${vbWord.learn.flash ? 1 : 0}` : ''}`;
+      if (vbWord.mode === 'grow') return `grow:${vbWord.grow ? vbWord.grow.i : ''}`;
+      if (vbWord.mode === 'unit') return `unit:${vbWord.unit}:${vbWord.tab}`;
+      if (vbWord.mode === 'prep') return `prep:${vbWord.prep}`;
+      if (vbWord.mode === 'use') return `use:${vbWord.use ? vbWord.use.i : ''}`;
+      return vbWord.mode;
+    }
+
+    /** render() 시작에서 호출: 다른 화면에서 카드로 바로 들어온 경우(복습·약점 등)는 예전 카드 화면을 쓴다 */
+    function vbWordEnter(restoring) {
+      const el = document.activeElement;
+      vbWord.focus = el && (el.id === 'vb-use-in' || el.id === 'vb-wh-q') ? { id: el.id, sig: vbWordSig(), a: el.selectionStart, b: el.selectionEnd } : null;
+      if (state.role === 'tutor' || state.studentTab !== 'study') { vbUseStopListening(); vbWord.inStudy = false; vbWord.tapped = false; return; }
+      if (!vbWord.inStudy && !vbWord.tapped && !restoring && vbWord.booted) { vbWord.mode = 'old'; vbWord.stack = []; }
+      vbWord.inStudy = true;
+      vbWord.tapped = false;
+    }
+
+    /** render() 끝에서 호출: 쓰던 칸의 커서와 찾기 결과를 되살린다 (뒤에서 동기화가 화면을 다시 그려도 끊기지 않게) */
+    function vbWordAfter() {
+      const f = vbWord.focus;
+      vbWord.focus = null;
+      vbLearnAfter();
+      const q = document.getElementById('vb-wh-q');
+      if (q && vbWord.q) { q.value = vbWord.q; vbWordOnSearch({ target: q }); }
+      if (!f || f.sig !== vbWordSig()) return;
+      const el = document.getElementById(f.id);
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      try { el.setSelectionRange(f.a, f.b); } catch (err) { /* 일부 입력칸은 지원하지 않음 */ }
+    }
+
+    // ---------------------------------------------------------------- 화면
+    const vbNum = (n) => Number(n).toLocaleString('ko-KR');
+    const vbBar = (done, total) => `<i class="vb-wh-bar" aria-hidden="true"><i style="width:${total ? Math.round((done / total) * 100) : 0}%"></i></i>`;
+    const vbBackBtn = (label) => `<button type="button" class="vb-wh-back" data-wh="back"><span aria-hidden="true">‹</span> ${esc(label)}</button>`;
+
+    function vbRenderWordTab() {
+      const ix = vbWordIndex();
+      if (!ix || vbWord.mode === 'old') return (ix ? `<div class="vb-wh vb-wh-oldbar"><button type="button" class="vb-wh-back" data-wh="back"><span aria-hidden="true">‹</span> ${vbWord.stack.length && vbWord.stack[vbWord.stack.length - 1].mode === 'grow' ? '보던 단어로' : '단어장으로'}</button></div>` : '') + renderSingleWordScreen();
+      const learned = vbWordLearned(ix);
+      if (vbWord.mode === 'learn' && vbWord.learn) return vbRenderLearn(ix);
+      if (vbWord.mode === 'grow' && vbWord.grow) return vbRenderGrow(ix);
+      if (vbWord.mode === 'unit' && vbUnitOf(ix, vbWord.unit)) return vbRenderWordUnit(ix, learned);
+      if (vbWord.mode === 'prep') return vbRenderPreps(ix);
+      if (vbWord.mode === 'use' && vbWord.use) return vbRenderUse(ix, learned);
+      return vbRenderWordHome(ix, learned);
+    }
+
+    function vbRenderWordHome(ix, learned) {
+      const next = vbWordNext(ix, learned);
+      const due = getFsrsDueWordIds().length;
+      const hard = vbHardWords(ix);
+      const won = vbHardWon();
+      const passed = vbWordPassed(ix, learned);
+      const begun = next ? next.set.filter((b) => !passed.has(b.key) && vbWordStep(ix, b.lead) > 0).length : 0;
+      const fresh = next ? next.set.filter((b) => !passed.has(b.key)) : [];
+      const topics = ix.units.filter((u) => u.group === 'topic');
+      const base = topics.reduce((a, u) => { const t = vbTabOf(u, 'base'); return { all: a.all + t.bundles.length, done: a.done + vbDoneCount(t.bundles, learned) }; }, { all: 0, done: 0 });
+      const row = (u) => {
+        const t = u.tabs[0];
+        const done = vbDoneCount(t.bundles, learned);
+        return `<li><button type="button" data-wh="unit" data-unit="${esc(u.id)}">${u.group === 'topic' ? `<em>${u.id}</em>` : ''}<span><b>${esc(u.name)}</b>${u.hint ? `<small>${esc(u.hint)}</small>` : ''}${vbBar(done, t.bundles.length)}</span><i class="vb-wh-count">${done}<small>/${t.bundles.length}</small></i></button></li>`;
+      };
+      const groups = [...new Set(ix.units.map((u) => u.group))].filter((g) => g !== 'topic');
+      return `
+        <div class="vb-wh">
+          <section class="vb-wh-hero">
+            ${next ? `
+            <p>${esc(next.unit.name)}${next.unit.hint ? `, ${esc(next.unit.hint)}` : ''}</p>
+            <h2>${fresh.slice(0, 3).map((b) => esc(b.lead.word)).join(', ')}</h2>
+            <p class="vb-wh-sub">${begun ? `훑어본 단어 ${begun}개는 떠올리기부터 이어 가요.` : `단어 ${fresh.length}개를 10초씩 훑고, 뜻과 영어를 차례로 떠올려요.`}</p>
+            <button type="button" class="vb-wh-main" data-wh="next">${base.done || begun ? '이어서 외우기' : '외우기 시작'}</button>` : `<h2>단어장을 모두 배웠어요</h2><p class="vb-wh-sub">이제 복습할 때가 된 단어만 챙기면 됩니다.</p>`}
+            ${due ? `<button type="button" class="vb-wh-second" data-wh="due">복습할 단어 ${vbNum(due)}개</button>` : ''}
+          </section>
+          ${hard.length || won ? `<section class="vb-wh-hard"><div><h3>정복할 단어${hard.length ? ` ${vbNum(hard.length)}개` : ''}</h3>
+            <p>${hard.length >= VB_HARD_OPEN ? '두 번 막혔던 단어들이 모였어요. 하고 싶을 때 도전하세요.' : hard.length ? `막혔던 단어를 모으고 있어요. ${VB_HARD_OPEN - hard.length}개 더 모이면 도전할 수 있어요.` : '지금은 막힌 단어가 없어요.'}${won ? ` 지금까지 ${vbNum(won)}개를 정복했어요.` : ''} 이 목록은 나만 봐요.</p></div>
+            ${hard.length >= VB_HARD_OPEN ? `<button type="button" class="vb-wh-second" data-wh="conquer">정복하러 가기</button>` : ''}</section>` : ''}
+          <div class="vb-wh-search">
+            <input id="vb-wh-q" type="search" autocomplete="off" placeholder="단어나 뜻 찾기" aria-label="단어나 뜻 찾기" />
+            <div id="vb-wh-found" aria-live="polite"></div>
+          </div>
+          <section>
+            <div class="vb-wh-head"><h3>주제별 단어</h3><span>기본 ${vbNum(base.all)}개 중 ${vbNum(base.done)}</span></div>
+            <ol class="vb-wh-units">${topics.map(row).join('')}</ol>
+          </section>
+          <section>
+            <div class="vb-wh-head"><h3>전치사별 표현</h3></div>
+            <div class="vb-wh-preps">${VB_PREP_IMAGE.map(([p, img]) => `<button type="button" data-wh="prep" data-prep="${p}"><b>${p}</b><small>${esc(img)}</small></button>`).join('')}</div>
+          </section>
+          ${groups.map((g) => `<details class="vb-wh-group"><summary><b>${esc(g)}</b><span>${ix.units.filter((u) => u.group === g).length}개</span></summary><ol class="vb-wh-units">${ix.units.filter((u) => u.group === g).map(row).join('')}</ol></details>`).join('')}
+          <button type="button" class="vb-wh-text" data-wh="old">전체 단어를 카드로 넘겨 보기</button>
+        </div>`;
+    }
+
+    function vbRenderWordUnit(ix, learned) {
+      const u = vbUnitOf(ix, vbWord.unit);
+      const t = vbTabOf(u, vbWord.tab);
+      const sets = vbSets(t.bundles);
+      const passed = vbWordPassed(ix, learned);
+      const firstOpen = sets.findIndex((s) => s.some((b) => !passed.has(b.key)));
+      const about = { base: '단어장에 실린 핵심 단어', idiom: '함께 붙어 다니는 표현', deep: '같은 주제로 넓혀 주는 단어' }[t.tab];
+      return `
+        <div class="vb-wh">
+          ${vbBackBtn('단어장')}
+          <div class="vb-wh-title"><h2>${esc(u.name)}</h2>${u.hint ? `<p>${esc(u.hint)}</p>` : ''}</div>
+          ${u.tabs.length > 1 ? `<div class="vb-wh-tabs" role="tablist" aria-label="단어 종류">${u.tabs.map((x) => `<button type="button" role="tab" aria-selected="${x === t}" class="${x === t ? 'on' : ''}" data-wh="tab" data-tab="${x.tab}">${x.label}<small>${x.bundles.length}</small></button>`).join('')}</div>` : ''}
+          <p class="vb-wh-about">${about} ${vbNum(t.words)}개${t.bundles.length < t.words ? `, 모양만 바뀐 말을 묶으면 ${vbNum(t.bundles.length)}개예요` : ''}. 세 단계를 마친 단어부터 파생어와 전치사, 관용표현이 열려요.</p>
+          <ol class="vb-wh-sets">
+            ${sets.map((s, i) => {
+              const done = vbDoneCount(s, learned);
+              const open = vbOpenBundles(ix, s).length;
+              return `<li><details${i === firstOpen ? ' open' : ''}>
+                <summary><em>${i + 1}</em><b>${s.slice(0, 3).map((b) => esc(b.lead.word)).join(', ')}</b><span class="${done === s.length ? 'done' : ''}">${done === s.length ? '배움' : `${done}/${s.length}`}</span></summary>
+                <div class="vb-wh-acts"><button type="button" class="vb-wh-main" data-wh="set" data-no="${i}">${s.every((b) => passed.has(b.key)) ? '다시 외우기' : done ? '이어서 외우기' : '외우기'}</button>${open ? `<button type="button" class="vb-wh-second" data-wh="growset" data-no="${i}">넓히기</button><button type="button" class="vb-wh-second" data-wh="use" data-no="${i}">써먹기</button>` : ''}</div>
+                <ul>${s.map((b) => {
+                  const more = vbWordStep(ix, b.lead) < 4 ? [] : [...new Set(b.items.map((w) => w.word))].filter((x) => vbNetKey(x) !== vbNetKey(b.lead.word));
+                  return `<li class="${learned.has(b.key) ? 'done' : ''}"><button type="button" data-peek-word="${esc(b.lead.id)}" data-peek-kind="family"><b>${esc(b.lead.word)}</b><span>${esc(vbNetMeanings(ix, b).join(' / '))}</span>${more.length ? `<small>${more.map(esc).join(', ')}</small>` : ''}</button></li>`;
+                }).join('')}</ul>
+              </details></li>`;
+            }).join('')}
+          </ol>
+          <button type="button" class="vb-wh-text" data-wh="test">원하면 시험으로 확인하기</button>
+        </div>`;
+    }
+
+    const vbPrepMark = (p) => {
+      const [a, b] = p.form.includes('~') ? p.form.split('~') : ['', ` ${p.form}`];
+      return `${a ? `<mark>${esc(a.trim())}</mark> ` : ''}${esc(p.head)}${b.trim() ? ` <mark>${esc(b.trim())}</mark>` : ''}`;
+    };
+
+    /** 단어 하나에서 뻗는 연결망. part: 'form' 파생어·전치사만, 'expr' 표현만, 없으면 전부 */
+    function vbRenderWordNet(ix, w, part) {
+      const n = vbNetOf(ix, w);
+      const head = vbNetKey(w.word);
+      const speak = (t) => `data-speak-word="${esc(t)}" data-speak-lang="en-US"`;
+      const deep = (x) => (ix.isBook(x) ? '' : '<i class="vb-wn-deep">심화</i>');
+      const first = n.exprs.slice(0, 4);
+      const rest = n.exprs.slice(4, 16);
+      const expr = (x) => `<li><button type="button" ${speak(x.word)}><b>${esc(x.word)}</b><span>${esc(x.meaning)}</span></button></li>`;
+      const prepRows = n.preps.map((p) => `<li><button type="button" ${speak(p.text)}><b>${vbPrepMark(p)}</b><span>${esc(p.mean)}</span></button></li>`);
+      if (part === 'form') first.length = 0;
+      if (part === 'expr') { n.family.length = 0; prepRows.length = 0; }
+      const parts = [
+        n.family.length ? `<section><h3>모양이 바뀌면</h3><ul class="vb-wn-fam">${n.family.map((x) => `<li><button type="button" ${speak(x.word)}><b>${esc(x.word)}</b><i>${esc(vbNetInfo(ix, x).pos)}</i><span>${esc(x.meaning)}</span>${deep(x)}</button></li>`).join('')}</ul></section>` : '',
+        prepRows.length ? `<section><h3>${n.preps.some((p) => p.head === head) || !head.includes(' ') ? '전치사가 붙으면' : '전치사'}</h3><ul>${prepRows.slice(0, 7).join('')}</ul>${prepRows.length > 7 ? `<details><summary>${prepRows.length - 7}개 더 보기</summary><ul>${prepRows.slice(7).join('')}</ul></details>` : ''}</section>` : '',
+        first.length ? `<section><h3>이렇게 쓰여요</h3><ul>${first.map(expr).join('')}</ul>${rest.length ? `<details><summary>${rest.length}개 더 보기</summary><ul>${rest.map(expr).join('')}</ul></details>` : ''}</section>` : ''
+      ].filter(Boolean);
+      return parts.length ? `<div class="vb-wn">${parts.join('')}</div>` : '';
+    }
+
+    /** 예전 카드 화면(복습·약점 등)의 설명 맨 앞에 붙는 연결망 */
+    function vbWordNetSection(w) {
+      const ix = vbWordIndex();
+      if (!ix) return '';
+      if (vbWordStep(ix, w) >= 4) return vbRenderWordNet(ix, w);
+      return `<div class="vb-wn"><p>뜻을 보고 영어가 바로 나오면 파생어와 전치사, 관용표현이 열려요.</p><button type="button" class="vb-wh-text" data-wh="one" data-id="${esc(w.id)}">이 단어 세 단계 해 보기</button></div>`;
+    }
+
+    /** 파생어 정보를 보여도 되는 단어인지 (복습 카드의 파생어 표도 이 규칙을 따른다) */
+    function vbWordUnlocked(w) {
+      const ix = vbWordIndex();
+      return !ix || vbWordStep(ix, w) >= 4;
+    }
+
+    function vbRenderPreps(ix) {
+      const p = vbWord.prep;
+      const img = (VB_PREP_IMAGE.find((x) => x[0] === p) || ['', ''])[1];
+      const rows = [];
+      Object.keys(ix.net.preps).sort().forEach((h) => ix.net.preps[h].forEach(([form, mean]) => { if (vbNetPrepOf(form) === p) rows.push({ head: h, form, mean, text: vbNetPhrase(h, form) }); }));
+      return `
+        <div class="vb-wh">
+          ${vbBackBtn('단어장')}
+          <div class="vb-wh-title"><h2>${esc(p)}</h2><p>${esc(img)}</p></div>
+          <div class="vb-wh-pick" aria-label="다른 전치사">${VB_PREP_IMAGE.map(([x]) => `<button type="button" data-wh="prepsame" data-prep="${x}" class="${x === p ? 'on' : ''}" ${x === p ? 'aria-current="true"' : ''}>${x}</button>`).join('')}</div>
+          <p class="vb-wh-about">${rows.length}개 표현이에요. 누르면 발음이 나와요.</p>
+          <div class="vb-wn"><ul>${rows.map((r) => `<li><button type="button" data-speak-word="${esc(r.text)}" data-speak-lang="en-US"><b>${vbPrepMark(r)}</b><span>${esc(r.mean)}</span></button></li>`).join('')}</ul></div>
+        </div>`;
+    }
+
+    // ---------------------------------------------------------------- 써먹기: 빈칸 추론 · 말하기 · 내 문장 (점수와 시간 제한 없음)
+    const vbBlankOf = (word) => `${word[0]}${'_'.repeat(Math.max(2, word.length - 1))}`;
+
+    /** 단어마다 한 가지씩, 빈칸 → 말하기 → 쓰기를 번갈아 준다 */
+    function vbUseTasks(ix, set) {
+      return set.map((b, i) => {
+        const w = b.lead;
+        const n = vbNetOf(ix, w);
+        const mean = vbNetMeanings(ix, b).join(' / ');
+        const own = n.preps.filter((p) => p.head === vbNetKey(w.word));
+        const best = own[0] || n.preps[0];
+        const say = best ? { text: best.text, mean: best.mean } : n.exprs.length && !/[가-힣+/]/.test(n.exprs[0].word) ? { text: n.exprs[0].word, mean: n.exprs[0].meaning } : { text: w.word, mean };
+        if (i % 3 === 1) return { kind: 'say', word: w, ...say };
+        if (i % 3 === 2) return { kind: 'write', word: w, mean, hint: say.text };
+        const prep = own.find((p) => /^[a-z]+$/.test(p.form)) || n.preps.find((p) => /^[a-z]+$/.test(p.form));
+        if (prep) return { kind: 'blank', word: w, before: `${prep.head} `, after: '', answer: prep.form, full: prep.text, mean: prep.mean, hint: '' };
+        const parts = w.word.split(' ');
+        const last = parts[parts.length - 1];
+        if (parts.length > 1 && /^[a-z-]{3,}$/i.test(last)) return { kind: 'blank', word: w, before: `${parts.slice(0, -1).join(' ')} `, after: '', answer: last, full: w.word, mean, hint: vbBlankOf(last) };
+        const ex = n.exprs.find((x) => !/[가-힣+/]/.test(x.word) && x.word.toLowerCase().split(' ').includes(vbNetKey(w.word)));
+        if (ex) {
+          const t = ex.word.split(' ');
+          const at = t.findIndex((x) => x.toLowerCase() === vbNetKey(w.word));
+          return { kind: 'blank', word: w, before: at ? `${t.slice(0, at).join(' ')} ` : '', after: at < t.length - 1 ? ` ${t.slice(at + 1).join(' ')}` : '', answer: t[at], full: ex.word, mean: ex.meaning, hint: vbBlankOf(t[at]) };
+        }
+        return { kind: 'blank', word: w, before: '', after: '', answer: w.word, full: w.word, mean, hint: vbBlankOf(w.word) };
+      });
+    }
+
+    /** 들린 말에 목표 표현의 낱말이 들어 있는지 낱말별로 돌려준다 */
+    function vbHeardWords(target, heard) {
+      const got = vbNetKey(heard).replace(/[^a-z' ]/g, ' ').split(/\s+/);
+      return String(target).split(/\s+/).map((t) => ({ text: t, hit: got.includes(t.toLowerCase().replace(/[^a-z']/g, '')) }));
+    }
+
+    const VB_USE_MAX = 9;
+
+    /** 이어진 말이 많은 단어부터 9개까지만. 길어지면 집중이 풀린다. */
+    function vbUseStart(all, unit) {
+      const ix = vbWordIndex();
+      const size = (b) => { const n = vbNetOf(ix, b.lead); return n.family.length + n.preps.length * 2 + Math.min(4, n.exprs.length); };
+      const pick = new Set(vbOpenBundles(ix, all).sort((a, b) => size(b) - size(a)).slice(0, VB_USE_MAX));
+      const set = all.filter((b) => pick.has(b));
+      if (!set.length) { showToast('먼저 세 단계를 마치면 써먹을 수 있어요.', 'info'); return; }
+      vbWord.use = { tasks: vbUseTasks(ix, set), i: 0, value: '', checked: false, heard: null, peek: false, listening: false, tips: null, wrote: [], unit };
+      vbWordGo('use');
+    }
+
+    function vbUseMove() {
+      vbUseStopListening();
+      Object.assign(vbWord.use, { i: vbWord.use.i + 1, value: '', checked: false, heard: null, peek: false, tips: null });
+      render();
+    }
+
+    function vbUseStopListening() {
+      [vbWord.use, vbWord.learn].forEach((u) => {
+        if (!u) return;
+        if (u.recog) { try { u.recog.abort(); } catch (err) { /* 이미 끝남 */ } u.recog = null; }
+        u.listening = false;
+      });
+    }
+
+    /** 마이크로 듣고 u.heard(낱말별 일치)·u.said(들린 말)에 남긴다. 후보 가운데 가장 가까운 것을 고른다. */
+    function vbListenFor(u, mode, target) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR || u.listening) return;
+      if (typeof stopAllActiveMedia === 'function') stopAllActiveMedia();
+      const recog = new SR();
+      recog.lang = 'en-US';
+      recog.interimResults = false;
+      recog.maxAlternatives = 5;
+      const mine = () => vbWord[mode] === u && u.recog === recog;
+      recog.onresult = (ev) => {
+        if (!mine()) return;
+        const said = Array.from(ev.results[0]).map((x) => x.transcript || '');
+        const score = (t) => vbHeardWords(target, t).filter((x) => x.hit).length;
+        const best = said.reduce((a, b) => (score(b) > score(a) ? b : a), said[0] || '');
+        u.heard = vbHeardWords(target, best);
+        u.said = best;
+      };
+      recog.onerror = (ev) => { if (mine() && ev.error !== 'aborted') showToast(ev.error === 'not-allowed' ? '마이크 사용을 허용하면 내 말을 글자로 보여 줄 수 있어요.' : '소리가 잘 안 들렸어요. 다시 말해 보세요.', 'info'); };
+      recog.onend = () => { if (mine()) { u.recog = null; u.listening = false; if (vbWord.mode === mode) render(); } };
+      u.recog = recog;
+      u.listening = true;
+      u.heard = null;
+      try { recog.start(); } catch (err) { u.recog = null; u.listening = false; }
+      render();
+    }
+
+    function vbUseListen() {
+      const u = vbWord.use;
+      if (u) vbListenFor(u, 'use', u.tasks[u.i].text);
+    }
+
+    function vbUseCheck() {
+      const u = vbWord.use;
+      const task = u.tasks[u.i];
+      if (task.kind === 'blank') { u.checked = true; render(); return; }
+      if (task.kind !== 'write') return;
+      const text = u.value.trim();
+      if (!text) { showToast('한 문장만 써 보세요. 짧아도 괜찮아요.', 'info'); return; }
+      const target = task.word.word.includes(' ') ? { ...task.word, word: '' } : task.word;
+      u.tips = typeof checkWritingLocal === 'function' ? checkWritingLocal(text, target).issues : [];
+      u.checked = true;
+      if (!state.wordNotes || typeof state.wordNotes !== 'object') state.wordNotes = {};
+      state.wordNotes[`s:${task.word.id}`] = text;
+      u.wrote = u.wrote.filter((x) => x.id !== task.word.id).concat({ id: task.word.id, text });
+      saveState();
+      render();
+    }
+
+    function vbRenderUse(ix, learned) {
+      const u = vbWord.use;
+      const next = vbWordNext(ix, learned, vbWord.run || undefined);
+      if (u.i >= u.tasks.length) {
+        return `<div class="vb-wh vb-wc"><div class="vb-wc-top">${vbBackBtn(u.unit)}</div>
+          <div class="vb-wh-hero"><h2>오늘 배운 말을 내 것으로 써 봤어요</h2>${u.wrote.length ? '<p class="vb-wh-sub">내가 쓴 문장은 그 단어를 넓힐 때 다시 볼 수 있어요.</p>' : ''}</div>
+          ${u.wrote.length ? `<ul class="vb-wh-again">${u.wrote.map((x) => `<li><button type="button" data-speak-word="${esc(x.text)}" data-speak-lang="en-US"><b>${esc(x.text)}</b></button></li>`).join('')}</ul>` : ''}
+          <div class="vb-wh-acts">${next ? `<button type="button" class="vb-wh-second" data-wh="nextrun">다음 ${next.set.length}개 외우기</button>` : ''}<button type="button" class="vb-wh-second" data-wh="home">오늘은 여기까지</button></div></div>`;
+      }
+      const t = u.tasks[u.i];
+      const canHear = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+      const right = t.kind === 'blank' && vbNetKey(u.value) === vbNetKey(t.answer);
+      const title = { blank: '빈칸에 들어갈 말을 짐작해 보세요', say: u.heard || u.peek ? '소리 내어 말해 보세요' : '뜻만 보고 영어로 말해 보세요', write: '이 말로 내 이야기를 써 보세요' }[t.kind];
+      const listen = (x) => `<button type="button" class="vb-use-listen" data-speak-word="${esc(x)}" data-speak-lang="en-US" aria-label="${esc(x)} 듣기"><i data-lucide="volume-2" class="w-5 h-5"></i><span>들어 보기</span></button>`;
+      let body = '';
+      let main = '';
+      if (t.kind === 'blank') {
+        body = `<p class="vb-use-mean">${esc(t.mean)}</p>
+          <p class="vb-use-line">${esc(t.before)}<span class="${u.checked ? (right ? 'ok' : 'no') : ''}">${u.checked ? esc(t.answer) : t.hint ? esc(t.hint) : '____'}</span>${esc(t.after)}</p>
+          ${u.checked ? `<p class="vb-use-fb ${right ? 'ok' : 'no'}">${right ? '맞아요. 이대로 통째로 기억해 두세요.' : u.value.trim() ? `'${esc(u.value.trim())}' 대신 '${esc(t.answer)}'라고 써요.` : `'${esc(t.answer)}'가 들어가요.`}</p>${listen(t.full)}`
+        : `<input id="vb-use-in" type="text" value="${esc(u.value)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="빈칸에 들어갈 말" placeholder="영어로 써 보세요" />`}`;
+        main = u.checked ? '' : '<button type="button" class="vb-wh-main" data-wh="usecheck">맞춰 보기</button>';
+      } else if (t.kind === 'say') {
+        // 영어를 보고 읽으면 소리만 남고 뜻이 안 남는다. 뜻을 먼저 보여 주고, 막힐 때만 영어를 연다.
+        const hidden = !u.heard && !u.peek;
+        body = hidden ? `<p class="vb-use-line">${esc(t.mean)}</p><p class="vb-use-mean">${esc(t.text.split(' ').map((x) => (x.length > 3 ? vbBlankOf(x) : '__')).join(' '))}</p><button type="button" class="vb-use-listen" data-wh="usepeek" data-speak-word="${esc(t.text)}" data-speak-lang="en-US"><i data-lucide="volume-2" class="w-5 h-5"></i><span>먼저 듣고 따라 하기</span></button>` : `<p class="vb-use-line">${u.heard ? u.heard.map((x) => `<span class="${x.hit ? 'ok' : 'plain'}">${esc(x.text)}</span>`).join(' ') : esc(t.text)}</p><p class="vb-use-mean">${esc(t.mean)}</p>${listen(t.text)}
+          ${u.heard ? `<p class="vb-use-fb">${u.heard.every((x) => x.hit) ? '또렷하게 들렸어요.' : `이렇게 들렸어요: ${esc(u.said)}`}</p>` : ''}
+          ${u.peek && !u.heard ? '<button type="button" class="vb-use-listen" data-wh="usehide"><span>이제 가리고 뜻만 보기</span></button>' : ''}`;
+        body += `${canHear ? '' : '<p class="vb-wh-about">이 브라우저는 말을 글자로 바꾸지 못해요. 듣고 따라 말한 뒤 넘어가세요.</p>'}`;
+        main = canHear ? `<button type="button" class="${u.heard ? 'vb-wh-second' : 'vb-wh-main'}" data-wh="uselisten" ${u.listening ? 'disabled' : ''}>${u.listening ? '듣고 있어요' : u.heard ? '다시 말하기' : '말하기'}</button>` : '';
+      } else {
+        body = `<p class="vb-use-line">${esc(t.word.word)}</p><p class="vb-use-mean">${esc(t.mean)}</p>${vbNetKey(t.hint) !== vbNetKey(t.word.word) ? `<p class="vb-wh-about">이렇게 써도 좋아요: <b>${esc(t.hint)}</b></p>` : ''}
+          <textarea id="vb-use-in" rows="3" autocomplete="off" aria-label="내 문장" placeholder="내 일이나 하루에 있었던 일로 한 문장">${esc(u.value)}</textarea>
+          ${u.checked ? `<p class="vb-use-fb">${u.tips && u.tips.length ? '저장했어요. 이런 곳을 다듬으면 더 자연스러워요.' : '저장했어요. 이 단어를 넓힐 때 다시 볼 수 있어요.'}</p>${u.tips && u.tips.length ? `<ul class="vb-use-tips">${u.tips.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}` : ''}`;
+        main = `<button type="button" class="${u.checked ? 'vb-wh-second' : 'vb-wh-main'}" data-wh="usecheck">${u.checked ? '고친 문장 저장' : '내 문장 저장'}</button>`;
+      }
+      const passed = t.kind === 'say' ? Boolean(u.heard) || !canHear : u.checked;
+      return `
+        <div class="vb-wh vb-wc vb-use">
+          <div class="vb-wc-top">${vbBackBtn(u.unit)}<span>${u.i + 1} / ${u.tasks.length}</span></div>
+          <div class="vb-wc-steps" aria-hidden="true">${u.tasks.map((x, i) => `<i class="${i < u.i ? 'done' : i === u.i ? 'on' : ''}"></i>`).join('')}</div>
+          <h2>${title}</h2>
+          ${body}
+          <div class="vb-wh-acts">${main}<button type="button" class="${passed ? 'vb-wh-main' : 'vb-wh-second'}" data-wh="usenext">${passed ? '다음' : '넘어가기'}</button></div>
+        </div>`;
+    }
+
+    function vbWordOnClick(e) {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-wh]') : null;
+      if (!btn) return;
+      const ix = vbWordIndex();
+      if (!ix) return;
+      const act = btn.getAttribute('data-wh');
+      if (vbLearnClick(act)) return;
+      if (act === 'back') { if (!vbWordBack()) { vbWordOnTab(true); render(); } }
+      else if (act === 'home') { vbWordOnTab(true); render(); }
+      else if (act === 'unit') vbWordGo('unit', { unit: btn.getAttribute('data-unit'), tab: 'base' });
+      else if (act === 'tab') { vbWord.tab = btn.getAttribute('data-tab'); render(); }
+      else if (act === 'prep') vbWordGo('prep', { prep: btn.getAttribute('data-prep') });
+      else if (act === 'prepsame') { vbWord.prep = btn.getAttribute('data-prep'); render(); }
+      else if (act === 'next') vbWordStartNext();
+      else if (act === 'nextrun') vbWordStartNext(vbWord.run);
+      else if (act === 'set') vbWordOpenSet(vbWord.unit, vbWord.tab, Number(btn.getAttribute('data-no')));
+      else if (act === 'conquer') vbLearnOpen(vbHardWords(ix).slice(0, VB_SET_SIZE), { name: '단어장' }, false, true);
+      else if (act === 'one') { const w = ix.byId.get(btn.getAttribute('data-id')); if (w) vbLearnOpen([{ key: w.id, lead: w, items: ix.byKey.get(vbNetKey(w.word)) || [w] }], { name: '보던 단어로' }); }
+      else if (act === 'use' || act === 'growset') {
+        const u = vbUnitOf(ix, vbWord.unit);
+        const t = vbTabOf(u, vbWord.tab);
+        const no = Number(btn.getAttribute('data-no'));
+        const run = { unit: u.id, tab: t.tab, no, name: u.name, set: vbSets(t.bundles)[no] };
+        if (act === 'growset') vbGrowOpen(run.set, run); else { vbWord.run = run; vbUseStart(run.set, u.name); }
+      }
+      else if (act === 'test') { const u = vbUnitOf(ix, vbWord.unit); const t = vbTabOf(u, vbWord.tab); const learned = vbWordLearned(ix); const known = t.bundles.filter((b) => learned.has(b.key)); vbStartSelfVocabQuiz({ wordIds: (known.length >= 4 ? known : t.bundles).map((b) => b.lead.id), size: 10, label: u.name, mode: 'meaning' }); }
+      else if (act === 'userun') vbUseStart(vbWord.run.set, vbWord.run.name || '단어장');
+      else if (act === 'usecheck') vbUseCheck();
+      else if (act === 'usepeek' || act === 'usehide') { vbWord.use.peek = act === 'usepeek'; render(); }
+      else if (act === 'speak') vbWordOpenLab();
+      else if (act === 'uselisten') vbUseListen();
+      else if (act === 'usenext') vbUseMove();
+      else if (act === 'due' || act === 'old') {
+        state.studyListIds = act === 'due' ? getFsrsDueWordIds() : state.words.map((w) => w.id);
+        state.studyIndex = 0;
+        state.studyRevealedId = null;
+        state.studySession = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        saveState();
+        vbWordGo('old');
+      }
+    }
+
+    function vbWordOnSearch(e) {
+      if (!e.target) return;
+      if (e.target.id === 'vb-use-in' && vbWord.use) { vbWord.use.value = e.target.value; return; }
+      if (e.target.id !== 'vb-wh-q') return;
+      vbWord.q = e.target.value;
+      const box = document.getElementById('vb-wh-found');
+      const ix = vbWordIndex();
+      const q = e.target.value.trim().toLowerCase();
+      if (!box || !ix) return;
+      if (!q) { box.innerHTML = ''; return; }
+      const hits = [];
+      ix.byKey.forEach((list, k) => {
+        const at = k.startsWith(q) ? 0 : k.includes(q) ? 1 : /[가-힣]/.test(q) && String(list[0].meaning || '').includes(q) ? 2 : -1;
+        if (at >= 0) hits.push([at, k.length, list[0]]);
+      });
+      hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      box.innerHTML = hits.length
+        ? `<ul class="vb-wh-again">${hits.slice(0, 12).map(([, , w]) => `<li><button type="button" data-peek-word="${esc(w.id)}" data-peek-kind="family"><b>${esc(w.word)}</b><span>${esc(w.meaning)}</span></button></li>`).join('')}</ul>${hits.length > 12 ? `<p class="vb-wh-about">${vbNum(hits.length - 12)}개가 더 있어요. 조금 더 적어 보세요.</p>` : ''}`
+        : '<p class="vb-wh-about">찾는 단어가 없어요. 철자를 확인해 보세요.</p>';
+    }
+
+    function vbWordInit() {
+      vbWord.booted = true;
+      document.addEventListener('click', vbWordOnClick);
+      document.addEventListener('input', vbWordOnSearch);
+      document.addEventListener('keydown', vbLearnKey);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing && e.target && e.target.id === 'vb-use-in' && e.target.tagName === 'INPUT') { e.preventDefault(); vbUseCheck(); }
+      });
+      vbWordLoadNet();
+    }
+    /* @vb-shared:word-home:end */
+    /* @vb-shared:word-learn:begin */
+    // VocaBridge Shared Module: 학생 '단어' 탭의 학습 흐름 (10초 훑기 → 세 단계 떠올리기 → 넓히기)
+    // ---------------------------------------------------------------------------
+    // 학생 앱에만 들어간다. word-home 뒤에 놓이며 그 함수(vbWord, vbNetOf …)를 쓴다.
+    //  0 훑기      영어와 뜻을 10초만 보고 넘긴다. 한 단어에 머물지 않는다.
+    //  1 뜻        영어만 보고 뜻을 떠올린다.
+    //  2 영어      뜻만 보고 영어를 떠올린다.
+    //  3 말하기    뜻만 보고 영어를 소리 내어 말한다.
+    //  넓히기      세 단계를 마친 단어만: 파생어·전치사 → 관용표현.
+    // 막힌 단어는 5초 다시 보고 다른 단어를 지나 한 번 더 나온다. 또 막히면 이번 학습에서 빼서 '정복할 단어'에 모은다.
+    // 10개가 모이면 정복 학습이 열린다. 언제나 학생이 원할 때만 한다.
+    // 설계 근거: Karpicke & Roediger 2008 (다시 읽기보다 꺼내기, 한 쌍 5초 제시),
+    //            Barcroft 2004 (처음 배울 때 문장 쓰기는 방해, 짧게 여러 번이 유리), Nakata 2017 (회상 반복)
+    // ---------------------------------------------------------------------------
+
+
+    const VB_GLANCE_MS = 10000;
+    const VB_AGAIN_MS = 5000;
+    const VB_HARD_OPEN = 10;
+    const VB_LEARN_STEPS = ['훑기', '뜻', '영어', '말하기'];
+
+    const vbShuffle = (list, rand) => {
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i -= 1) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    };
+
+    /** 묶음들로 학습 한 회를 만든다. stepOf(bundle) = 이미 마친 단계 수(0~3) */
+    function vbLearnStart(bundles, stepOf, rand = Math.random) {
+      const run = { items: bundles.map((b) => ({ b, w: b.lead, step: Math.max(0, Math.min(3, stepOf(b))), miss: 0, total: 0, aside: false })), phase: -1, q: [], size: 0, passed: 0, last: -1, meets: 0 };
+      vbLearnNext(run, rand);
+      return run;
+    }
+
+    /** 남은 단어가 있는 다음 단계로. phase 4 = 끝 */
+    function vbLearnNext(run, rand = Math.random) {
+      while (run.phase < 4) {
+        run.phase += 1;
+        if (run.phase === 4) break;
+        const q = run.items.map((x, i) => i).filter((i) => !run.items[i].aside && run.items[i].step === run.phase);
+        if (!q.length) continue;
+        run.q = run.phase ? vbShuffle(q, rand) : q;
+        // 방금 본 단어가 다음 단계 첫 문제로 바로 나오지 않게
+        if (run.q.length > 1 && run.q[0] === run.last) run.q.push(run.q.shift());
+        run.size = q.length;
+        run.passed = 0;
+        return run;
+      }
+      run.q = [];
+      return run;
+    }
+
+    /** 지금 단어를 떠올렸는지(ok). 처리한 단어를 돌려준다. */
+    function vbLearnAnswer(run, ok, rand = Math.random) {
+      const i = run.q.shift();
+      const it = run.items[i];
+      run.last = i;
+      run.meets += 1;
+      if (ok) { it.step = run.phase + 1; it.miss = 0; run.passed += 1; } else {
+        it.miss += 1;
+        it.total += 1;
+        if (it.miss >= 2) { it.aside = true; run.passed += 1; } else run.q.push(i);
+      }
+      if (!run.q.length) vbLearnNext(run, rand);
+      return it;
+    }
+
+    /** 음성 인식으로 견줄 수 있는 말인지 ('prompt + 명사', 'A / B' 같은 표기는 제외) */
+    function vbSayable(text) {
+      return /^[a-z][a-z' -]*$/i.test(String(text || '').trim());
+    }
+
+    /** 넓히기 순서: 모든 단어의 파생어·전치사를 먼저, 그다음 관용표현 */
+    function vbGrowCards(ix, bundles) {
+      const form = [];
+      const expr = [];
+      bundles.forEach((b) => {
+        const n = vbNetOf(ix, b.lead);
+        if (n.family.length || n.preps.length) form.push({ b, part: 'form', count: n.family.length + n.preps.length });
+        if (n.exprs.length) expr.push({ b, part: 'expr', count: Math.min(16, n.exprs.length) });
+      });
+      return [...form, ...expr];
+    }
+
+    // ---------------------------------------------------------------- 기록
+    const vbStepMap = () => {
+      if (!state.wordSteps || typeof state.wordSteps !== 'object') state.wordSteps = {};
+      return state.wordSteps;
+    };
+
+    /** 단어(가족 묶음)가 몇 단계까지 왔는지. 예전부터 복습하던 단어는 마친 것으로 본다. */
+    function vbWordStep(ix, word) {
+      const k = vbNetKey(word.word);
+      const keys = ix.famOf.has(k) ? ix.net.families[ix.famOf.get(k)] : [k];
+      const ids = keys.flatMap((t) => (ix.byKey.get(t) || []).map((w) => w.id));
+      const steps = ids.map((id) => vbStepMap()[id]).filter((n) => Number.isFinite(n));
+      if (steps.length) return Math.max(...steps);
+      const map = getFsrsMap();
+      return ids.some((id) => map[id]) ? 4 : 0;
+    }
+
+    const vbHardMap = () => {
+      if (!state.wordHard || typeof state.wordHard !== 'object') state.wordHard = {};
+      return state.wordHard;
+    };
+
+    /** 두 번 막혀 따로 모아 둔 단어. wordHard[id] = { at: 모은 때, won: 정복한 때(0이면 아직) } */
+    function vbHardWords(ix) {
+      const map = vbHardMap();
+      return Object.keys(map).filter((id) => !map[id].won && ix.byId.has(id)).sort((a, b) => map[a].at - map[b].at)
+        .map((id) => ({ key: ix.groupKey(ix.byId.get(id).word), lead: ix.byId.get(id), items: ix.byKey.get(vbNetKey(ix.byId.get(id).word)) || [ix.byId.get(id)] }));
+    }
+    const vbHardWon = () => Object.values(vbHardMap()).filter((x) => x && x.won).length;
+
+    function vbLearnSave(it) {
+      const id = it.w.id;
+      const steps = vbStepMap();
+      steps[id] = Math.max(steps[id] || 0, it.step);
+      const hard = vbHardMap();
+      const card = getFsrsMap()[id];
+      if (it.aside) {
+        if (!hard[id] || hard[id].won) { hard[id] = { at: Date.now(), won: 0 }; logStudyRating(!card, 1); }
+        // 처음 배우던 단어는 복습에 넣지 않고 모아 두기만 한다. 이미 복습하던 단어만 간격을 당긴다.
+        if (card) updateFsrsCard(id, 1);
+      } else if (it.step === 4) {
+        const wasHard = hard[id] && !hard[id].won;
+        if (wasHard) hard[id] = { at: hard[id].at, won: Date.now() };
+        // 아직 복습할 때가 안 된 단어를 한 번 더 맞힌 것은 간격을 건드리지 않는다
+        if (!(card && card.dueAt > Date.now())) {
+          if (!wasHard) logStudyRating(!card, 1);
+          updateFsrsCard(id, it.total || wasHard ? 2 : 3);
+        }
+      }
+      state.studyUndo = null;
+      saveState();
+    }
+
+    // ---------------------------------------------------------------- 진행
+    const vbSound = {
+      on: () => { try { return localStorage.getItem('vb_word_sound') !== 'off'; } catch (err) { return true; } },
+      set: (v) => { try { localStorage.setItem('vb_word_sound', v ? 'on' : 'off'); } catch (err) { /* 저장 불가: 이번만 적용 */ } }
+    };
+
+    function vbLearnOpen(bundles, info, redo, conquer) {
+      const ix = vbWordIndex();
+      if (typeof stopAllActiveMedia === 'function') stopAllActiveMedia();
+      vbUseStopListening();
+      // 다시 외울 때는 훑기 없이 바로 떠올려 본다
+      const run = vbLearnStart(bundles, (b) => { const n = vbWordStep(ix, b.lead); return conquer ? 0 : redo || n >= 4 ? 1 : n; });
+      vbWord.run = { ...info, set: bundles };
+      vbWord.learn = Object.assign(run, vbLearnFresh(), { flash: null, conquer: Boolean(conquer) });
+      if (vbWord.mode === 'learn') { vbWord.tapped = true; state.studentTab = 'study'; render(); } else vbWordGo('learn');
+    }
+
+    const vbLearnFresh = () => ({ open: false, hint: false, heard: null, said: '', elapsed: 0, paused: false, spoke: false });
+
+    function vbLearnMove(ok) {
+      const run = vbWord.learn;
+      if (!run) return;
+      if (run.flash) { run.flash = null; Object.assign(run, vbLearnFresh()); if (typeof stopAllActiveMedia === 'function') stopAllActiveMedia(); vbLearnStopClock(); render(); return; }
+      if (run.phase > 3 || !run.q.length) return;
+      vbUseStopListening();
+      if (typeof stopAllActiveMedia === 'function') stopAllActiveMedia();
+      const phase = run.phase;
+      const it = vbLearnAnswer(run, ok);
+      if (ok || it.aside) vbLearnSave(it);
+      Object.assign(run, vbLearnFresh());
+      if (!ok && !it.aside) { run.flash = it; run.meets += 1; }
+      if (phase === 0 && run.phase !== 0) vbLearnStopClock();
+      render();
+    }
+
+    /** 뜻이나 영어를 연다. 영어가 드러나는 순간에는 소리도 들려준다. */
+    function vbLearnReveal() {
+      const run = vbWord.learn;
+      if (!run || run.phase < 1 || run.phase > 3 || run.open || run.flash) return;
+      vbUseStopListening();
+      run.open = true;
+      const w = run.items[run.q[0]].w;
+      render();
+      if (run.phase > 1 && vbSound.on()) speakText(w.word, 'en-US', null, 'learn');
+    }
+
+    const vbGlanceMs = (run) => (run.flash ? VB_AGAIN_MS : VB_GLANCE_MS);
+
+    function vbLearnStopClock() {
+      if (vbWord.clock) clearInterval(vbWord.clock);
+      vbWord.clock = null;
+    }
+
+    /** render() 끝에서: 훑기 화면이면 시계를 돌리고 처음 한 번 읽어 준다. 다른 창이 덮였거나 화면이 꺼지면 멈춘다. */
+    function vbLearnAfter() {
+      const run = vbWord.learn;
+      const live = () => state.role !== 'tutor' && state.studentTab === 'study' && vbWord.mode === 'learn' && vbWord.learn && (vbWord.learn.phase === 0 || vbWord.learn.flash);
+      if (!live()) { vbLearnStopClock(); return; }
+      if (!run.spoke) { run.spoke = true; if (vbSound.on()) speakText((run.flash || run.items[run.q[0]]).w.word, 'en-US', null, 'learn'); }
+      if (vbWord.clock) return;
+      let at = Date.now();
+      vbWord.clock = setInterval(() => {
+        const now = Date.now();
+        const dt = Math.min(400, now - at);
+        at = now;
+        const r = vbWord.learn;
+        if (!live()) { vbLearnStopClock(); return; }
+        if (r.paused || document.hidden || vbNav.peek.length || document.getElementById('vb-exit') || document.querySelector('div.fixed.flex[id$="-modal"]:not(.hidden)')) return;
+        r.elapsed += dt;
+        const bar = document.getElementById('vb-wl-bar');
+        if (bar) bar.style.width = `${Math.max(0, 100 - (r.elapsed / vbGlanceMs(r)) * 100)}%`;
+        if (r.elapsed >= vbGlanceMs(r)) vbLearnMove(true);
+      }, 100);
+    }
+
+    function vbLearnListen() {
+      const run = vbWord.learn;
+      if (!run || run.phase !== 3 || run.flash) return;
+      vbListenFor(run, 'learn', run.items[run.q[0]].w.word);
+    }
+
+    /** 혼자 배우는 중인지. 이때는 메뉴와 시험 도착 알림을 치워 단어와 나만 남긴다. */
+    function vbFocusing() {
+      return state.role !== 'tutor' && state.studentTab === 'study' && ['learn', 'grow', 'use'].includes(vbWord.mode) && Boolean(vbWordIndex());
+    }
+
+    // ---------------------------------------------------------------- 화면
+    const vbLearnHead = (run) => {
+      const label = vbWord.run && vbWord.run.name ? vbWord.run.name : '단어장';
+      return `<div class="vb-wc-top">${vbBackBtn(label)}<span>${run.phase < 4 ? `${Math.min(run.size, run.passed + (run.flash ? 0 : 1)) || 1} / ${run.size}` : ''}</span></div>
+        <ol class="vb-wl-steps" aria-label="학습 단계">${VB_LEARN_STEPS.map((s, i) => `<li class="${i < run.phase ? 'done' : i === run.phase ? 'on' : ''}" ${i === run.phase ? 'aria-current="step"' : ''}><i><i style="width:${i < run.phase ? 100 : i === run.phase && run.size ? Math.round((run.passed / run.size) * 100) : 0}%"></i></i>${s}</li>`).join('')}</ol>`;
+    };
+
+    const vbSpeakBtn = (t) => `<button type="button" class="vb-wl-speak" data-speak-word="${esc(t)}" data-speak-lang="en-US" aria-label="${esc(t)} 발음 듣기"><i data-lucide="volume-2" class="w-5 h-5"></i></button>`;
+    const vbWordH2 = (t, cls) => `<h2 class="${t.length > 22 ? 'long' : ''} ${cls || ''}" lang="en">${esc(t)}</h2>`;
+    const vbDock = (a, b) => `<div class="vb-wc-dock"><div class="vb-wl-dock">${a}${b || ''}</div></div>`;
+    const vbAct = (act, label, main, extra) => `<button type="button" class="${main ? 'vb-wh-main' : 'vb-wh-second'}" data-wh="${act}" ${extra || ''}>${label}</button>`;
+
+    function vbRenderLearn(ix) {
+      const run = vbWord.learn;
+      if (run.phase > 3) return vbRenderLearnDone(ix);
+      const glance = run.phase === 0 || Boolean(run.flash);
+      const it = run.flash || run.items[run.q[0]];
+      const w = it.w;
+      const info = vbNetInfo(ix, w);
+      const means = vbNetMeanings(ix, it.b);
+      const meaning = `<div class="vb-wl-mean">${means.map((m) => `<p>${esc(m)}</p>`).join('')}</div>`;
+      const sub = `<p class="vb-wl-sub">${info.pos ? `<span>${info.pos}</span>` : ''}${info.ipa ? `<span>${esc(info.ipa)}</span>` : ''}${vbSpeakBtn(w.word)}</p>`;
+      const judge = vbDock(vbAct('lno', '아직이에요'), vbAct('lyes', '떠올랐어요', true));
+      const again = it.miss ? '<p class="vb-wh-about">아까 막혔던 단어예요. 이번에도 안 떠오르면 붙잡지 않고 따로 모아 둘게요.</p>' : '';
+      let ask = '';
+      let body = '';
+      let dock = '';
+      if (glance) {
+        ask = run.flash ? '5초만 다시 보고 넘어가요. 잠시 뒤에 한 번 더 나와요.' : run.conquer ? '이번에는 문장과 함께 눈에 담아요.' : '눈에 담고 넘어가요. 외우려고 멈추지 않아도 돼요.';
+        body = `${vbWordH2(w.word)}${sub}${meaning}${run.conquer && info.exampleEn ? `<div class="vb-wc-ex"><p>${highlightWordInSentence(info.exampleEn, w.word)}</p>${info.exampleKo ? `<small>${esc(info.exampleKo)}</small>` : ''}</div>` : ''}`;
+        dock = `<div class="vb-wc-dock"><div class="vb-wl-clock" aria-hidden="true"><i id="vb-wl-bar" style="width:${Math.max(0, 100 - (run.elapsed / vbGlanceMs(run)) * 100)}%"></i></div><div class="vb-wl-dock">${vbAct('lpause', run.paused ? '이어 보기' : '잠깐 멈춤')}${vbAct('lyes', '다음', true)}</div></div>`;
+      } else if (run.phase === 1) {
+        ask = '무슨 뜻이었나요?';
+        body = `${vbWordH2(w.word)}${sub}${run.open ? meaning : ''}${again}`;
+        dock = run.open ? judge : vbDock(vbAct('lopen', '뜻 보기', true));
+      } else if (run.phase === 2) {
+        ask = '영어로 무엇이었나요?';
+        body = `${meaning}${run.open ? `${vbWordH2(w.word, 'answer')}${sub}` : run.hint ? `<p class="vb-wl-hint" lang="en">${esc(w.word.split(' ').map((x) => x[0]).join(' … '))} …</p>` : '<button type="button" class="vb-use-listen" data-wh="lhint">첫 글자만 보기</button>'}${again}`;
+        dock = run.open ? judge : vbDock(vbAct('lopen', '영어 보기', true));
+      } else {
+        const canHear = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition) && vbSayable(w.word);
+        const hit = Boolean(run.heard) && run.heard.every((x) => x.hit);
+        ask = run.open ? '듣고 한 번 따라 말해 보세요' : '뜻만 보고 소리 내어 말해 보세요';
+        body = `${meaning}${run.open || hit ? `${vbWordH2(w.word, 'answer')}${sub}` : ''}
+          ${hit ? '<p class="vb-use-fb ok">영어가 입에서 나왔어요.</p>' : run.heard ? `<p class="vb-use-fb">'${esc(run.said)}'라고 들렸어요. 다시 말하거나, 맞게 말했다면 넘어가세요.</p>` : ''}
+          ${!run.open && !hit && canHear ? '<button type="button" class="vb-use-listen" data-wh="lopen">안 떠올라요, 영어 보기</button>' : ''}${again}`;
+        const mic = vbAct('lmic', run.listening ? '듣고 있어요' : run.heard ? '다시 말하기' : '말하기', true, run.listening ? 'disabled' : '');
+        // 영어를 보고 따라 한 것은 스스로 떠올린 것이 아니므로 한 번 더 나온다
+        if (hit) dock = vbDock(vbAct('lyes', '다음', true));
+        else if (run.open) dock = canHear ? vbDock(vbAct('lno', '따라 말했어요', true)) : vbDock(vbAct('lno', '아직이에요'), vbAct('lyes', '맞게 말했어요', true));
+        else if (!canHear) dock = vbDock(vbAct('lopen', '말한 뒤 영어 확인', true));
+        else dock = run.heard ? vbDock(vbAct('lyes', '맞게 말했어요'), mic) : vbDock(mic);
+      }
+      return `
+        <div class="vb-wh vb-wc vb-wl">
+          ${vbLearnHead(run)}
+          <div class="vb-wl-ask"><p>${ask}</p>${glance ? `<button type="button" data-wh="lsound" aria-pressed="${vbSound.on()}"><i data-lucide="${vbSound.on() ? 'volume-2' : 'volume-x'}" class="w-5 h-5"></i>${vbSound.on() ? '소리 켬' : '소리 끔'}</button>` : ''}</div>
+          <div class="vb-wl-body" aria-live="polite">${body}</div>
+          ${dock}
+        </div>`;
+    }
+
+    const vbOpenBundles = (ix, set) => set.filter((b) => vbWordStep(ix, b.lead) >= 4);
+
+    function vbRenderLearnDone(ix) {
+      const run = vbWord.learn;
+      const got = run.items.filter((x) => x.step === 4);
+      const aside = run.items.filter((x) => x.aside);
+      const cards = vbGrowCards(ix, got.map((x) => x.b));
+      const more = cards.reduce((n, c) => n + c.count, 0);
+      const hard = vbHardWords(ix).length;
+      const next = vbWordNext(ix, vbWordLearned(ix), vbWord.run);
+      return `
+        <div class="vb-wh vb-wc vb-wl">
+          ${vbLearnHead(run)}
+          <div class="vb-wh-hero">
+            <h2>${got.length ? run.conquer ? `어렵던 단어 ${got.length}개를 정복했어요` : `단어 ${got.length}개가 입에서 나왔어요` : '오늘은 눈에 익힌 것으로 충분해요'}</h2>
+            <p class="vb-wh-sub">이번에 단어를 ${vbNum(run.meets)}번 만났어요.</p>
+            ${cards.length ? `<p class="vb-wh-sub">이 단어들로 말 ${vbNum(more)}개를 더 알 수 있어요. 파생어와 전치사부터 보고, 관용표현으로 넓혀요.</p>
+            ${vbAct('grow', '파생어·전치사로 넓히기', true)}` : ''}
+          </div>
+          ${aside.length ? `<div class="vb-wh-head"><h3>정복할 단어로 모았어요</h3><span>${vbNum(hard)}개</span></div><p class="vb-wh-about">${hard >= VB_HARD_OPEN ? '10개가 모여 정복 학습이 열렸어요. 하고 싶을 때 단어장에서 시작하세요.' : `지금은 잊어도 괜찮아요. ${VB_HARD_OPEN - hard}개가 더 모이면 한꺼번에 도전할 수 있어요.`}</p><ul class="vb-wh-again">${aside.map((x) => `<li><button type="button" data-speak-word="${esc(x.w.word)}" data-speak-lang="en-US"><b>${esc(x.w.word)}</b><span>${esc(vbNetMeanings(ix, x.b).join(' / '))}</span></button></li>`).join('')}</ul>` : ''}
+          <div class="vb-wh-acts">${next ? vbAct('nextrun', `다음 ${next.set.length}개 외우기`) : ''}${vbAct('home', '여기까지')}</div>
+        </div>`;
+    }
+
+    function vbGrowOpen(set, info) {
+      const ix = vbWordIndex();
+      const open = vbOpenBundles(ix, set);
+      const cards = vbGrowCards(ix, open);
+      if (!cards.length) { showToast('이 단어들은 더 넓힐 표현이 아직 없어요.', 'info'); return; }
+      vbWord.run = { ...info, set };
+      vbWord.grow = { cards, i: 0, open: false };
+      vbWordGo('grow');
+    }
+
+    function vbRenderGrow(ix) {
+      const g = vbWord.grow;
+      const name = (vbWord.run && vbWord.run.name) || '단어장';
+      if (g.i >= g.cards.length) {
+        const next = vbWordNext(ix, vbWordLearned(ix), vbWord.run);
+        return `<div class="vb-wh vb-wc"><div class="vb-wc-top">${vbBackBtn(name)}</div>
+          <div class="vb-wh-hero"><h2>말 ${vbNum(g.cards.reduce((n, c) => n + c.count, 0))}개로 넓혔어요</h2><p class="vb-wh-sub">빈칸을 짐작하고, 소리 내어 말하고, 내 문장을 써 봐요. 점수는 없어요.</p>${vbAct('userun', '배운 말 써먹기', true)}</div>
+          <div class="vb-wh-acts">${next ? vbAct('nextrun', `다음 ${next.set.length}개 외우기`) : ''}${vbAct('home', '여기까지')}</div></div>`;
+      }
+      const c = g.cards[g.i];
+      const w = c.b.lead;
+      const part = g.cards.filter((x) => x.part === c.part);
+      const info = vbNetInfo(ix, w);
+      const mine = (state.wordNotes || {})[`s:${w.id}`] || '';
+      const parts = [['form', '파생어·전치사'], ['expr', '관용표현']].filter(([k]) => g.cards.some((x) => x.part === k));
+      return `
+        <div class="vb-wh vb-wc vb-wl">
+          <div class="vb-wc-top">${vbBackBtn(name)}<span>${part.indexOf(c) + 1} / ${part.length}</span></div>
+          <ol class="vb-wl-steps">${parts.map(([k, label]) => { const all = g.cards.filter((x) => x.part === k); const done = all.filter((x) => g.cards.indexOf(x) < g.i).length; return `<li class="${k === c.part ? 'on' : done ? 'done' : ''}"><i><i style="width:${Math.round((done / all.length) * 100)}%"></i></i>${label}</li>`; }).join('')}</ol>
+          <div class="vb-wc-word">${vbWordH2(w.word)}<p>${vbSpeakBtn(w.word)}<button type="button" class="say" data-wh="speak"><i data-lucide="mic" class="w-5 h-5"></i>말해 보기</button></p></div>
+          <div class="vb-wc-mean">${vbNetMeanings(ix, c.b).map((m) => `<p>${esc(m)}</p>`).join('')}
+            ${c.part === 'form' && info.exampleEn ? `<div class="vb-wc-ex"><p>${highlightWordInSentence(info.exampleEn, w.word)}</p>${info.exampleKo ? `<small>${esc(info.exampleKo)}</small>` : ''}</div>` : ''}</div>
+          ${mine && c.part === 'form' ? `<div class="vb-wc-mine"><small>내가 쓴 문장</small><p>${esc(mine)}</p></div>` : ''}
+          ${g.open ? '' : '<p class="vb-wh-about">아는 단어에서 이어진 말이에요. 뜻을 짐작해 보세요.</p>'}
+          <div class="${g.open ? '' : 'vb-wl-veil'}">${vbRenderWordNet(ix, w, c.part)}</div>
+          ${vbDock(g.i ? vbAct('gprev', '이전') : '', vbAct(g.open ? 'gnext' : 'gopen', g.open ? '다음' : '뜻 보기', true))}
+        </div>`;
+    }
+
+    /** 눌린 버튼이 학습 흐름의 것이면 처리하고 true */
+    function vbLearnClick(act) {
+      const run = vbWord.learn;
+      const g = vbWord.grow;
+      if (act === 'lyes') vbLearnMove(true);
+      else if (act === 'lno') vbLearnMove(false);
+      else if (act === 'lopen') vbLearnReveal();
+      else if (act === 'lhint') { run.hint = true; render(); }
+      else if (act === 'lpause') { run.paused = !run.paused; render(); }
+      else if (act === 'lsound') { vbSound.set(!vbSound.on()); if (!vbSound.on() && typeof stopAllActiveMedia === 'function') stopAllActiveMedia(); render(); }
+      else if (act === 'lmic') vbLearnListen();
+      else if (act === 'grow') vbGrowOpen(vbWord.run.set, vbWord.run);
+      else if (act === 'gopen') { g.open = true; render(); }
+      else if (act === 'gnext' || act === 'gprev') { g.i += act === 'gnext' ? 1 : -1; g.open = act === 'gprev'; render(); }
+      else return false;
+      return true;
+    }
+
+    /** 키보드: 스페이스·엔터 = 가운데 큰 버튼, 1 = 아직이에요 */
+    function vbLearnKey(e) {
+      if (state.role === 'tutor' || state.studentTab !== 'study' || !['learn', 'grow'].includes(vbWord.mode) || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (vbNav.peek.length || document.getElementById('vb-exit')) return;
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'SUMMARY', 'A'].includes(tag)) return;
+      const sel = e.key === ' ' || e.key === 'Enter' ? '.vb-wc-dock .vb-wh-main' : e.key === '1' ? '.vb-wc-dock [data-wh="lno"]' : '';
+      const btn = sel && document.querySelector(sel);
+      if (btn) { e.preventDefault(); btn.click(); }
+    }
+    /* @vb-shared:word-learn:end */
     vbInitResponsiveKeys(document);
     const VB_DEFAULT_SUPABASE_URL = 'https://hvhnapepzrtnpxwvbmat.supabase.co';
     const VB_DEFAULT_SUPABASE_KEY = 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC';
@@ -12624,7 +13953,7 @@
       if (changed) {
         saveState();
         render();
-        if (!silent) showToast(state.role === 'student' ? '새 시험 요청을 수신했습니다.' : '학생의 새 채점 결과를 수신했습니다.', 'success');
+        if (!silent && !vbFocusing()) showToast(state.role === 'student' ? '새 시험 요청을 수신했습니다.' : '학생의 새 채점 결과를 수신했습니다.', 'success');
       } else if (firstLoadPending && state.role === 'student' && state.studentTab === 'inbox') {
         // 로딩 표시를 걷고 빈 상태(또는 결과)를 반영한다.
         render();
@@ -13245,7 +14574,7 @@
         if (!state.assignments.some(x => x.id === a.id)) {
           state.assignments.unshift(a);
           saveState();
-          showToast(`실시간 시험 도착: ${a.title}`, 'success');
+          if (!vbFocusing()) showToast(`실시간 시험 도착: ${a.title}`, 'success');
           render();
         }
       }
@@ -25643,18 +26972,6 @@
       return cnt[top] > 1 ? `${u.code} ${u.title}에서 ${cnt[top]}문항을 틀렸어요. 이 단원의 판별 순서를 다시 읽어 보세요.` : '틀린 문제의 해설을 읽고 해당 단원을 10문항 더 풀어 보세요.';
     }
 
-    /** 시험 결과에 붙여 선생님께 보내는 학습 요약 */
-    function buildStudentReport() {
-      grammarEnsureState();
-      const fsrs = state.fsrs && typeof state.fsrs === 'object' ? state.fsrs : {};
-      return buildLearningReport({
-        fsrsMap: fsrs,
-        wordIds: state.words.map((w) => w.id),
-        grammar: grammarProgressSummary(state.grammarStats, state.grammarSrs),
-        log: state.dailyLog
-      });
-    }
-
     // ----- 이벤트 -----------------------------------------------------------------------
     function bindGrammarEvents() {
       const goUnit = (uid) => {
@@ -26243,6 +27560,7 @@
         if (!ids.length) { showToast('지금 복습할 단어가 없어요.', 'info'); return; }
         state.studyListIds = ids;
       } else if (action === 'new') {
+        if (state.role !== 'tutor' && typeof vbWordStartNext === 'function' && vbWordStartNext()) { window.scrollTo({ top: 0 }); return; }
         const ids = pickNewWordIds(Math.max(1, Number(arg) || DAILY_NEW_WORDS));
         if (!ids.length) { showToast('새로 배울 단어가 없어요.', 'info'); return; }
         state.studyListIds = ids;
@@ -26380,6 +27698,7 @@
       const curSize = Number(state.selfQuizSize) || 10;
       const curMode = state.selfQuizMode || 'collocation';
       return `
+        <details class="vb-self-want"><summary>시험으로 확인하고 싶을 때</summary>
         <section class="vb-self-quiz" aria-labelledby="vb-self-quiz-title">
           <div class="vb-self-quiz-head">
             <div>
@@ -26417,18 +27736,26 @@
             <button id="btn-start-self-vocab-quiz" type="button" class="vb-stu-btn pri">Part 5 실전 연습 시작</button>
           </div>
         </section>
+        </details>
       `;
     }
 
-    function vbStartSelfVocabQuiz({ scope = 'weak', size = 10, mode = 'collocation' } = {}) {
-      state.selfQuizScope = scope;
-      state.selfQuizSize = Number(size) || 10;
-      state.selfQuizMode = mode === 'meaning' ? 'meaning' : 'collocation';
+    function vbStartSelfVocabQuiz({ scope = 'weak', size = 10, mode = 'collocation', wordIds: only = null, label = '' } = {}) {
+      // wordIds 를 주면(단어 탭에서 학생이 직접 연 시험) 그 안에서만 낸다. 이때 '자율 연습' 카드의 설정은 건드리지 않는다.
+      const given = Array.isArray(only) && only.length > 0;
+      if (!given) {
+        state.selfQuizScope = scope;
+        state.selfQuizSize = Number(size) || 10;
+        state.selfQuizMode = mode === 'meaning' ? 'meaning' : 'collocation';
+      }
+      const quizSize = given ? Number(size) || 10 : state.selfQuizSize;
+      const quizMode = mode === 'meaning' ? 'meaning' : 'collocation';
       const sum = vbComputeStudentWeakness();
+      const inside = given ? new Set(only) : null;
       const wordIds = pickSelfQuizWordIds({
-        scope,
-        size: state.selfQuizSize,
-        words: state.words || [],
+        scope: given ? 'all' : scope,
+        size: quizSize,
+        words: given ? (state.words || []).filter((w) => inside.has(w.id)) : state.words || [],
         weakWordIds: sum.weakWordIds,
         dueWordIds: getFsrsDueWordIds(),
         fsrsMap: getFsrsMap()
@@ -26437,14 +27764,14 @@
         showToast('출제할 단어가 없습니다.', 'error');
         return;
       }
-      const scopeLabel = scope === 'weak' ? '약점·오답 집중' : (scope === 'today' ? '오늘 복습·학습' : (scope.startsWith('cat:') ? scope.slice(4) : '전체 빈출'));
+      const scopeLabel = given ? label : scope === 'weak' ? '약점·오답 집중' : (scope === 'today' ? '오늘 복습·학습' : (scope.startsWith('cat:') ? scope.slice(4) : '전체 빈출'));
       const pseudoAssign = {
         id: 'self-' + Date.now(),
-        title: `[자율 연습] ${scopeLabel} Part 5 (${wordIds.length}문항)`,
+        title: `[자율 연습] ${scopeLabel}${given ? ' ' : ' Part 5 '}(${wordIds.length}문항)`,
         studentName: state.activeStudentName || '학생',
         wordIds,
-        mode: state.selfQuizMode,
-        timeLimitMin: state.selfQuizSize <= 10 ? 5 : (state.selfQuizSize <= 20 ? 9 : 12),
+        mode: quizMode,
+        timeLimitMin: quizSize <= 10 ? 5 : (quizSize <= 20 ? 9 : 12),
         passScore: 80
       };
       const questions = buildExamQuestions(pseudoAssign);
@@ -26456,7 +27783,7 @@
       state.activeExam = {
         assignmentId: pseudoAssign.id,
         isSelfPractice: true,
-        selfQuizOpts: { scope, size: state.selfQuizSize, mode: state.selfQuizMode },
+        selfQuizOpts: given ? { wordIds: only, label, size: quizSize, mode: quizMode } : { scope, size: quizSize, mode: quizMode },
         title: pseudoAssign.title,
         studentName: pseudoAssign.studentName,
         passScore: pseudoAssign.passScore,
@@ -26503,7 +27830,7 @@
     // ---------------------------------------------------------------------------
     // scripts/sync-shared.mjs injects this file (minus import/export) after today-ui.
     // 위쪽 함수는 순수 함수(테스트 대상), 아래 render/bind 함수는 앱 전역(state, esc …)을 쓴다.
-    // 근거가 되는 숫자는 학생의 시험 결과(채점된 답)와, 결과에 붙어 온 학습 리포트뿐이다.
+    // 근거가 되는 숫자는 선생님이 낸 시험의 채점 결과뿐이다. 학생의 자율 학습 기록은 받지도 보여 주지도 않는다.
     // 선생님 기기의 자기 학습 기록은 학생 분석에 쓰지 않는다.
     // ---------------------------------------------------------------------------
 
@@ -26738,9 +28065,7 @@
         const asgs = (assignments || []).filter((a) => matchesStudentRecord(a, s, allStudents));
         const gram = rs.filter(isGrammarResult);
         const vocab = rs.filter((r) => !isGrammarResult(r));
-        const withReport = rs.find((r) => r.report);
-        const report = withReport ? withReport.report : null;
-        const gAcc = grammarAccuracyByUnit(gram, report);
+        const gAcc = grammarAccuracyByUnit(gram);
         const behavior = diagnoseWrongBehavior(rs);
         const trend = computeScoreTrend(rs);
         return {
@@ -26754,7 +28079,6 @@
           grammarAvg: avgScore(gram),
           latest: rs[0] || null,
           pending: asgs.filter((a) => a.status === 'pending').length,
-          report,
           gAcc,
           weak: weakestGrammarUnits(gAcc, 3),
           behavior,
@@ -26822,7 +28146,6 @@
       const mixIds = [...new Set([...words.map((w) => w.wordId).filter(Boolean), ...hesitantIds])].slice(0, 20);
       const beh = s.behavior || diagnoseWrongBehavior(scopeResults);
       const tr = s.trend || computeScoreTrend(scopeResults);
-      const rep = s.report;
       const recent = scopeResults.slice(0, 10);
       const weakIds = s.weak.map((w) => w.unitId);
       return `
@@ -26861,24 +28184,13 @@
               ${words.length ? `<div class="vb-rp-words">${words.map((w) => `<span><b>${esc(w.word)}</b>${w.n > 1 ? `<em>${w.n}회</em>` : ''}${w.dontKnow ? `<i class="vb-rp-dk-tag">모름${w.dontKnow > 1 ? ` ${w.dontKnow}` : ''}</i>` : ''}</span>`).join('')}</div>` : '<p class="vb-g-muted">틀린 단어가 없어요.</p>'}
             </div>
             <div>
-              <h4>문법 유형별 정답률 <small>시험 + 연습 기록</small></h4>
+              <h4>문법 유형별 정답률 <small>선생님이 낸 시험</small></h4>
               ${units.length ? `<div class="vb-g-byunit">${units.slice(0, 8).map((u) => {
                 const unit = GRAMMAR_UNIT_MAP[u.unitId];
                 const pct = reportPct(u.c, u.n);
                 return `<div class="vb-g-urow static${u.n < 3 ? ' thin' : ''}"><span class="n">${esc(unit.code.slice(-2))}</span><span class="t">${esc(unit.title)}</span><span class="vb-g-bar ${pct >= 85 ? 'good' : (pct < 60 ? 'bad' : '')}"><i style="width:${pct}%"></i></span><span class="s">${pct}% · ${u.n}문항</span></div>`;
-              }).join('')}</div>${units.some((u) => u.n < 3) ? '<p class="vb-g-muted">흐린 줄은 3문항 미만이라 아직 참고용입니다.</p>' : ''}` : '<p class="vb-g-muted">문법 시험 결과나 학습 리포트가 오면 유형별 정답률을 보여 드려요.</p>'}
-              <h4>최근 학습 리포트</h4>
-              ${rep ? `
-                <div class="vb-rp-kv">
-                  <div><span>학습한 단어</span><b>${rep.vocab.studied}</b></div>
-                  <div><span>복습 밀린 단어</span><b>${rep.vocab.due}</b></div>
-                  <div><span>오래 기억하는 단어</span><b>${rep.vocab.solid}</b></div>
-                  <div><span>자꾸 잊는 단어</span><b>${rep.vocab.leeches}</b></div>
-                  <div><span>문법 오답 대기</span><b>${rep.grammar ? rep.grammar.wrong : 0}</b></div>
-                  <div><span>제출한 날 학습</span><b>${rep.today ? `${rep.today.newWords + rep.today.reviews}단어 · ${rep.today.grammar}문항` : '-'}</b></div>
-                </div>
-                <p class="vb-g-muted">시험을 제출할 때 학생 앱이 함께 보낸 요약입니다.</p>
-              ` : '<p class="vb-g-muted">학생 앱에서 시험을 제출하면 학습 요약이 함께 옵니다.</p>'}
+              }).join('')}</div>${units.some((u) => u.n < 3) ? '<p class="vb-g-muted">흐린 줄은 3문항 미만이라 아직 참고용입니다.</p>' : ''}` : '<p class="vb-g-muted">문법 시험 결과가 오면 유형별 정답률을 보여 드려요.</p>'}
+              <p class="vb-g-muted">선생님이 낸 시험의 결과만 보여 드려요. 학생이 혼자 공부한 기록은 학생만 봅니다.</p>
             </div>
           </div>
         </section>
@@ -27285,6 +28597,7 @@
         if (ss) return `grammar:${ss.startedAt}:${ss.finishedAt ? 'done' : ss.pos}`;
         return `grammar:${s.grammarView || ''}:${s.grammarView === 'home' ? '' : s.activeGrammarId || ''}`;
       }
+      if (tab === 'study' && s.role !== 'tutor' && typeof vbWordSig === 'function') return `study:${vbWordSig()}`;
       return tab || '';
     }
 
@@ -27319,7 +28632,15 @@
         fit();
         return;
       }
-      if (b.sig !== sig) { window.scrollTo(0, 0); fit(); return; }
+      if (b.sig !== sig) {
+        // 같은 탭 안의 화면 이동 (단어장 → 주제 → 카드). 뒤로 올 때만 보던 자리로 돌린다.
+        vbNav.scroll[b.sig] = { y: b.y };
+        const was = vbNav.viewBack && vbNav.scroll[sig];
+        vbNav.viewBack = false;
+        window.scrollTo(0, was ? was.y : 0);
+        fit();
+        return;
+      }
       const main = document.getElementById('app-main');
       if (main && b.open.length) {
         main.querySelectorAll('details:not([open]) > summary').forEach((el) => { if (b.open.includes(el.textContent)) el.parentElement.open = true; });
@@ -27341,6 +28662,7 @@
       const cur = state.role === 'tutor' ? state.tutorTab : state.studentTab;
       const again = btn.getAttribute('data-nav-tab') === cur;
       vbNav.tabTap = true;
+      if (btn.getAttribute('data-nav-tab') === 'study' && state.role !== 'tutor' && typeof vbWordOnTab === 'function') vbWordOnTab(again);
       setTimeout(() => {
         vbNav.tabTap = false;
         if (again) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -27415,6 +28737,7 @@
         else { top.classList.add('hidden'); top.classList.remove('flex'); }
         return true;
       }
+      if (typeof vbWordBack === 'function' && vbWordBack()) return true;
       return false;
     }
 
@@ -27540,6 +28863,7 @@
     /** "이 단어 학습하기": 지금 학습 덱을 유지한 채 바로 다음 칸에 끼워 넣는다 */
     function vbPeekStudy(id) {
       vbPeekClose(true);
+      if (state.role !== 'tutor' && typeof vbWordOpenOld === 'function') vbWordOpenOld();
       if (typeof stopAutoPlay === 'function') stopAutoPlay();
       if (!Array.isArray(state.studyListIds)) state.studyListIds = [];
       const idx = state.studyListIds.indexOf(id);
@@ -27979,6 +29303,7 @@
 
       return `
         <div class="vb-study-card vb-study-details">
+          ${typeof vbWordNetSection === 'function' ? vbWordNetSection(w) : ''}
           <section>
             <h3>토익 Part 5 자리 · 문맥 해설</h3>
             <div class="vb-pos-coach">
@@ -28008,7 +29333,7 @@
               </div>
               ${ety.summary ? `<p class="vb-study-body mt-1.5">${esc(ety.summary)}</p>` : ''}
             ` : ''}
-            ${posBuckets.length > 0 ? `
+            ${posBuckets.length > 0 && (state.role === 'tutor' || typeof vbWordUnlocked !== 'function' || vbWordUnlocked(w)) ? `
               <div class="vb-fam-table">
                 ${posBuckets.map(([posName, list]) => `
                   <div class="vb-fam-cell">
@@ -28073,6 +29398,7 @@
     // v11.8.2: 부팅 시 계정 소유자(ownerUserId)·세션 userId 불일치 및 로그아웃 잔재를 먼저 격리한다.
     vbAccountGuardOnBoot();
     render();
+    vbWordInit(); // 단어 탭 (shared/word-home.mjs)
     vbNavInit(); // v8.1 뒤로가기: 창 닫기 / 이전 화면·앱 종료 안내창 (shared/nav-ui.mjs)
     pullAutoSync(true);
     flushSyncQueue(true); // 로그인 만료로 보관해 둔 제출 결과를 다시 로그인한 직후 전송한다.
@@ -29555,7 +30881,11 @@ Should you prefer to modify your delivery address or cancel the order for a full
     function renderShadowingLab(w) {
       const targetMode = state.shadowMode || 'word';
       const targetText = targetMode === 'sentence' ? (w.exampleEn || w.word) : w.word;
-      const res = state.shadowResult || null;
+      // 결과는 그 말에 대한 것일 때만 보여 준다 (다음 단어로 넘어가면 지난 결과가 남지 않게)
+      const res = state.shadowResult && state.shadowResult.target === targetText ? state.shadowResult : null;
+      // 뜻 보고 말하기: 영어를 가리고 뜻만 보여 준다. 말하고 나면 영어가 나온다.
+      const fromMeaning = targetMode === 'meaning';
+      const hideEnglish = fromMeaning && !res;
       const supported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
       const syllables = Array.isArray(w.syllables) && w.syllables.length ? w.syllables : [w.word];
       const stressIdx = typeof w.stressIdx === 'number' ? w.stressIdx : 0;
@@ -29564,31 +30894,33 @@ Should you prefer to modify your delivery address or cancel the order for a full
           <div class="flex flex-wrap items-center justify-between gap-2 px-5 pt-5 pb-4 border-b border-slate-100">
             <div class="min-w-0">
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">발음 쉐도잉 · 음성 판정</span>
-              <h3 class="text-xl font-extrabold text-slate-900 mt-1 truncate">${esc(w.word)} <span class="text-xs font-mono text-slate-500">${esc(w.ipa || '')}</span></h3>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-1 truncate">${hideEnglish ? '뜻 보고 말하기' : `${esc(w.word)} <span class="text-xs font-mono text-slate-500">${esc(w.ipa || '')}</span>`}</h3>
             </div>
-            <div class="flex gap-1.5">
+            <div class="flex flex-wrap gap-1.5">
               <button type="button" data-shadow-mode="word" aria-pressed="${targetMode === 'word'}" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${targetMode === 'word' ? 'bg-slate-900 text-white border-slate-900' : 'border-slate-200 text-slate-600'}">단어 읽기</button>
+              <button type="button" data-shadow-mode="meaning" aria-pressed="${fromMeaning}" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${fromMeaning ? 'bg-slate-900 text-white border-slate-900' : 'border-slate-200 text-slate-600'}">뜻 보고 말하기</button>
               <button type="button" data-shadow-mode="sentence" aria-pressed="${targetMode === 'sentence'}" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${targetMode === 'sentence' ? 'bg-slate-900 text-white border-slate-900' : 'border-slate-200 text-slate-600'}">예문 쉐도잉</button>
             </div>
           </div>
 
           <div class="px-5 py-5 space-y-4">
             <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center space-y-3">
-              <p class="text-[11px] font-extrabold tracking-wider text-slate-400">따라 말할 문장</p>
-              <p class="vb-shadow-target text-lg sm:text-2xl font-extrabold text-slate-900 leading-relaxed">${esc(targetText)}</p>
+              <p class="text-[11px] font-extrabold tracking-wider text-slate-400">${hideEnglish ? '이 뜻을 영어로 말해 보세요' : '따라 말할 문장'}</p>
+              ${hideEnglish ? `<p class="vb-shadow-target text-lg sm:text-2xl font-extrabold text-slate-900 leading-relaxed">${esc(w.meaning)}</p>
+              <details class="text-sm text-slate-500"><summary class="cursor-pointer font-bold" style="min-height:44px;line-height:44px">힌트 보기</summary><span class="font-mono text-base">${esc(vbMaskWordHead(w.word))}</span></details>` : `<p class="vb-shadow-target text-lg sm:text-2xl font-extrabold text-slate-900 leading-relaxed">${esc(targetText)}</p>
               ${targetMode === 'word' ? `<p class="vb-study-syl mx-auto" style="justify-content:center">${syllables.map((syl, idx) => `<b class="${idx === stressIdx ? 'on' : ''}">${esc(syl)}</b>`).join('<i>·</i>')}</p>` : ''}
-              <p class="text-xs text-slate-500">${esc(targetMode === 'sentence' ? (w.exampleKo || w.meaning) : w.meaning)}</p>
+              <p class="text-base font-semibold text-slate-700">${esc(targetMode === 'sentence' ? (w.exampleKo || w.meaning) : w.meaning)}</p>
               <div class="flex flex-wrap justify-center gap-1.5 pt-1">
                 <button type="button" data-speak-word="${esc(targetText)}" data-speak-lang="en-US" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-600 text-white hover:bg-indigo-700">US 듣기</button>
                 <button type="button" data-speak-word="${esc(targetText)}" data-speak-lang="en-GB" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">UK</button>
                 <button type="button" data-speak-word="${esc(targetText)}" data-speak-lang="en-AU" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">AU</button>
                 <button type="button" data-speak-word="${esc(targetText)}" data-speak-rate="0.65" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">0.65x 느리게</button>
-              </div>
+              </div>`}
             </div>
 
             <button id="btn-start-shadow-mic" type="button" class="w-full h-14 rounded-2xl text-sm font-extrabold ${state.shadowListening ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white hover:bg-slate-800'} flex items-center justify-center gap-2">
               <i data-lucide="${state.shadowListening ? 'mic-off' : 'mic'}" class="w-4 h-4"></i>
-              <span>${state.shadowListening ? '듣는 중… 이어서 말해 보세요' : '마이크로 따라 읽기'}</span>
+              <span>${state.shadowListening ? '듣는 중… 이어서 말해 보세요' : fromMeaning ? (res ? '다시 말하기' : '뜻을 떠올려 말하기') : '마이크로 따라 읽기'}</span>
             </button>
 
             ${!supported ? '<p class="text-[11px] text-amber-700 text-center">현재 브라우저는 내장 음성 인식을 지원하지 않습니다. Chrome/Edge/Safari에서 이용해 주세요.</p>' : ''}
@@ -29601,12 +30933,14 @@ Should you prefer to modify your delivery address or cancel the order for a full
                 </div>
                 ${res.missed && res.missed.length > 0 ? `<p>다시 연습할 단어: <strong class="font-mono">${res.missed.map(esc).join(', ')}</strong></p>` : '<p>모든 목표 어휘가 또렷하게 인식되었습니다.</p>'}
               </div>
+              ${res.score >= 80 && targetMode === 'word' ? '<button type="button" data-shadow-mode="meaning" class="w-full h-12 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white hover:bg-indigo-700">이제 뜻만 보고 말하기</button>' : ''}
+              ${res.score >= 80 && fromMeaning && w.exampleEn ? '<button type="button" data-shadow-mode="sentence" class="w-full h-12 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white hover:bg-indigo-700">이 단어를 문장으로 말하기</button>' : ''}
             ` : ''}
 
             <ol class="vb-shadow-guide grid grid-cols-3 gap-2 text-center text-[11px] text-slate-500">
               <li class="p-2.5 rounded-xl bg-slate-50"><b class="block text-slate-800 mb-0.5">1. 듣기</b>원어민 발음</li>
               <li class="p-2.5 rounded-xl bg-slate-50"><b class="block text-slate-800 mb-0.5">2. 따라 말하기</b>끊어 읽기</li>
-              <li class="p-2.5 rounded-xl bg-slate-50"><b class="block text-slate-800 mb-0.5">3. 확인</b>일치율 보기</li>
+              <li class="p-2.5 rounded-xl bg-slate-50"><b class="block text-slate-800 mb-0.5">3. 뜻만 보고</b>영어 가리고</li>
             </ol>
 
             <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
@@ -29704,7 +31038,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
           recog.onresult = (ev) => {
             const spoken = ev.results[0][0].transcript || '';
             const scored = scorePronunciationMatch(targetText, spoken);
-            state.shadowResult = { ...scored, spoken };
+            state.shadowResult = { ...scored, spoken, target: targetText };
             state.shadowListening = false;
             render();
           };

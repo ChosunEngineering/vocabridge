@@ -89,6 +89,7 @@ function vbNavScrollSig(s) {
     if (ss) return `grammar:${ss.startedAt}:${ss.finishedAt ? 'done' : ss.pos}`;
     return `grammar:${s.grammarView || ''}:${s.grammarView === 'home' ? '' : s.activeGrammarId || ''}`;
   }
+  if (tab === 'study' && s.role !== 'tutor' && typeof vbWordSig === 'function') return `study:${vbWordSig()}`;
   return tab || '';
 }
 
@@ -123,7 +124,15 @@ function vbNavScrollAfter(fit) {
     fit();
     return;
   }
-  if (b.sig !== sig) { window.scrollTo(0, 0); fit(); return; }
+  if (b.sig !== sig) {
+    // 같은 탭 안의 화면 이동 (단어장 → 주제 → 카드). 뒤로 올 때만 보던 자리로 돌린다.
+    vbNav.scroll[b.sig] = { y: b.y };
+    const was = vbNav.viewBack && vbNav.scroll[sig];
+    vbNav.viewBack = false;
+    window.scrollTo(0, was ? was.y : 0);
+    fit();
+    return;
+  }
   const main = document.getElementById('app-main');
   if (main && b.open.length) {
     main.querySelectorAll('details:not([open]) > summary').forEach((el) => { if (b.open.includes(el.textContent)) el.parentElement.open = true; });
@@ -145,6 +154,7 @@ function vbNavOnTabTap(e) {
   const cur = state.role === 'tutor' ? state.tutorTab : state.studentTab;
   const again = btn.getAttribute('data-nav-tab') === cur;
   vbNav.tabTap = true;
+  if (btn.getAttribute('data-nav-tab') === 'study' && state.role !== 'tutor' && typeof vbWordOnTab === 'function') vbWordOnTab(again);
   setTimeout(() => {
     vbNav.tabTap = false;
     if (again) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -219,6 +229,7 @@ function vbNavCloseTop() {
     else { top.classList.add('hidden'); top.classList.remove('flex'); }
     return true;
   }
+  if (typeof vbWordBack === 'function' && vbWordBack()) return true;
   return false;
 }
 
@@ -344,6 +355,7 @@ function vbPeekClose(silent) {
 /** "이 단어 학습하기": 지금 학습 덱을 유지한 채 바로 다음 칸에 끼워 넣는다 */
 function vbPeekStudy(id) {
   vbPeekClose(true);
+  if (state.role !== 'tutor' && typeof vbWordOpenOld === 'function') vbWordOpenOld();
   if (typeof stopAutoPlay === 'function') stopAutoPlay();
   if (!Array.isArray(state.studyListIds)) state.studyListIds = [];
   const idx = state.studyListIds.indexOf(id);
@@ -783,6 +795,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
 
   return `
     <div class="vb-study-card vb-study-details">
+      ${typeof vbWordNetSection === 'function' ? vbWordNetSection(w) : ''}
       <section>
         <h3>토익 Part 5 자리 · 문맥 해설</h3>
         <div class="vb-pos-coach">
@@ -812,7 +825,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
           </div>
           ${ety.summary ? `<p class="vb-study-body mt-1.5">${esc(ety.summary)}</p>` : ''}
         ` : ''}
-        ${posBuckets.length > 0 ? `
+        ${posBuckets.length > 0 && (state.role === 'tutor' || typeof vbWordUnlocked !== 'function' || vbWordUnlocked(w)) ? `
           <div class="vb-fam-table">
             ${posBuckets.map(([posName, list]) => `
               <div class="vb-fam-cell">

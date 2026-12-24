@@ -1863,18 +1863,6 @@ function grammarWeakestFromDetails(wrongDetails) {
   return cnt[top] > 1 ? `${u.code} ${u.title}에서 ${cnt[top]}문항을 틀렸어요. 이 단원의 판별 순서를 다시 읽어 보세요.` : '틀린 문제의 해설을 읽고 해당 단원을 10문항 더 풀어 보세요.';
 }
 
-/** 시험 결과에 붙여 선생님께 보내는 학습 요약 */
-function buildStudentReport() {
-  grammarEnsureState();
-  const fsrs = state.fsrs && typeof state.fsrs === 'object' ? state.fsrs : {};
-  return buildLearningReport({
-    fsrsMap: fsrs,
-    wordIds: state.words.map((w) => w.id),
-    grammar: grammarProgressSummary(state.grammarStats, state.grammarSrs),
-    log: state.dailyLog
-  });
-}
-
 // ----- 이벤트 -----------------------------------------------------------------------
 function bindGrammarEvents() {
   const goUnit = (uid) => {

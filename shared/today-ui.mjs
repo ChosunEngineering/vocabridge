@@ -107,6 +107,7 @@ function runTodayAction(action, arg) {
     if (!ids.length) { showToast('지금 복습할 단어가 없어요.', 'info'); return; }
     state.studyListIds = ids;
   } else if (action === 'new') {
+    if (state.role !== 'tutor' && typeof vbWordStartNext === 'function' && vbWordStartNext()) { window.scrollTo({ top: 0 }); return; }
     const ids = pickNewWordIds(Math.max(1, Number(arg) || DAILY_NEW_WORDS));
     if (!ids.length) { showToast('새로 배울 단어가 없어요.', 'info'); return; }
     state.studyListIds = ids;
@@ -244,6 +245,7 @@ function vbRenderStudentSelfQuizCard() {
   const curSize = Number(state.selfQuizSize) || 10;
   const curMode = state.selfQuizMode || 'collocation';
   return `
+    <details class="vb-self-want"><summary>시험으로 확인하고 싶을 때</summary>
     <section class="vb-self-quiz" aria-labelledby="vb-self-quiz-title">
       <div class="vb-self-quiz-head">
         <div>
@@ -281,18 +283,26 @@ function vbRenderStudentSelfQuizCard() {
         <button id="btn-start-self-vocab-quiz" type="button" class="vb-stu-btn pri">Part 5 실전 연습 시작</button>
       </div>
     </section>
+    </details>
   `;
 }
 
-function vbStartSelfVocabQuiz({ scope = 'weak', size = 10, mode = 'collocation' } = {}) {
-  state.selfQuizScope = scope;
-  state.selfQuizSize = Number(size) || 10;
-  state.selfQuizMode = mode === 'meaning' ? 'meaning' : 'collocation';
+function vbStartSelfVocabQuiz({ scope = 'weak', size = 10, mode = 'collocation', wordIds: only = null, label = '' } = {}) {
+  // wordIds 를 주면(단어 탭에서 학생이 직접 연 시험) 그 안에서만 낸다. 이때 '자율 연습' 카드의 설정은 건드리지 않는다.
+  const given = Array.isArray(only) && only.length > 0;
+  if (!given) {
+    state.selfQuizScope = scope;
+    state.selfQuizSize = Number(size) || 10;
+    state.selfQuizMode = mode === 'meaning' ? 'meaning' : 'collocation';
+  }
+  const quizSize = given ? Number(size) || 10 : state.selfQuizSize;
+  const quizMode = mode === 'meaning' ? 'meaning' : 'collocation';
   const sum = vbComputeStudentWeakness();
+  const inside = given ? new Set(only) : null;
   const wordIds = pickSelfQuizWordIds({
-    scope,
-    size: state.selfQuizSize,
-    words: state.words || [],
+    scope: given ? 'all' : scope,
+    size: quizSize,
+    words: given ? (state.words || []).filter((w) => inside.has(w.id)) : state.words || [],
     weakWordIds: sum.weakWordIds,
     dueWordIds: getFsrsDueWordIds(),
     fsrsMap: getFsrsMap()
@@ -301,14 +311,14 @@ function vbStartSelfVocabQuiz({ scope = 'weak', size = 10, mode = 'collocation' 
     showToast('출제할 단어가 없습니다.', 'error');
     return;
   }
-  const scopeLabel = scope === 'weak' ? '약점·오답 집중' : (scope === 'today' ? '오늘 복습·학습' : (scope.startsWith('cat:') ? scope.slice(4) : '전체 빈출'));
+  const scopeLabel = given ? label : scope === 'weak' ? '약점·오답 집중' : (scope === 'today' ? '오늘 복습·학습' : (scope.startsWith('cat:') ? scope.slice(4) : '전체 빈출'));
   const pseudoAssign = {
     id: 'self-' + Date.now(),
-    title: `[자율 연습] ${scopeLabel} Part 5 (${wordIds.length}문항)`,
+    title: `[자율 연습] ${scopeLabel}${given ? ' ' : ' Part 5 '}(${wordIds.length}문항)`,
     studentName: state.activeStudentName || '학생',
     wordIds,
-    mode: state.selfQuizMode,
-    timeLimitMin: state.selfQuizSize <= 10 ? 5 : (state.selfQuizSize <= 20 ? 9 : 12),
+    mode: quizMode,
+    timeLimitMin: quizSize <= 10 ? 5 : (quizSize <= 20 ? 9 : 12),
     passScore: 80
   };
   const questions = buildExamQuestions(pseudoAssign);
@@ -320,7 +330,7 @@ function vbStartSelfVocabQuiz({ scope = 'weak', size = 10, mode = 'collocation' 
   state.activeExam = {
     assignmentId: pseudoAssign.id,
     isSelfPractice: true,
-    selfQuizOpts: { scope, size: state.selfQuizSize, mode: state.selfQuizMode },
+    selfQuizOpts: given ? { wordIds: only, label, size: quizSize, mode: quizMode } : { scope, size: quizSize, mode: quizMode },
     title: pseudoAssign.title,
     studentName: pseudoAssign.studentName,
     passScore: pseudoAssign.passScore,

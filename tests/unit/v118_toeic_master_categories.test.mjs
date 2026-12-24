@@ -388,7 +388,7 @@ test('v11.8.0: 빌드·공유 동기화·서비스워커·버전·문서가 일�
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v118_toeic_master_categories.test.mjs'));
   assert.ok(buildScript.includes("'data/toeic-122p-pack.json'"));
   assert.ok(buildScript.includes('sharedPack') && buildScript.includes('toeic-122p-pack.json mismatch'));
-  assert.ok(syncScript.includes("export const DATA_FILES = ['toeic-122p-pack.json'];"));
+  assert.ok(syncScript.includes("export const DATA_FILES = ['toeic-122p-pack.json', 'word-net.json'];"));
   assert.ok(syncScript.includes('tutor/data') && syncScript.includes('student/data'));
   const tutorSw = read('tutor/sw.js');
   const studentSw = read('student/sw.js');

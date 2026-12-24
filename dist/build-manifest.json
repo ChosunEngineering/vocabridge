@@ -1,16 +1,16 @@
 {
-  "builtAt": "2026-12-24T14:11:58.864Z",
+  "builtAt": "2026-12-24T14:44:49.543Z",
   "version": "11.8.3",
   "files": [
     {
       "file": "index.html",
-      "bytes": 105826,
-      "sha256": "578b6fdd8f895579"
+      "bytes": 105979,
+      "sha256": "dfbc846de267c755"
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2324439,
-      "sha256": "c58531b9763f3d95",
+      "bytes": 2327357,
+      "sha256": "ee699a81e7b4ac09",
       "tailwind": {
         "mode": "compiled",
         "cssBytes": 35872
@@ -53,13 +53,13 @@
     },
     {
       "file": "tutor/data/toeic-122p-pack.json",
-      "bytes": 1597829,
-      "sha256": "de5acb6d87b46498"
+      "bytes": 1596799,
+      "sha256": "99f5a5d60cdb09d3"
     },
     {
       "file": "student/index.html",
-      "bytes": 2313370,
-      "sha256": "8ea1868cd8d1ffaa",
+      "bytes": 2406012,
+      "sha256": "31072af359d9f110",
       "tailwind": {
         "mode": "compiled",
         "cssBytes": 35648
@@ -72,8 +72,8 @@
     },
     {
       "file": "student/sw.js",
-      "bytes": 1824,
-      "sha256": "240c0965d2c57f04"
+      "bytes": 1848,
+      "sha256": "d148862f92c1bd74"
     },
     {
       "file": "student/icon-192.png",
@@ -102,8 +102,13 @@
     },
     {
       "file": "student/data/toeic-122p-pack.json",
-      "bytes": 1597829,
-      "sha256": "de5acb6d87b46498"
+      "bytes": 1596799,
+      "sha256": "99f5a5d60cdb09d3"
+    },
+    {
+      "file": "student/data/word-net.json",
+      "bytes": 87335,
+      "sha256": "9341bdc40d757e0a"
     },
     {
       "file": "vercel.json",
@@ -117,8 +122,8 @@
     },
     {
       "file": "legal/index.html",
-      "bytes": 17609,
-      "sha256": "5896db3eaf029276"
+      "bytes": 17680,
+      "sha256": "cbe137c573af9ad9"
     }
   ]
 }

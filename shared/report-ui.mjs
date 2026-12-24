@@ -2,7 +2,7 @@
 // ---------------------------------------------------------------------------
 // scripts/sync-shared.mjs injects this file (minus import/export) after today-ui.
 // 위쪽 함수는 순수 함수(테스트 대상), 아래 render/bind 함수는 앱 전역(state, esc …)을 쓴다.
-// 근거가 되는 숫자는 학생의 시험 결과(채점된 답)와, 결과에 붙어 온 학습 리포트뿐이다.
+// 근거가 되는 숫자는 선생님이 낸 시험의 채점 결과뿐이다. 학생의 자율 학습 기록은 받지도 보여 주지도 않는다.
 // 선생님 기기의 자기 학습 기록은 학생 분석에 쓰지 않는다.
 // ---------------------------------------------------------------------------
 import { getGrammarItem, GRAMMAR_UNIT_MAP, buildGrammarExamItems, grammarSeedRandom } from './grammar-engine.mjs';
@@ -239,9 +239,7 @@ export function studentSummaries(results, assignments, students) {
     const asgs = (assignments || []).filter((a) => matchesStudentRecord(a, s, allStudents));
     const gram = rs.filter(isGrammarResult);
     const vocab = rs.filter((r) => !isGrammarResult(r));
-    const withReport = rs.find((r) => r.report);
-    const report = withReport ? withReport.report : null;
-    const gAcc = grammarAccuracyByUnit(gram, report);
+    const gAcc = grammarAccuracyByUnit(gram);
     const behavior = diagnoseWrongBehavior(rs);
     const trend = computeScoreTrend(rs);
     return {
@@ -255,7 +253,6 @@ export function studentSummaries(results, assignments, students) {
       grammarAvg: avgScore(gram),
       latest: rs[0] || null,
       pending: asgs.filter((a) => a.status === 'pending').length,
-      report,
       gAcc,
       weak: weakestGrammarUnits(gAcc, 3),
       behavior,
@@ -323,7 +320,6 @@ function renderStudentReportPanel(s, scopeResults) {
   const mixIds = [...new Set([...words.map((w) => w.wordId).filter(Boolean), ...hesitantIds])].slice(0, 20);
   const beh = s.behavior || diagnoseWrongBehavior(scopeResults);
   const tr = s.trend || computeScoreTrend(scopeResults);
-  const rep = s.report;
   const recent = scopeResults.slice(0, 10);
   const weakIds = s.weak.map((w) => w.unitId);
   return `
@@ -362,24 +358,13 @@ function renderStudentReportPanel(s, scopeResults) {
           ${words.length ? `<div class="vb-rp-words">${words.map((w) => `<span><b>${esc(w.word)}</b>${w.n > 1 ? `<em>${w.n}회</em>` : ''}${w.dontKnow ? `<i class="vb-rp-dk-tag">모름${w.dontKnow > 1 ? ` ${w.dontKnow}` : ''}</i>` : ''}</span>`).join('')}</div>` : '<p class="vb-g-muted">틀린 단어가 없어요.</p>'}
         </div>
         <div>
-          <h4>문법 유형별 정답률 <small>시험 + 연습 기록</small></h4>
+          <h4>문법 유형별 정답률 <small>선생님이 낸 시험</small></h4>
           ${units.length ? `<div class="vb-g-byunit">${units.slice(0, 8).map((u) => {
             const unit = GRAMMAR_UNIT_MAP[u.unitId];
             const pct = reportPct(u.c, u.n);
             return `<div class="vb-g-urow static${u.n < 3 ? ' thin' : ''}"><span class="n">${esc(unit.code.slice(-2))}</span><span class="t">${esc(unit.title)}</span><span class="vb-g-bar ${pct >= 85 ? 'good' : (pct < 60 ? 'bad' : '')}"><i style="width:${pct}%"></i></span><span class="s">${pct}% · ${u.n}문항</span></div>`;
-          }).join('')}</div>${units.some((u) => u.n < 3) ? '<p class="vb-g-muted">흐린 줄은 3문항 미만이라 아직 참고용입니다.</p>' : ''}` : '<p class="vb-g-muted">문법 시험 결과나 학습 리포트가 오면 유형별 정답률을 보여 드려요.</p>'}
-          <h4>최근 학습 리포트</h4>
-          ${rep ? `
-            <div class="vb-rp-kv">
-              <div><span>학습한 단어</span><b>${rep.vocab.studied}</b></div>
-              <div><span>복습 밀린 단어</span><b>${rep.vocab.due}</b></div>
-              <div><span>오래 기억하는 단어</span><b>${rep.vocab.solid}</b></div>
-              <div><span>자꾸 잊는 단어</span><b>${rep.vocab.leeches}</b></div>
-              <div><span>문법 오답 대기</span><b>${rep.grammar ? rep.grammar.wrong : 0}</b></div>
-              <div><span>제출한 날 학습</span><b>${rep.today ? `${rep.today.newWords + rep.today.reviews}단어 · ${rep.today.grammar}문항` : '-'}</b></div>
-            </div>
-            <p class="vb-g-muted">시험을 제출할 때 학생 앱이 함께 보낸 요약입니다.</p>
-          ` : '<p class="vb-g-muted">학생 앱에서 시험을 제출하면 학습 요약이 함께 옵니다.</p>'}
+          }).join('')}</div>${units.some((u) => u.n < 3) ? '<p class="vb-g-muted">흐린 줄은 3문항 미만이라 아직 참고용입니다.</p>' : ''}` : '<p class="vb-g-muted">문법 시험 결과가 오면 유형별 정답률을 보여 드려요.</p>'}
+          <p class="vb-g-muted">선생님이 낸 시험의 결과만 보여 드려요. 학생이 혼자 공부한 기록은 학생만 봅니다.</p>
         </div>
       </div>
     </section>
