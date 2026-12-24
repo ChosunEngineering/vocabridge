@@ -15,8 +15,8 @@ const DATA_TARGETS = ['tutor/data', 'student/data'];
 // v11.6: 앱 두 개 + 통합 로그인 루트(index.html). 루트는 로그인·약관 동의에 필요한 모듈만 받는다.
 const TARGETS = [
   { file: 'tutor/index.html', modules: MODULES, cssModules: CSS_MODULES },
-  { file: 'student/index.html', modules: MODULES, cssModules: CSS_MODULES },
-  { file: 'index.html', modules: ['social-auth', 'login-role', 'legal-content', 'legal-ui'], cssModules: ['social-auth', 'legal-ui'] }
+  { file: 'student/index.html', modules: [...MODULES, 'soft-ui'], cssModules: [...CSS_MODULES, 'soft-ui'] },
+  { file: 'index.html', modules: ['social-auth', 'login-role', 'legal-content', 'legal-ui'], cssModules: ['social-auth', 'legal-ui', 'soft-ui'] }
 ];
 const check = process.argv.includes('--check');
 
