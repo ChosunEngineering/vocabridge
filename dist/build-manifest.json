@@ -1,19 +1,19 @@
 {
-  "builtAt": "2026-12-24T15:19:41.780Z",
-  "version": "11.8.3",
+  "builtAt": "2026-12-24T20:47:26.595Z",
+  "version": "11.8.4",
   "files": [
     {
       "file": "index.html",
-      "bytes": 105969,
-      "sha256": "6aa75f3071eab7d4"
+      "bytes": 106166,
+      "sha256": "34fcce56e535f004"
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2336647,
-      "sha256": "f5385a6db797ee3e",
+      "bytes": 2364185,
+      "sha256": "f14582c213a2887a",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 35872
+        "cssBytes": 33623
       }
     },
     {
@@ -23,8 +23,8 @@
     },
     {
       "file": "tutor/sw.js",
-      "bytes": 1824,
-      "sha256": "3234fda529e836ba"
+      "bytes": 1978,
+      "sha256": "7b92a8b5375fd607"
     },
     {
       "file": "tutor/icon-192.png",
@@ -39,7 +39,7 @@
     {
       "file": "tutor/data/toeic-pdf-pack.json",
       "bytes": 263280,
-      "sha256": "2a907586135ca087"
+      "sha256": "291ee5cd06d9e097"
     },
     {
       "file": "tutor/data/corpus-tiers.json",
@@ -53,16 +53,16 @@
     },
     {
       "file": "tutor/data/toeic-122p-pack.json",
-      "bytes": 1617925,
-      "sha256": "0858f65cfee97346"
+      "bytes": 1617939,
+      "sha256": "6be21352e1def1bb"
     },
     {
       "file": "student/index.html",
-      "bytes": 2419598,
-      "sha256": "9277d7e796bdae39",
+      "bytes": 2403746,
+      "sha256": "83bf22313dcd3f5c",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 35648
+        "cssBytes": 27685
       }
     },
     {
@@ -72,8 +72,8 @@
     },
     {
       "file": "student/sw.js",
-      "bytes": 1850,
-      "sha256": "f8321c7de2335a38"
+      "bytes": 2006,
+      "sha256": "1be3fa0cb3b73dbb"
     },
     {
       "file": "student/icon-192.png",
@@ -88,7 +88,7 @@
     {
       "file": "student/data/toeic-pdf-pack.json",
       "bytes": 263280,
-      "sha256": "2a907586135ca087"
+      "sha256": "291ee5cd06d9e097"
     },
     {
       "file": "student/data/corpus-tiers.json",
@@ -102,8 +102,8 @@
     },
     {
       "file": "student/data/toeic-122p-pack.json",
-      "bytes": 1617925,
-      "sha256": "0858f65cfee97346"
+      "bytes": 1617939,
+      "sha256": "6be21352e1def1bb"
     },
     {
       "file": "student/data/word-net.json",
@@ -112,13 +112,13 @@
     },
     {
       "file": "vercel.json",
-      "bytes": 2428,
-      "sha256": "22698c8ace7ba665"
+      "bytes": 2757,
+      "sha256": "30b4ec3baf4529fe"
     },
     {
       "file": "netlify.toml",
-      "bytes": 1593,
-      "sha256": "177602878ff448de"
+      "bytes": 1734,
+      "sha256": "86041af90097b3cd"
     },
     {
       "file": "legal/index.html",

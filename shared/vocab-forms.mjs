@@ -443,13 +443,7 @@ export function vbIsDontKnow(v) {
 // 시험 화면(Tailwind) 용 '모름' 버튼. n = 표시 번호(보통 5)
 export function vbExamDontKnowBtn(currentAns, n = 5) {
   const on = currentAns === VB_DONT_KNOW;
-  return `
-    <button type="button" data-exam-choice="${VB_DONT_KNOW}" aria-label="${n}번 모름 (오답 · 복습 등록)" class="sm:col-span-2 w-full text-left px-4 py-3 rounded-2xl border border-dashed text-sm font-semibold transition-all flex items-center gap-3 ${on ? 'border-[#3258C4] bg-[#EEF2FB] text-[#17191E] ring-2 ring-[#C9D6F5]' : 'border-slate-300 hover:border-slate-400 text-slate-500'}">
-      <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${on ? 'bg-[#3258C4] text-white' : 'bg-slate-100 text-slate-500'}">${n}</span>
-      <span>모름</span>
-      <span class="ml-auto text-[11px] font-medium ${on ? 'text-[#3258C4]' : 'text-slate-400'}">오답 · 복습 등록</span>
-    </button>
-  `;
+  return `<button type="button" data-exam-choice="${VB_DONT_KNOW}" class="u-opt dk${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${n}번 모름 (오답 · 복습 등록)"><i>${n}</i><span>모름</span></button>`;
 }
 
 // =========================================================================

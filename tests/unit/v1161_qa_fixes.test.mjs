@@ -223,16 +223,16 @@ test('M1: vbRefreshConnectHub 가 서버 명단을 아직 불러오지 않았으
 
 test('L1: 루트 다크 모드 규칙이 공용 CSS 뒤에 있어 Google 버튼·안내문에 적용된다', () => {
   const sharedGoogleIdx = rootHtml.indexOf('.vb-oauth-google { background: #fff; color: #1f1f1f;');
-  const sharedNoteIdx = rootHtml.indexOf('.vb-oauth-note { font-size: 11px; color: #64748b;');
+  const sharedNoteIdx = rootHtml.indexOf('.vb-oauth-note { font-size: 13px; color: #5F6672;');
   const darkBlockIdx = rootHtml.lastIndexOf('@media (prefers-color-scheme: dark) {\n      .vb-oauth-google { background: #131314;');
   assert.ok(sharedGoogleIdx > 0 && sharedNoteIdx > 0);
   assert.ok(darkBlockIdx > sharedGoogleIdx, '다크 규칙이 공용 .vb-oauth-google 규칙보다 뒤에 있어야 함');
   assert.ok(darkBlockIdx > sharedNoteIdx, '다크 규칙이 공용 .vb-oauth-note 규칙보다 뒤에 있어야 함');
   const darkBlock = rootHtml.slice(darkBlockIdx, rootHtml.indexOf('}', rootHtml.indexOf('.vb-root-status.is-error', darkBlockIdx)) + 1);
   assert.ok(darkBlock.includes('.vb-oauth-google:hover'));
-  assert.ok(darkBlock.includes('.vb-oauth-note, .vb-root-age-note, .vb-root-status { color: #94a3b8; }'));
-  // 대비: 다크 카드(#171a20) 위 #94a3b8 ≥ 4.5:1, 다크 Google 버튼(#131314/#e3e3e3) ≥ 4.5:1
-  assert.ok(contrastRatio('#94a3b8', '#171a20') >= 4.5, '다크 안내문 대비 부족');
+  assert.ok(darkBlock.includes('.vb-oauth-note, .vb-root-age-note, .vb-root-status { color: #9CA2AC; }'));
+  // 대비: 다크 카드(#171a20) 위 #9CA2AC ≥ 4.5:1, 다크 Google 버튼(#131314/#e3e3e3) ≥ 4.5:1
+  assert.ok(contrastRatio('#9CA2AC', '#171a20') >= 4.5, '다크 안내문 대비 부족');
   assert.ok(contrastRatio('#e3e3e3', '#131314') >= 4.5, '다크 Google 버튼 대비 부족');
 });
 
@@ -254,14 +254,15 @@ test('L3: 루트와 교사 가드가 서버 오류(5xx 등) 시 구체적인 안
 
 // ---------- L4: 모바일 터치 타깃 ----------
 
-test('L4: 루트·약관·학생·교사 모바일 터치 타깃이 최소 38~44px 로 넓혀졌다', () => {
+test('L4: 루트·약관·학생·교사 모바일 터치 타깃이 44px 로 넓혀졌다', () => {
   assert.ok(rootHtml.includes('@media (max-width: 640px) {\n      .vb-root-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px;'));
   assert.ok(buildScript.includes('header.top a { display:inline-flex; align-items:center; min-height:44px;'));
   assert.ok(buildScript.includes('nav.tabs a { display:inline-flex; align-items:center; justify-content:center; min-height:44px;'));
   for (const [name, html] of [['student', studentHtml], ['tutor', tutorHtml]]) {
-    assert.ok(html.includes('.vb-cue-seg button, .vb-queue-chips button { min-height: 38px;'), `${name}: 칩 터치 높이 보강 없음`);
-    assert.ok(html.includes('summary.vb-code-summary { min-height: 40px;'), `${name}: 코드 안내 펼침 높이 보강 없음`);
-    assert.ok(html.includes('class="vb-code-summary '), `${name}: vb-code-summary 클래스가 마크업에 없음`);
+    assert.ok(html.includes('.vb-cue-seg button, .vb-queue-chips button { min-height: 44px;'), `${name}: 칩 터치 높이 보강 없음`);
+    assert.ok(html.includes('summary.vb-code-summary { min-height: 44px;'), `${name}: 코드 안내 펼침 높이 보강 없음`);
+    // 펼침 줄을 포함한 모든 조작 요소의 기본 높이
+    assert.ok(/:where\(button,summary,select,input[^{]*\{min-height:44px\}/.test(html), `${name}: 기본 터치 높이 없음`);
   }
 });
 

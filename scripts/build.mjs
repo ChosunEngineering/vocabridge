@@ -86,6 +86,9 @@ const copyList = [
 ];
 
 const manifestEntries = [];
+// 음성 파일과 발음 채점기. 양이 많아 dist/media 는 커밋하지 않고(.gitignore) 빌드할 때마다 복사한다.
+if (!fs.existsSync(path.join(root, 'media/audio/v1/list.json'))) throw new Error('Missing media/audio/v1/list.json');
+fs.cpSync(path.join(root, 'media'), path.join(dist, 'media'), { recursive: true });
 for (const rel of copyList) {
   const src = path.join(root, rel);
   const dst = path.join(dist, rel);

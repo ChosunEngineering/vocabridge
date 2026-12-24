@@ -142,7 +142,7 @@ test('연결 자료는 학생 앱에만 싣고, 시험은 접힌 상자 안에�
   assert.equal(read('student/data/word-net.json'), read('shared/word-net.json'));
   assert.ok(!fs.existsSync(path.join(root, 'tutor/data/word-net.json')));
   assert.ok(read('student/sw.js').includes('word-net.json'));
-  assert.match(read('shared/today-ui.mjs'), /<details class="vb-self-want">/);
+  assert.match(read('shared/today-ui.mjs'), /<details class="u-card u-fold">\s*<summary>혼자 시험 보기/);
   assert.match(read('shared/word-home.mjs'), /시험으로 확인하기 \(선택\)/);
 });
 

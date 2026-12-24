@@ -107,7 +107,8 @@ test('상용 보안 헤더: CSP·HSTS가 Vercel/Netlify 설정에 적용되고 �
   assert.ok(csp.includes('https://*.supabase.co'));
   assert.ok(csp.includes('wss://*.supabase.co'));
   assert.ok(csp.includes('https://unpkg.com'));
-  assert.equal(csp.includes('unsafe-eval'), false, 'unsafe-eval 은 쓰지 않는다');
+  // 'wasm-unsafe-eval' 은 발음 채점(WebAssembly) 때문에만 연다. 자바스크립트 eval 을 여는 'unsafe-eval' 은 계속 금지
+  assert.equal(csp.includes("'unsafe-eval'"), false, 'unsafe-eval 은 쓰지 않는다');
   assert.equal(csp.includes('api.languagetool.org'), false, '제거한 외부 API 호스트가 CSP에 남아 있음');
   assert.equal(csp.includes('*'), true); // 서브도메인 와일드카드는 supabase/peerjs 에만 사용
   const starAll = csp.split(';').filter((d) => /(^|\s)\*(\s|$)/.test(d.trim()));
@@ -141,7 +142,7 @@ test('상용 보안: 외부 CDN 스크립트에 SRI(integrity)가 붙고 Languag
 test('dist 빌드 산출물에 법적 페이지가 포함되고 버전이 올라간다', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.ok(/^11\.[4-9]\.\d+$/.test(pkg.version), `예상 밖 버전: ${pkg.version}`);
-  assert.ok(pkg.version === '11.8.3', `v11.8.3 버전: ${pkg.version}`);
+  assert.ok(pkg.version === '11.8.4', `v11.8.4 버전: ${pkg.version}`);
   for (const f of ['tutor/sw.js', 'student/sw.js']) {
     const sw = fs.readFileSync(path.join(root, f), 'utf8');
     const tag = pkg.version.split('.').slice(0, 2).join('-');

@@ -95,7 +95,7 @@ for (const [name, html] of [['student', studentHtml], ['tutor', tutorHtml]]) {
 
 test('v11.7.1: student submitExam은 전송 전 "보냈어요"라고 단정하지 않는다', () => {
   const submitSrc = sliceBetween(studentHtml, '    function submitExam() {', '    // =========================================================================\n    // 5. RENDER HEADER & SUB-NAV');
-  assert.ok(submitSrc.includes('채점 완료 (${score}점)! 서버로 결과를 전송합니다.'), '전송 중 안내');
+  assert.ok(!/showToast\([^)]*(보냈|전송했|전송됐)/.test(submitSrc), '보내기 전에 보냈다고 말하지 않는다');
   assert.ok(!submitSrc.includes('if (!ex.isSelfPractice) autoPushResult(record);'), '전송 결과를 기다리지 않는 기존 호출 제거');
   assert.ok(submitSrc.includes('autoPushResult(record).then(() => {'), '전송 결과 후 화면 갱신');
   assert.ok(submitSrc.includes("record.deliveryState = 'sending';"));
@@ -110,12 +110,12 @@ test('v11.7.1: student 결과 화면이 실제 서버 저장 상태를 안내한
 });
 
 test('v11.7.1: 버전·서비스워커·문서가 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.3');
+  assert.equal(pkg.version, '11.8.4');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v1171_submit_error_handling.test.mjs'));
-  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-3-2';"));
-  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-3-2';"));
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.3</footer>'));
-  assert.ok(readme.startsWith('# VocaBridge v11.8.3'));
+  assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-4';"));
+  assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-4';"));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.4</footer>'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.4'));
   assert.ok(readme.includes('011_v117_fix_service_role_guc_check.sql'));
   assert.ok(readme.includes('v1182_account_isolation.test.mjs'));
   assert.ok(gemini.includes('v11.8.3'));
@@ -243,7 +243,7 @@ test('v11.7.1 실행: autoPushResult — 409는 중복 성공으로 동기화 �
   assert.equal(out.ok, true);
   assert.equal(out.duplicate, true);
   assert.equal(rec.deliveryState, 'duplicate');
-  assert.ok(h.calls.toasts.some(t => t.message.includes('이미 서버에 제출된 시험 결과예요') && t.type === 'success'));
+  assert.ok(h.calls.toasts.some(t => t.message.includes('이미 제출한 시험 결과입니다') && t.type === 'success'));
   assert.equal(h.calls.enqueued.length, 0);
 });
 

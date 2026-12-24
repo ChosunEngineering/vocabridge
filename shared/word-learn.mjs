@@ -171,13 +171,14 @@ function vbLearnOpen(bundles, info, redo, conquer, top) {
   if (typeof stopAllActiveMedia === 'function') stopAllActiveMedia();
   vbUseStopListening();
   // 다시 학습할 때는 익히기 없이 바로 떠올려 본다
+  vbVoiceReady(bundles.map((b) => b.lead.word));
   const run = vbLearnStart(bundles, (b) => { const n = vbWordStep(ix, b.lead); return conquer || top ? 0 : redo || n >= 4 ? 1 : n; });
   vbWord.run = { ...info, set: bundles };
   vbWord.learn = Object.assign(run, vbLearnFresh(), { flash: null, past: [], conquer: Boolean(conquer) });
   if (vbWord.mode === 'learn') { vbWord.tapped = true; state.studentTab = 'study'; render(); } else vbWordGo('learn');
 }
 
-const vbLearnFresh = () => ({ open: false, hint: false, heard: null, said: '', elapsed: 0, paused: false, spoke: false });
+const vbLearnFresh = () => ({ open: false, hint: false, heard: null, pron: null, said: '', elapsed: 0, paused: false, spoke: false });
 
 function vbLearnMove(ok) {
   const run = vbWord.learn;
@@ -296,6 +297,7 @@ const vbAct = (act, label, main, extra) => `<button type="button" class="${main 
 function vbRenderLearn(ix) {
   const run = vbWord.learn;
   if (run.phase > 3) return vbRenderLearnDone(ix);
+  if (run.phase > 1) vbPronWarm();
   const glance = run.phase === 0 || Boolean(run.flash);
   const it = run.flash || run.items[run.q[0]];
   const w = it.w;
@@ -321,13 +323,13 @@ function vbRenderLearn(ix) {
     body = `${meaning}${run.open ? `${vbWordH2(w.word, 'answer')}${sub}` : run.hint ? `<p class="vb-wl-hint" lang="en">${esc(w.word.split(' ').map((x) => x[0]).join(' … '))} …</p>` : '<button type="button" class="vb-use-listen" data-wh="lhint">첫 글자 보기</button>'}${again}`;
     dock = run.open ? judge : vbDock(vbAct('lopen', '영어 확인', true));
   } else {
-    const canHear = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition) && vbSayable(w.word);
+    const canHear = vbCanHear() && vbSayable(w.word);
     const hit = Boolean(run.heard) && run.heard.every((x) => x.hit);
     ask = run.open ? '듣고 따라 말하세요.' : '뜻을 보고 영어로 말하세요.';
     body = `${meaning}${run.open || hit ? `${vbWordH2(w.word, 'answer')}${sub}` : ''}
-      ${hit ? '<p class="vb-use-fb ok">정확하게 말했습니다.</p>' : run.heard ? `<p class="vb-use-fb">인식된 말: ${esc(run.said)}</p>` : ''}
-      ${!run.open && !hit && canHear ? '<button type="button" class="vb-use-listen" data-wh="lopen">영어 확인</button>' : ''}${again}`;
-    const mic = vbAct('lmic', run.listening ? '듣는 중' : run.heard ? '다시 말하기' : '말하기', true, run.listening ? 'disabled' : '');
+      ${run.pron ? vbPronBrief(run.pron) : hit ? '<p class="vb-use-fb ok">정확하게 말했습니다.</p>' : run.heard ? `<p class="vb-use-fb">인식된 말: ${esc(run.said)}</p>` : ''}
+      ${!run.open && !hit && canHear ? '<button type="button" class="vb-use-listen" data-wh="lopen">영어 확인</button>' : ''}${run.open || hit ? '' : vbPronOffer()}${again}`;
+    const mic = vbAct('lmic', run.listening ? vbMicLabel(run.listening) : run.heard ? '다시 말하기' : '말하기', true, run.listening && run.listening !== 'listen' ? 'disabled' : '');
     // 영어를 보고 따라 한 것은 스스로 떠올린 것이 아니므로 한 번 더 나온다
     if (hit) dock = vbDock(vbAct('lyes', '다음', true));
     else if (run.open) dock = canHear ? vbDock(vbAct('lno', '다음', true)) : vbDock(vbAct('lno', '말하지 못함'), vbAct('lyes', '말함', true));

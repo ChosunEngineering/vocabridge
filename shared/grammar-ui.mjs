@@ -409,51 +409,24 @@ function vbTagSentencePos(sentence) {
 function vbRenderPosDiagramHtml(sentence) {
   const toks = vbTagSentencePos(sentence);
   if (!toks.length) return '';
-  const engineTag = (typeof window !== 'undefined' && typeof window.nlp === 'function') ? '정밀 품사 분석' : '기본 품사 분석';
-  const styleMap = {
-    noun: 'background:#17191E;color:#fff;',
-    pron: 'background:#334155;color:#fff;',
-    verb: 'background:#3258C4;color:#fff;',
-    adj: 'background:#E0F2FE;color:#075985;border:1px solid #BAE6FD;',
-    adv: 'background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;',
-    prep: 'background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;',
-    conj: 'background:#FFE4E6;color:#9F1239;border:1px solid #FECDD3;',
-    det: 'background:#F8FAFC;color:#64748B;border:1px solid #E2E8F0;',
-    other: 'background:#F8FAFC;color:#64748B;border:1px solid #E2E8F0;'
-  };
   // 수식 화살표(형용사→명사, 부사→동사/형용사, 전치사+명사 괄호) 자동 도출
   const links = [];
   for (let i = 0; i < toks.length - 1; i++) {
     const a = toks[i], b = toks[i + 1];
     if (a.pos === 'adj' && (b.pos === 'noun' || b.pos === 'adj')) {
       const target = (b.pos === 'adj' && toks[i + 2] && toks[i + 2].pos === 'noun') ? toks[i + 2] : b;
-      if (target.pos === 'noun') links.push(`형용사 [${a.clean}] → 명사 [${target.clean}] 수식`);
+      if (target.pos === 'noun') links.push(`${a.clean}(형용사)는 뒤의 ${target.clean}(명사)를 꾸밉니다`);
     } else if (a.pos === 'adv' && (b.pos === 'verb' || b.pos === 'adj')) {
-      links.push(`부사 [${a.clean}] → ${b.label} [${b.clean}] 수식`);
+      links.push(`${a.clean}(부사)는 뒤의 ${b.clean}(${b.label})를 꾸밉니다`);
     } else if (a.pos === 'prep') {
       const span = toks.slice(i, Math.min(toks.length, i + 4)).map((x) => x.clean).join(' ');
-      links.push(`전치사구 (${span}…)`);
+      links.push(`${span}: 전치사로 시작하는 덩어리입니다`);
     }
   }
   return `
-    <div class="vb-pos-diagram" style="padding:12px 14px;border-radius:14px;background:#F8FAFC;border:1px solid #E2E8F0;display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-        <span style="font-size:11px;font-weight:800;color:#3258C4;">실시간 품사 분해 & 수식 도식</span>
-        <span style="font-size:10px;font-weight:700;color:#64748B;">${engineTag}</span>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;">
-        ${toks.map((t) => `
-          <span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:9px;${styleMap[t.pos] || styleMap.other}">
-            <b style="font-size:12px;font-weight:800;line-height:1.2;">${esc(t.text)}</b>
-            <i style="font-style:normal;font-size:9px;opacity:.85;line-height:1;">${esc(t.label)}</i>
-          </span>
-        `).join('')}
-      </div>
-      ${links.length ? `
-        <div style="display:flex;flex-wrap:wrap;gap:5px;padding-top:4px;border-top:1px dashed #CBD5E1;">
-          ${links.slice(0, 6).map((lk) => `<span style="font-size:11px;font-weight:700;color:#334155;background:#fff;border:1px solid #E2E8F0;padding:3px 8px;border-radius:999px;">${esc(lk)}</span>`).join('')}
-        </div>
-      ` : ''}
+    <div class="vb-pos-diagram">
+      <p class="vb-pos-line">${toks.map((t) => `<span class="${t.pos}"><b>${esc(t.text)}</b><i>${esc(t.label)}</i></span>`).join('')}</p>
+      ${links.length ? `<ul>${links.slice(0, 6).map((lk) => `<li>${esc(lk)}</li>`).join('')}</ul>` : ''}
     </div>
   `;
 }
@@ -837,7 +810,7 @@ function renderStep0View() {
                   ${grammarDontKnowBtn(`data-s0-ans="${key}" data-s0-opt="-1"`, ck.opts.length + 1, hasPicked ? (picked === -1 ? 'is-wrong' : 'is-dim') : '', false)}
                 </div>
                 ${hasPicked ? `
-                  <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite" style="margin-top:10px;">
+                  <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite" style="margin-top:12px;">
                     <strong>${ok ? '원리를 정확히 잡으셨습니다' : `${picked === -1 ? '모름 · ' : ''}오답 · 정답은 ${ck.ans + 1}번 (${esc(ck.opts[ck.ans])})`}</strong>
                     <p>${esc(ck.why)}</p>
                   </div>
@@ -860,8 +833,8 @@ function renderStep0View() {
           <span class="vb-s0-badge">⑤ 실전 적용 실험실</span>
           <h3>아무 영어 문장이나 넣어 품사·수식 구조를 바로 확인해 보세요</h3>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <input id="s0-sandbox-input" type="text" value="${esc(state.step0Sandbox || 'The regional manager carefully reviewed the quarterly report before Friday.')}" placeholder="영어 문장을 입력하세요..." style="flex:1;min-width:220px;padding:9px 12px;border-radius:10px;border:1px solid #CBD5E1;font-size:13px;" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <input id="s0-sandbox-input" type="text" value="${esc(state.step0Sandbox || 'The regional manager carefully reviewed the quarterly report before Friday.')}" placeholder="영어 문장을 입력하세요..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:12px;border:1px solid #CED2D8;font-size:13px;" />
           <button type="button" data-s0-run-sandbox class="vb-g-btn is-on">문장 해부</button>
           <button type="button" data-speak-word="${esc(state.step0Sandbox || 'The regional manager carefully reviewed the quarterly report before Friday.')}" data-speak-lang="en-US" class="vb-g-btn">US 듣기</button>
         </div>
@@ -1108,25 +1081,22 @@ function renderGrammarSessionHead(ss) {
   const isMock = ss.kind === 'mock';
   const done = Boolean(ss.finishedAt);
   const left = isMock && !done ? grammarMockLeftSec(ss) : 0;
+  const name = ss.kind === 'practice' || ss.kind === 'retry' ? String(ss.title || '').replace(/^UNIT \d+\s*/, '') : (GRAMMAR_KIND_LABEL[ss.kind] || ss.title);
   return `
-    <div class="vb-g-card vb-g-head">
-      <div class="vb-g-headrow">
-        <div>
-          <div class="vb-g-eyebrow">${esc(GRAMMAR_KIND_LABEL[ss.kind] || '문법')}${isMock ? ` · ${ss.keys.length}문항 · ${Math.round(ss.limitSec / 60)}분` : ''}</div>
-          <h2 class="vb-g-title">${esc(ss.kind === 'practice' || ss.kind === 'retry' ? ss.title : (GRAMMAR_KIND_LABEL[ss.kind] || ss.title))}</h2>
-        </div>
-        <div class="vb-g-headside">
-          ${isMock && !done ? `<span class="vb-g-timer${left <= 60 ? ' low' : ''}" id="vb-g-timer" aria-label="남은 시간">${grammarFmtSec(left)}</span>` : ''}
-          <button type="button" class="vb-g-btn" data-grammar-close>${isMock && !done ? '그만두기' : '닫기'}</button>
-        </div>
+    <div>
+      <div class="u-head">
+        <button type="button" class="u-icon" data-grammar-close aria-label="${isMock && !done ? '그만두기' : '닫기'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        <h2 class="u-sub truncate">${esc(name)}</h2>
+        <span class="u-sub vb-g-time${isMock && !done && left <= 60 ? ' u-no' : ''}">${isMock && !done ? `<span id="vb-g-timer" aria-label="남은 시간">${grammarFmtSec(left)}</span>` : ''}</span>
       </div>
+      ${done ? '' : `<div class="u-progress"><i style="width:${Math.round(((ss.pos + 1) / ss.keys.length) * 100)}%"></i></div>`}
     </div>
   `;
 }
 
 // v10.6: 4지선다 뒤 5번째 선지 '모름' (오답 · 복습 등록). attrs = 기존 보기와 같은 data-* 속성
 function grammarDontKnowBtn(attrs, n, cls, disabled) {
-  return `<button type="button" class="vb-g-opt vb-g-opt-dk ${cls || ''}" ${attrs} ${disabled ? 'disabled' : ''} aria-label="${n}번 모름 (오답 · 복습 등록)"><kbd>${n}</kbd><span>모름</span><em>오답 · 복습 등록</em></button>`;
+  return `<button type="button" class="vb-g-opt vb-g-opt-dk ${cls || ''}" ${attrs} ${disabled ? 'disabled' : ''} aria-label="${n}번 모름 (오답 · 복습 등록)"><kbd>${n}</kbd><span>모름</span></button>`;
 }
 
 function renderGrammarSessionQuestion(ss) {
@@ -1141,14 +1111,10 @@ function renderGrammarSessionQuestion(ss) {
   const correct = answeredIdx.filter((i) => { const it = getGrammarItem(ss.keys[i]); return it && ss.answers[i] === it.drill.ans; }).length;
   const total = ss.keys.length;
   const last = ss.pos + 1 >= total;
-  const side = isMock ? `답한 문제 ${answeredIdx.length} / ${total}` : `정답 ${correct} · 푼 문제 ${answeredIdx.length}`;
+  const side = isMock ? `${answeredIdx.length}개 답함` : (answeredIdx.length ? `${answeredIdx.length}개 중 ${correct}개 맞힘` : '');
   return `
     <div class="vb-g-card vb-g-q">
-      <div class="vb-g-qtop">
-        <div class="vb-study-count"><strong>${ss.pos + 1}</strong><span>/ ${total}</span><span class="vb-study-cat">${esc(isMock ? 'Part 5' : `${item.unit.code} ${item.unit.title}`)}</span></div>
-        <span class="vb-g-score">${side}</span>
-      </div>
-      <div class="vb-study-progress"><div style="width:${Math.round(((isMock ? answeredIdx.length : answeredIdx.length) / total) * 100)}%"></div></div>
+      <p class="u-note">${total}문항 중 ${ss.pos + 1}번${side ? `, ${side}` : ''}</p>
       <p class="vb-g-sentence">${grammarSentenceHtml(d.q, reveal ? d.ans : (isMock && chosen != null && !vbIsDontKnow(chosen) ? chosen : ''))}</p>
       <div class="vb-g-opts">
         ${opts.map((opt, i) => {
@@ -1162,24 +1128,23 @@ function renderGrammarSessionQuestion(ss) {
       ${reveal ? `
         <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <strong>${ok ? '정답입니다' : `${vbIsDontKnow(chosen) ? '모름 · ' : ''}오답 · 정답은 ${esc(d.ans)}`}</strong>
-            <div style="display:inline-flex;align-items:center;gap:6px;">
-              <button type="button" class="vb-g-walk-speak" style="width:auto;padding:0 9px;gap:4px;font-size:11.5px;font-weight:700;" data-speak-word="${esc(String(d.q || '').replace(/_{2,}/g, d.ans))}" data-speak-lang="en-US" data-speak-rate="0.95" data-speak-marker="g-sent"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>문장 듣기</span></button>
-              <button type="button" class="vb-g-walk-speak" style="width:auto;padding:0 9px;font-size:11.5px;font-weight:700;" data-g-autospeak-toggle>${(typeof localStorage !== 'undefined' && localStorage.getItem('vb_g_autospeak') === '0') ? '자동낭독 OFF' : '자동낭독 ON'}</button>
+            <strong>${ok ? '정답입니다' : `정답은 ${esc(d.ans)}입니다`}</strong>
+            <div style="display:inline-flex;align-items:center;gap:8px;">
+              <button type="button" class="vb-g-walk-speak" style="width:auto;padding:0 8px;gap:4px;font-size:13px;font-weight:600;" data-speak-word="${esc(String(d.q || '').replace(/_{2,}/g, d.ans))}" data-speak-lang="en-US" data-speak-rate="0.95" data-speak-marker="g-sent"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>문장 듣기</span></button>
+              <button type="button" class="vb-g-walk-speak" style="width:auto;padding:0 8px;font-size:13px;font-weight:600;" data-g-autospeak-toggle>${(typeof localStorage !== 'undefined' && localStorage.getItem('vb_g_autospeak') === '0') ? '자동으로 읽기 꺼짐' : '자동으로 읽기 켜짐'}</button>
             </div>
           </div>
-          ${ok ? '' : `<div class="vb-g-coach-cmp"><span class="mine">내 선택: ${esc(chosen)}</span><span class="ans">정답: ${esc(d.ans)}</span></div>`}
           <p>${esc(d.exp)}</p>
-          ${ok ? '' : `<div class="vb-g-coach-tip"><b>${esc(item.unit.code)} 핵심 원리</b>${esc(String(item.unit.formula || '').split(/\s+\/\s+/)[0])}</div><p class="vb-g-note">이 문제는 문법 복습 목록에 자동 저장했어요.</p>`}
+          ${ok ? '' : `<div class="vb-g-coach-tip"><b>${esc(item.unit.code)} 핵심</b>${esc(String(item.unit.formula || '').split(/\s+\/\s+/)[0])}</div><p class="vb-g-note">문법 복습에 넣었습니다.</p>`}
         </div>
-        <button type="button" class="vb-study-reveal vb-g-next" data-gs-next>${last ? '결과 보기' : '다음 문제'} <kbd>Enter</kbd></button>
+        <button type="button" class="vb-study-reveal vb-g-next" data-gs-next>${last ? '결과 보기' : '다음 문제'}</button>
       ` : isMock ? `
         <div class="vb-g-navrow">
           <button type="button" class="vb-g-btn" data-gs-prev ${ss.pos === 0 ? 'disabled' : ''}>이전</button>
-          <button type="button" class="vb-study-reveal vb-g-next" data-gs-next>${last ? '제출하고 채점' : (chosen != null ? '다음 문제' : '건너뛰기')} <kbd>Enter</kbd></button>
+          <button type="button" class="vb-study-reveal vb-g-next" data-gs-next>${last ? '제출하고 채점' : (chosen != null ? '다음 문제' : '건너뛰기')}</button>
         </div>
-        <p class="vb-study-dock-hint">해설은 채점 후에 보여 드려요 · 숫자 키 1~5로 고르기 (5 = 모름 · 오답 및 복습 등록)</p>
-      ` : '<p class="vb-study-dock-hint">숫자 키 1~5로도 고를 수 있어요 (5 = 모름 · 오답 및 복습 등록)</p>'}
+        <p class="vb-study-dock-hint">해설은 채점한 뒤에 나옵니다.</p>
+      ` : ''}
     </div>
   `;
 }
@@ -1194,13 +1159,13 @@ function renderGrammarSessionResult(ss) {
   let msg;
   if (isMock) {
     const usedSec = Math.min(ss.limitSec, Math.round((ss.finishedAt - ss.startedAt) / 1000));
-    msg = `${grammarFmtSec(usedSec)} 사용 · 미응답 ${g.total - g.answered}문항. 정답률이 낮은 유형부터 10문항씩 연습하면 점수가 가장 빨리 오릅니다.`;
+    msg = `${grammarFmtSec(usedSec)} 걸렸고 ${g.total - g.answered}문항은 답하지 않았습니다. 정답률이 낮은 단원부터 10문항씩 연습하세요.`;
   } else if (ss.kind === 'review') {
-    msg = left ? `아직 복습할 문제가 ${left}개 남았어요. 맞힌 문제는 기억 곡선에 맞춰 며칠 뒤 다시 나옵니다.` : '복습할 문제를 모두 정리했어요. 맞힌 문제는 기억 곡선에 맞춰 며칠 뒤 다시 나옵니다.';
+    msg = left ? `복습할 문제가 ${left}개 남았습니다. 맞힌 문제는 며칠 뒤 다시 나옵니다.` : '복습할 문제를 모두 풀었습니다. 맞힌 문제는 며칠 뒤 다시 나옵니다.';
   } else if (acc >= 0.9) {
-    msg = '거의 완벽해요. 이 유형은 실전에서도 빠르게 풀 수 있습니다.';
+    msg = '이 단원은 충분히 익혔습니다.';
   } else if (acc >= 0.7) {
-    msg = '좋아요. 틀린 문제의 해설을 읽고 한 번 더 풀어 보세요.';
+    msg = '틀린 문제의 해설을 읽고 한 번 더 풀어 보세요.';
   } else {
     msg = '개념의 판별 순서를 다시 읽고, 틀린 문제를 다시 풀어 보세요.';
   }
@@ -1213,10 +1178,9 @@ function renderGrammarSessionResult(ss) {
   }).filter((x) => x.n > 0);
   return `
     <div class="vb-g-card vb-g-sum">
-      <div class="vb-g-eyebrow">${esc(GRAMMAR_KIND_LABEL[ss.kind] || '')} 결과</div>
-      <div class="vb-g-big">${g.correct}<span>/ ${g.total}</span>${isMock ? `<em>${g.score}점</em>` : ''}</div>
+      <h2 class="u-word">${g.total}개 중 ${g.correct}개</h2>${isMock ? `<p class="u-en">${g.score}점</p>` : ''}
       <p class="vb-g-summary">${esc(msg)}</p>
-      ${mastery ? `<p class="vb-g-mline">이 단원 숙달 <b>${mastery.mastered}</b> / ${mastery.total}문항 ${grammarBar(mastery.mastered, mastery.total, 'good')}</p>` : ''}
+      ${mastery ? `<p class="vb-g-mline">이 단원 ${mastery.total}문항 중 <b>${mastery.mastered}</b>문항 익힘 ${grammarBar(mastery.mastered, mastery.total, 'good')}</p>` : ''}
       ${isMock && byGroup.length ? `
         <h3 class="vb-g-h">영역별 결과</h3>
         <div class="vb-g-byunit">
@@ -1229,14 +1193,14 @@ function renderGrammarSessionResult(ss) {
           `).join('')}
         </div>
         ${weakUnits.length ? `
-          <h3 class="vb-g-h">틀린 유형 · 누르면 단원으로</h3>
+          <h3 class="vb-g-h">틀린 단원</h3>
           <div class="vb-g-chips">
             ${weakUnits.map((u) => `<button type="button" class="vb-g-chip" data-select-grammar="${u.unitId}"><b>${esc(u.unit.code.slice(-2))}</b>${esc(u.unit.title)}<span>${u.n - u.c}</span></button>`).join('')}
           </div>
         ` : ''}
       ` : ''}
       ${g.wrongKeys.length ? `
-        <h3 class="vb-g-h">틀린 문제 해설 ${g.wrongKeys.length}</h3>
+        <h3 class="vb-g-h">틀린 문제 ${g.wrongKeys.length}개</h3>
         <div class="vb-g-wlist">
           ${ss.keys.map((k, i) => ({ k, i })).filter((x) => g.wrongKeys.includes(x.k)).map(({ k, i }) => {
             const it = getGrammarItem(k);
@@ -1257,7 +1221,7 @@ function renderGrammarSessionResult(ss) {
         ${ss.kind === 'review' && left ? `<button type="button" class="vb-g-btn${g.wrongKeys.length ? '' : ' primary'}" data-grammar-start="review">이어서 복습 (${left})</button>` : ''}
         ${isMock && weakUnits.length ? `<button type="button" class="vb-g-btn" data-grammar-start="practice" data-unit="${weakUnits[0].unitId}">가장 약한 유형 연습: ${esc(weakUnits[0].unit.title)}</button>` : ''}
         ${isMock ? '<button type="button" class="vb-g-btn" data-grammar-start="mock">새 모의고사</button>' : ''}
-        <button type="button" class="vb-g-btn" data-grammar-home>학습 현황</button>
+        <button type="button" class="vb-g-btn" data-grammar-home>문법 전체</button>
       </div>
     </div>
   `;
@@ -1275,63 +1239,47 @@ function renderGrammarHome() {
   const lastMock = (state.grammarMocks || [])[0];
   const isTutor = state.role === 'tutor';
   return `
-    <div class="vb-g-card vb-g-head">
-      <div class="vb-g-headrow">
-        <div>
-          <div class="vb-g-eyebrow">TOEIC Part 5 문법 · ${GRAMMAR_UNITS.length}단원 · ${totalItems}문항</div>
-          <h2 class="vb-g-title">${isTutor ? '문법 단원과 시험 출제' : '문법 학습 현황'}</h2>
-        </div>
-        ${isTutor ? '<button type="button" class="vb-g-btn primary" data-grammar-assign="">문법 시험 출제</button>' : ''}
+    <section class="vb-g-card u-stack">
+      <div>
+        <p class="u-text">${diag.attempted ? '이어서 할 단원' : '첫 단원'}</p>
+        <h2 class="u-title">${esc(next.title)}</h2>
+        <p class="u-note">${nextM.total}문항 중 ${nextM.mastered}문항을 익혔습니다.</p>
       </div>
-      <div class="vb-g-stats">
-        <div><span>숙달한 문항</span><b>${mastered}<small>/ ${totalItems}</small></b></div>
-        <div><span>연습한 단원</span><b>${diag.attempted}<small>/ ${GRAMMAR_UNITS.length}</small></b></div>
-        <div><span>최근 모의</span><b>${lastMock ? `${lastMock.c}<small>/ ${lastMock.n}</small>` : '<small>기록 없음</small>'}</b></div>
-      </div>
-    </div>
+      <button type="button" class="u-btn main big" data-grammar-start="practice" data-unit="${next.id}">10문항 풀기</button>
+      <button type="button" class="u-btn big" data-select-grammar="${next.id}">개념 먼저 보기</button>
+      ${isTutor ? '<button type="button" class="u-btn big" data-grammar-assign="">문법 시험 출제</button>' : ''}
+    </section>
 
-    <div class="vb-g-ctas">
-      <div class="vb-g-card vb-g-cta-card">
-        <span class="k">이어서 학습</span>
-        <h3>${esc(next.code)} ${esc(next.title)}</h3>
-        <p>숙달 ${nextM.mastered}/${nextM.total}문항 · 개념을 읽고 10문항씩 풀어요.</p>
-        <div class="row">
-          <button type="button" class="vb-g-btn primary" data-grammar-start="practice" data-unit="${next.id}">10문항 풀기</button>
-          <button type="button" class="vb-g-btn" data-select-grammar="${next.id}">개념 보기</button>
-        </div>
+    <section class="vb-g-card"><div class="u-list">
+      <div>
+        <div class="grow"><h3 class="u-sub">복습</h3><p class="u-text">${counts.total ? `틀린 문제 ${counts.wrong}개, 다시 볼 문제 ${counts.due}개` : '틀린 문제가 생기면 여기에 모입니다.'}</p></div>
+        <button type="button" class="u-btn" data-grammar-start="review" ${counts.total ? '' : 'disabled'}>시작</button>
       </div>
-      <div class="vb-g-card vb-g-cta-card">
-        <span class="k">복습</span>
-        <h3>${counts.total ? `${counts.total}문항` : '복습할 문제 없음'}</h3>
-        <p>${counts.total ? `틀린 문제 ${counts.wrong} · 다시 볼 때가 된 문제 ${counts.due}` : '틀린 문제는 여기로 모이고, 기억 곡선(FSRS)에 맞춰 다시 나옵니다.'}</p>
-        <div class="row"><button type="button" class="vb-g-btn${counts.total ? ' primary' : ''}" data-grammar-start="review" ${counts.total ? '' : 'disabled'}>복습 시작</button></div>
+      <div>
+        <div class="grow"><h3 class="u-sub">Part 5 모의고사</h3><p class="u-text">30문항, 10분${lastMock ? `. 지난번 ${lastMock.n}개 중 ${lastMock.c}개` : ''}</p></div>
+        <button type="button" class="u-btn" data-grammar-start="mock">시작</button>
       </div>
-      <div class="vb-g-card vb-g-cta-card">
-        <span class="k">실전 Part 5 모의</span>
-        <h3>30문항 · 10분</h3>
-        <p>실제 출제 비중대로 유형을 섞고, 덜 푼 유형과 약한 유형을 조금 더 넣어요. 끝나면 유형별 정답률을 보여 드려요.</p>
-        <div class="row"><button type="button" class="vb-g-btn" data-grammar-start="mock">모의고사 시작</button></div>
-      </div>
-    </div>
+    </div></section>
 
     <div class="vb-g-card">
-      <h3 class="vb-g-h first">약한 유형</h3>
+      <h3 class="u-sub">자주 틀리는 단원</h3>
       ${diag.weakest.length ? `
         <div class="vb-g-byunit">
           ${diag.weakest.map((r) => `
             <div class="vb-g-urow static">
               <span class="n">${esc(r.code.slice(-2))}</span>
               <span class="t">${esc(r.title)}</span>
-              <span class="s">정답률 ${grammarPct(r.correct, r.attempts)}% (${r.correct}/${r.attempts})</span>
+              <span class="s">정답률 ${grammarPct(r.correct, r.attempts)}%</span>
               <button type="button" class="vb-g-btn sm" data-grammar-start="practice" data-unit="${r.unitId}">10문항</button>
             </div>
           `).join('')}
         </div>
-      ` : `<p class="vb-g-muted">${diag.attempted ? '아직 정답률이 낮은 유형이 없어요. 새 단원을 이어서 풀어 보세요.' : '문제를 풀기 시작하면 정답률이 낮은 유형을 여기에서 알려 드려요.'}</p>`}
+      ` : `<p class="vb-g-muted">${diag.attempted ? '정답률이 낮은 단원이 없습니다.' : '문제를 풀면 정답률이 낮은 단원을 알려 줍니다.'}</p>`}
     </div>
 
     <div class="vb-g-card">
-      <h3 class="vb-g-h first">단원별 숙달도</h3>
+      <h3 class="u-sub">전체 단원</h3>
+      <p class="u-note">${totalItems}문항 중 ${mastered}문항을 익혔습니다.</p>
       ${GRAMMAR_GROUPS.map((g) => `
         <div class="vb-g-grp2">
           <p>${esc(g.label)}</p>
@@ -1342,9 +1290,8 @@ function renderGrammarHome() {
               <button type="button" class="vb-g-urow" data-select-grammar="${id}">
                 <span class="n">${esc(u.code.slice(-2))}</span>
                 <span class="t">${esc(u.title)}</span>
-                ${grammarBar(row.mastered, row.total, row.mastered === row.total ? 'good' : '')}
+                ${row.mastered ? grammarBar(row.mastered, row.total, row.mastered === row.total ? 'good' : '') : ''}
                 <span class="s">${row.mastered}/${row.total}</span>
-                ${grammarLevelChip(row.level)}
               </button>
             `;
           }).join('')}
@@ -1377,25 +1324,25 @@ function renderPart6View() {
     const q = p.questions.find((x) => String(x.num) === num);
     if (ans && q) {
       const ok = ans === q.ans;
-      return `<mark class="vb-g-hl" style="${ok ? '' : 'background:rgba(185,28,28,.12);color:#B91C1C;'}">[${num}] ${esc(ans)}</mark>`;
+      return `<mark class="vb-g-hl" style="${ok ? '' : 'background:rgba(185,28,28,.12);color:#C23D32;'}">[${num}] ${esc(ans)}</mark>`;
     }
     return `<mark class="vb-g-hl">[${num}] ____</mark>`;
   }).replace(/\n/g, '<br>');
 
   return `
     <div class="vb-g-card vb-keep-all">
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
-        ${PART6_PASSAGES.map((item, idx) => `<button type="button" data-p6-idx="${idx}" class="vb-g-ltab ${idx === state.part6Idx ? 'is-on' : ''}" style="flex:none;padding:7px 11px;border-radius:10px;border:1px solid rgba(23,25,30,.08);">${idx + 1}. ${esc(item.tag.split('·')[0].trim())}</button>`).join('')}
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+        ${PART6_PASSAGES.map((item, idx) => `<button type="button" data-p6-idx="${idx}" class="vb-g-ltab ${idx === state.part6Idx ? 'is-on' : ''}" style="flex:none;padding:8px 12px;border-radius:12px;border:1px solid rgba(23,25,30,.08);">${idx + 1}. ${esc(item.tag.split('·')[0].trim())}</button>`).join('')}
       </div>
       <div class="vb-g-eyebrow">${esc(p.tag)} · Part 6 실전 지문 (${state.part6Idx + 1}/${PART6_PASSAGES.length})</div>
-      <h3 class="vb-g-title" style="margin-bottom:14px;">${esc(p.title)}</h3>
+      <h3 class="vb-g-title" style="margin-bottom:16px;">${esc(p.title)}</h3>
       <div class="vb-p6-passage">${bodyHtml}</div>
-      <div style="display:flex;gap:8px;margin:10px 0 18px;">
+      <div style="display:flex;gap:8px;margin:12px 0 20px;">
         <button type="button" class="vb-g-btn" data-p6-toggle-ko>${state.part6ShowKo ? '전체 해석 숨기기' : '전체 해석 보기'}</button>
         <button type="button" class="vb-g-btn" data-p6-reset="${p.id}">이 지문 다시 풀기</button>
         <button type="button" class="vb-g-btn" data-speak-word="${esc(p.body.replace(/\[\d+\]/g, 'blank'))}" data-speak-lang="en-US" data-speak-rate="0.92" data-speak-marker="p6-read">지문 듣기</button>
       </div>
-      ${state.part6ShowKo ? `<div class="vb-g-coach-tip" style="margin-bottom:18px;"><b>전문 해석</b><br>${esc(p.ko).replace(/\n/g, '<br>')}</div>` : ''}
+      ${state.part6ShowKo ? `<div class="vb-g-coach-tip" style="margin-bottom:20px;"><b>전문 해석</b><br>${esc(p.ko).replace(/\n/g, '<br>')}</div>` : ''}
       <div class="vb-p6-qs">
         ${p.questions.map((q) => {
           const key = p.id + ':' + q.num;
@@ -1413,7 +1360,7 @@ function renderPart6View() {
                 ${grammarDontKnowBtn(`data-p6-ans="${key}" data-p6-opt="${VB_DONT_KNOW}"`, q.opts.length + 1, picked ? (vbIsDontKnow(picked) ? 'is-wrong' : 'is-dim') : '', Boolean(picked))}
               </div>
               ${picked ? `
-                <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite" style="margin-top:10px;">
+                <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite" style="margin-top:12px;">
                   <strong>${ok ? '정답입니다' : `${vbIsDontKnow(picked) ? '모름 · ' : ''}오답 · 정답은 ${esc(q.ans)}`}</strong>
                   <p>${esc(q.exp)}</p>
                 </div>
@@ -1450,20 +1397,19 @@ function renderGrammarConcept(unit) {
   return `
     <div class="vb-g-card vb-keep-all">
       <div class="vb-g-ltabs" role="tablist" aria-label="문법 학습 단계">
-        <button type="button" role="tab" aria-selected="${ltab === 'concept'}" class="vb-g-ltab ${ltab === 'concept' ? 'is-on' : ''}" data-g-ltab="concept">① 개념 · 예문</button>
-        <button type="button" role="tab" aria-selected="${ltab === 'traps'}" class="vb-g-ltab ${ltab === 'traps' ? 'is-on' : ''}" data-g-ltab="traps">② 실수 O/X${trapCnt ? ` <em>${trapCnt}</em>` : ''}</button>
-        <button type="button" role="tab" aria-selected="${ltab === 'summary'}" class="vb-g-ltab ${ltab === 'summary' ? 'is-on' : ''}" data-g-ltab="summary">③ 3초 공식표</button>
+        <button type="button" role="tab" aria-selected="${ltab === 'concept'}" class="vb-g-ltab ${ltab === 'concept' ? 'is-on' : ''}" data-g-ltab="concept">개념</button>
+        <button type="button" role="tab" aria-selected="${ltab === 'traps'}" class="vb-g-ltab ${ltab === 'traps' ? 'is-on' : ''}" data-g-ltab="traps">자주 하는 실수</button>
+        <button type="button" role="tab" aria-selected="${ltab === 'summary'}" class="vb-g-ltab ${ltab === 'summary' ? 'is-on' : ''}" data-g-ltab="summary">정리</button>
       </div>
 
       ${ltab === 'concept' ? `
         <div class="vb-g-lecture">
-          <span class="vb-g-lecture-badge">선생님 개념 강의</span>
           <p class="vb-g-lecture-lead">${esc(lec.lead)}</p>
           ${lec.lines.length ? `<ul class="vb-g-lecture-lines">${lec.lines.map((ln) => `<li>${esc(ln)}</li>`).join('')}</ul>` : ''}
         </div>
 
         ${(unit.walkthrough || []).length ? `
-          <h3 class="vb-g-h">실제 문장 뜯어보기 <small class="vb-g-legend"><mark class="vb-g-hl">핵심 뼈대</mark> <span class="vb-g-mod">(수식어)</span></small></h3>
+          <h3 class="vb-g-h">예문으로 보기 <small class="vb-g-legend"><mark class="vb-g-hl">핵심 뼈대</mark> <span class="vb-g-mod">(수식어)</span></small></h3>
           <div class="vb-g-walk">
             ${unit.walkthrough.map((wk, wi) => `
               <div class="vb-g-walk-item">
@@ -1479,7 +1425,7 @@ function renderGrammarConcept(unit) {
         ` : ''}
 
         ${(unit.deepTheory || []).length ? `
-          <h3 class="vb-g-h">핵심 원리 차근차근</h3>
+          <h3 class="vb-g-h">자세히 알아보기</h3>
           <div class="vb-g-concepts">
             ${unit.deepTheory.map((th, i) => `
               <article class="vb-g-concept">
@@ -1490,27 +1436,27 @@ function renderGrammarConcept(unit) {
           </div>
         ` : ''}
 
-        <button type="button" class="vb-g-step-next" data-g-ltab="traps">다음 단계 · 자주 하는 실수 O/X 보기 →</button>
+        <button type="button" class="vb-g-step-next" data-g-ltab="traps">자주 하는 실수 보기</button>
       ` : ''}
 
       ${ltab === 'traps' ? `
         ${trapCnt ? `
-          <h3 class="vb-g-h">자주 하는 실수 O/X · 왜 틀렸을까?</h3>
+          <h3 class="vb-g-h">맞는 문장과 틀린 문장</h3>
           <div class="vb-g-pairs">
             ${unit.traps.map((tr) => `
               <div class="vb-g-pair">
                 <p class="ok"><i>O</i><span>${esc(tr.ok)}</span></p>
                 <p class="bad"><i>X</i><span>${esc(tr.bad)}</span></p>
-                ${tr.why ? `<p class="vb-g-pair-why"><b>왜 틀렸을까?</b> ${esc(tr.why)}</p>` : ''}
+                ${tr.why ? `<p class="vb-g-pair-why"><b>까닭</b> ${esc(tr.why)}</p>` : ''}
               </div>
             `).join('')}
           </div>
         ` : '<p class="vb-g-summary">이 단원의 O/X 함정 문장이 없습니다.</p>'}
-        <button type="button" class="vb-g-step-next" data-g-ltab="summary">다음 단계 · 시험장 3초 공식표 보기 →</button>
+        <button type="button" class="vb-g-step-next" data-g-ltab="summary">정리 보기</button>
       ` : ''}
 
       ${ltab === 'summary' ? `
-        <h3 class="vb-g-h">시험장 3초 공식 · 판별 순서</h3>
+        <h3 class="vb-g-h">푸는 순서</h3>
         <div class="vb-g-formula"><span>핵심 공식</span>${String(unit.formula).split(/\s+\/\s+/).map((line) => `<p>${esc(line)}</p>`).join('')}</div>
 
         <ol class="vb-g-steps">
@@ -1518,7 +1464,7 @@ function renderGrammarConcept(unit) {
         </ol>
 
         ${(unit.refTable || []).length ? `
-          <h3 class="vb-g-h">한눈에 정리표</h3>
+          <h3 class="vb-g-h">정리표</h3>
           <div class="vb-g-tablewrap">
             <table class="vb-g-table">
               <thead><tr><th>표현</th><th>의미 · 구조</th><th>시험 포인트</th></tr></thead>
@@ -1538,7 +1484,7 @@ function renderGrammarConcept(unit) {
       ` : ''}
 
       <div class="vb-g-cta">
-        <button type="button" class="vb-study-reveal" data-grammar-start="practice" data-unit="${unit.id}">연습 문제 풀기 <span>10문항씩 · 총 ${unit.drills.length}문항</span></button>
+        <button type="button" class="vb-study-reveal" data-grammar-start="practice" data-unit="${unit.id}">연습 문제 풀기</button>
         ${state.role === 'tutor' ? `<button type="button" class="vb-g-btn" data-grammar-assign="${unit.id}">이 단원으로 문법 시험 출제</button>` : ''}
         ${state.role === 'tutor' && linkedObjs.length ? `<button type="button" id="btn-grammar-assign-words" class="vb-g-btn">연계 단어 시험 출제 (${linkedObjs.length})</button>` : ''}
       </div>
@@ -1552,13 +1498,9 @@ function renderGrammarPracticeStart(unit) {
   const wrong = unit.drills.filter((d, i) => { const r = stats[grammarItemKey(unit.id, i)]; return r && !r.ok; }).length;
   return `
     <div class="vb-g-card">
-      <div class="vb-g-stats tight">
-        <div><span>숙달</span><b>${m.mastered}<small>/ ${m.total}</small></b></div>
-        <div><span>푼 문제</span><b>${m.seen}<small>/ ${m.total}</small></b></div>
-        <div><span>정답률</span><b>${m.attempts ? `${grammarPct(m.correct, m.attempts)}<small>%</small>` : '<small>기록 없음</small>'}</b></div>
-      </div>
+      <p class="u-text">${m.total}문항 중 ${m.mastered}문항을 익혔습니다.${m.attempts ? ` 정답률은 ${grammarPct(m.correct, m.attempts)}%입니다.` : ''}</p>
       ${grammarItemMap(unit, stats)}
-      <p class="vb-g-muted">한 번에 10문항씩 풀어요. 처음 보는 문제와 틀렸던 문제가 먼저 나오고, 보기 순서는 풀 때마다 바뀝니다.</p>
+      <p class="vb-g-muted">한 번에 10문항씩 풉니다. 처음 보는 문제와 틀린 문제가 먼저 나옵니다.</p>
       <div class="vb-g-actions">
         <button type="button" class="vb-g-btn primary" data-grammar-start="practice" data-unit="${unit.id}">10문항 풀기</button>
         ${wrong ? `<button type="button" class="vb-g-btn" data-grammar-start="practice" data-unit="${unit.id}" data-wrong-only="1">틀린 문제만 (${wrong})</button>` : ''}
@@ -1576,9 +1518,9 @@ function renderGrammarReviewPanel() {
     <div class="vb-g-card vb-g-revpanel">
       <div>
         <h3>문법 복습</h3>
-        <p>${c.total ? `틀린 문제 ${c.wrong}개 · 다시 볼 때가 된 문제 ${c.due}개` : '문법 연습에서 틀린 문제가 여기로 모이고, 기억 곡선(FSRS)에 맞춰 다시 나옵니다.'}</p>
+        <p>${c.total ? `틀린 문제 ${c.wrong}개, 다시 볼 문제 ${c.due}개` : '틀린 문제가 생기면 여기에 모입니다.'}</p>
       </div>
-      <button type="button" class="vb-g-btn primary" data-grammar-start="review" ${c.total ? '' : 'disabled'}>${c.total ? `복습 시작 (${c.total})` : '복습할 문제 없음'}</button>
+      <button type="button" class="vb-g-btn primary" data-grammar-start="review" ${c.total ? '' : 'disabled'}>${c.total ? `복습 시작 (${c.total})` : '복습 시작'}</button>
     </div>
   `;
 }
@@ -1600,8 +1542,8 @@ function renderGrammarLab() {
         <p>${GRAMMAR_UNITS.length}단원 · ${totalItems}문항</p>
       </div>
       <div class="vb-g-sidebtns">
-        <button type="button" class="vb-g-sidebtn${!inSession && view === 'step0' ? ' on' : ''}" data-grammar-view="step0" style="${!inSession && view === 'step0' ? '' : 'border-color:#3258C4;color:#3258C4;'}">Step 0 · 기본기 8강</button>
-        <button type="button" class="vb-g-sidebtn${!inSession && view === 'home' ? ' on' : ''}" data-grammar-home>학습 현황</button>
+        <button type="button" class="vb-g-sidebtn${!inSession && view === 'step0' ? ' on' : ''}" data-grammar-view="step0">영어 기본기 8강</button>
+        <button type="button" class="vb-g-sidebtn${!inSession && view === 'home' ? ' on' : ''}" data-grammar-home>문법 전체</button>
         <button type="button" class="vb-g-sidebtn" data-grammar-start="mock">실전 모의 30문항</button>
         <button type="button" class="vb-g-review" data-grammar-start="review" ${counts.total ? '' : 'disabled'}>
           <span>${counts.total ? '복습할 문제' : '복습할 문제 없음'}</span>${counts.total ? `<b>${counts.total}</b>` : ''}
@@ -1625,8 +1567,8 @@ function renderGrammarLab() {
   const mobileBar = `
     <div class="vb-g-mbar">
       <select class="vb-g-select" id="grammar-unit-select" aria-label="문법 단원 선택">
-        <option value="step0" ${!inSession && view === 'step0' ? 'selected' : ''}>Step 0 · 영어 기본기 (8강)</option>
-        <option value="home" ${!inSession && view === 'home' ? 'selected' : ''}>학습 현황</option>
+        <option value="step0" ${!inSession && view === 'step0' ? 'selected' : ''}>영어 기본기 8강</option>
+        <option value="home" ${!inSession && view === 'home' ? 'selected' : ''}>문법 전체</option>
         ${GRAMMAR_GROUPS.map((g) => `<optgroup label="${esc(g.label)}">${g.units.map((id) => {
           const u = GRAMMAR_UNIT_MAP[id];
           const mm = grammarUnitMastery(u, stats);
@@ -1648,9 +1590,9 @@ function renderGrammarLab() {
     const m = grammarUnitMastery(unit, stats);
     body = `
       <div class="vb-g-card vb-g-head">
-        <div class="vb-g-eyebrow">${unit.code} · ${esc(grammarGroupLabel(unit))} · ${esc(unit.tag)}</div>
-        <h2 class="vb-g-title">${esc(unit.title)}</h2>
-        <div class="vb-study-tabs vb-g-tabs" role="tablist">
+        <h2 class="u-title">${esc(unit.title)}</h2>
+        <p class="u-note">${esc(unit.code.replace('UNIT ', ''))}단원, ${esc(grammarGroupLabel(unit))}</p>
+        <div class="vb-seg vb-g-tabs" role="tablist">
           <button type="button" role="tab" data-grammar-view="concept" class="${view === 'concept' ? 'on' : ''}">개념</button>
           <button type="button" role="tab" data-grammar-view="practice" class="${view === 'practice' ? 'on' : ''}">연습 <span>${m.mastered}/${m.total}</span></button>
         </div>
@@ -1844,7 +1786,7 @@ function renderGrammarResultRow(d) {
     <li class="flex items-start gap-3 py-3.5 px-1 border-b border-slate-100 last:border-0 list-none">
       <span class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-sm font-black ${wrong ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}" aria-label="${wrong ? '오답' : '정답'}">${wrong ? '✕' : '✓'}</span>
       <div class="min-w-0 flex-1">
-        <p class="text-[15px] font-bold text-slate-900 leading-relaxed">${grammarSentenceHtml(d.word, d.correctAnswer)}</p>
+        <p class="text-sm font-bold text-slate-900 leading-relaxed">${grammarSentenceHtml(d.word, d.correctAnswer)}</p>
         <p class="text-sm text-slate-500 mt-1">${wrong ? `${vbIsDontKnow(String(d.userAns || '').trim()) ? '모름 선택 · 정답 ' : (d.userAns && d.userAns !== '(미응답)' ? `<s class="text-rose-500">${esc(d.userAns)}</s> → ` : '미응답 · 정답 ')}<strong class="text-slate-900">${esc(d.correctAnswer)}</strong>` : esc(unit ? `${unit.code} ${unit.title}` : '')}</p>
         ${wrong && exp ? `<p class="text-sm text-slate-600 mt-1 leading-relaxed">${esc(exp)}</p>` : ''}
         ${wrong && unit ? `<p class="text-xs text-slate-400 mt-1">${esc(unit.code)} ${esc(unit.title)}</p>` : ''}
