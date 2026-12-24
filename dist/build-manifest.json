@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-24T13:52:03.766Z",
+  "builtAt": "2026-12-24T14:11:58.864Z",
   "version": "11.8.3",
   "files": [
     {
@@ -9,8 +9,8 @@
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2319502,
-      "sha256": "890312ceac290045",
+      "bytes": 2324439,
+      "sha256": "c58531b9763f3d95",
       "tailwind": {
         "mode": "compiled",
         "cssBytes": 35872
@@ -58,8 +58,8 @@
     },
     {
       "file": "student/index.html",
-      "bytes": 2308433,
-      "sha256": "c3feba61571e3e06",
+      "bytes": 2313370,
+      "sha256": "8ea1868cd8d1ffaa",
       "tailwind": {
         "mode": "compiled",
         "cssBytes": 35648
