@@ -397,7 +397,7 @@ test('tutor: 중복 단어 정리에서 교재 워드북 항목은 지우지 않
 });
 
 test('v11.7.0: 빌드·서비스워커·버전·문서가 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.4');
+  assert.equal(pkg.version, '11.8.5');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v117_wordbook_category.test.mjs'));
   assert.ok(buildScript.includes("'data/grammar-wordbook-pack.json'"));
   const tutorSw = read('tutor/sw.js');
@@ -407,9 +407,9 @@ test('v11.7.0: 빌드·서비스워커·버전·문서가 일관되게 갱신됐
   assert.ok(tutorSw.includes("'./data/grammar-wordbook-pack.json'"));
   assert.ok(studentSw.includes("'./data/grammar-wordbook-pack.json'"));
   const rootHtml = read('index.html');
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.4</footer>'));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.5</footer>'));
   const readme = read('README.md');
-  assert.ok(readme.startsWith('# VocaBridge v11.8.4'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.5'));
   assert.ok(readme.includes('v117_wordbook_category.test.mjs'));
   const gemini = read('GEMINI.md');
   assert.ok(gemini.includes('v11.8.3'));

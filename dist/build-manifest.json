@@ -1,19 +1,19 @@
 {
-  "builtAt": "2026-12-24T20:47:26.595Z",
-  "version": "11.8.4",
+  "builtAt": "2026-12-25T05:59:07.652Z",
+  "version": "11.8.5",
   "files": [
     {
       "file": "index.html",
       "bytes": 106166,
-      "sha256": "34fcce56e535f004"
+      "sha256": "0e96a229811d3db8"
     },
     {
       "file": "tutor/index.html",
-      "bytes": 2364185,
-      "sha256": "f14582c213a2887a",
+      "bytes": 2351940,
+      "sha256": "9c495beb6ee809ba",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 33623
+        "cssBytes": 33198
       }
     },
     {
@@ -58,11 +58,11 @@
     },
     {
       "file": "student/index.html",
-      "bytes": 2403746,
-      "sha256": "83bf22313dcd3f5c",
+      "bytes": 2395557,
+      "sha256": "008da7fb1aa1f854",
       "tailwind": {
         "mode": "compiled",
-        "cssBytes": 27685
+        "cssBytes": 27514
       }
     },
     {

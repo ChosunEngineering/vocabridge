@@ -318,7 +318,7 @@ function vbWordGo(mode, patch) {
 function vbWordBack() {
   if (state.role === 'tutor' || state.studentTab !== 'study' || !vbWordIndex() || !vbWord.stack.length) return false;
   const was = vbWord.mode;
-  if (was === 'old' && state.studySubMode === 'shadow') { state.studySubMode = 'card'; state.shadowListening = false; }
+  if (was === 'old') vbWordLeaveLab();
   if (was === 'use' || was === 'learn') vbUseStopListening();
   Object.assign(vbWord, vbWord.stack.pop());
   // 끝난 학습·표현 확장 화면으로 되돌아가지 않고 단원으로 간다
@@ -329,10 +329,16 @@ function vbWordBack() {
   return true;
 }
 
+/** 연습 화면을 떠날 때: 다음 복습은 늘 단어 카드로 시작한다 */
+function vbWordLeaveLab() {
+  state.studySubMode = 'card';
+  state.shadowListening = false;
+}
+
 /** 하단 '단어' 탭을 눌렀을 때. 보고 있던 탭을 다시 누르면 첫 화면으로 간다. */
 function vbWordOnTab(again) {
   vbWord.tapped = true;
-  if (again || vbWord.mode === 'old') { vbWord.mode = 'home'; vbWord.stack = []; vbWord.run = null; }
+  if (again || vbWord.mode === 'old') { if (vbWord.mode === 'old') vbWordLeaveLab(); vbWord.mode = 'home'; vbWord.stack = []; vbWord.run = null; }
 }
 
 /** top = 배운 기록과 관계없이 1단계부터 새로 시작 */
@@ -394,7 +400,7 @@ function vbWordEnter(restoring) {
   const el = document.activeElement;
   vbWord.focus = el && (el.id === 'vb-use-in' || el.id === 'vb-wh-q') ? { id: el.id, sig: vbWordSig(), a: el.selectionStart, b: el.selectionEnd } : null;
   if (state.role === 'tutor' || state.studentTab !== 'study') { vbUseStopListening(); vbWord.inStudy = false; vbWord.tapped = false; return; }
-  if (!vbWord.inStudy && !vbWord.tapped && !restoring && vbWord.booted) { vbWord.mode = 'old'; vbWord.stack = []; }
+  if (!vbWord.inStudy && !vbWord.tapped && !restoring && vbWord.booted) { vbWordLeaveLab(); vbWord.mode = 'old'; vbWord.stack = []; }
   vbWord.inStudy = true;
   vbWord.tapped = false;
 }
@@ -434,6 +440,15 @@ function vbRenderWordTab() {
 
 const vbTurnName = (u, t, no) => `${u.name}${t.tab === 'base' ? '' : ` ${t.label}`} ${no + 1}회`;
 
+/** 단어장과 별도로 쓰는 연습. 이름은 선생님 앱의 수업 화면과 같다. */
+const VB_LABS = [
+  ['shadow', '발음 연습', '듣고 따라 말하면 소리마다 점수를 보여 줍니다'],
+  ['writing', '영작 첨삭', '직접 쓴 문장을 고쳐 줍니다'],
+  ['lute', '지문 독해', '지문을 읽으며 모르는 단어를 찾습니다'],
+  ['diag', '3분 진단', '지금 아는 단어의 수준을 확인합니다'],
+  ['card', '전체 단어 카드', '모든 단어를 한 장씩 넘겨 봅니다']
+];
+
 function vbRenderWordHome(ix, learned) {
   const next = vbWordNext(ix, learned);
   const due = getFsrsDueWordIds().length;
@@ -449,12 +464,13 @@ function vbRenderWordHome(ix, learned) {
     const done = u.tabs.reduce((n, t) => n + vbDoneCount(t.bundles, learned), 0);
     return `<li><button type="button" data-wh="unit" data-unit="${esc(u.id)}">${u.group === 'topic' ? `<em>${u.id}</em>` : ''}<span><b>${esc(u.name)}</b>${u.hint ? `<small>${esc(u.hint)}</small>` : ''}</span><i class="vb-wh-count">${done ? `<strong>${vbNum(done)}</strong> / ` : ''}${vbNum(all)}</i></button></li>`;
   };
-  const shelves = [['topic', '주제별'], ['prep', '전치사별'], ['more', '부록·심화']];
+  const shelves = [['topic', '주제별'], ['prep', '전치사별'], ['more', '부록·심화'], ['lab', '연습']];
   const shelf = shelves.some(([k]) => k === vbWord.shelf) ? vbWord.shelf : 'topic';
   const groups = [...new Set(ix.units.map((u) => u.group))].filter((g) => g !== 'topic');
   const list = shelf === 'topic' ? `<ol class="vb-wh-units">${topics.map(row).join('')}</ol>`
     : shelf === 'prep' ? `<div class="vb-wh-preps">${VB_PREP_IMAGE.map(([p, img]) => `<button type="button" data-wh="prep" data-prep="${p}"><b>${p}</b><small>${esc(img)}</small></button>`).join('')}</div>`
-      : `${groups.map((g) => `<h3 class="vb-wh-sub">${esc(g)}</h3><ol class="vb-wh-units">${ix.units.filter((u) => u.group === g).map(row).join('')}</ol>`).join('')}<button type="button" class="vb-wh-text" data-wh="old">전체 단어 카드 보기</button>`;
+      : shelf === 'lab' ? `<ol class="vb-wh-units">${VB_LABS.map(([k, name, hint]) => `<li><button type="button" data-wh="lab" data-lab="${k}"><span><b>${name}</b><small>${hint}</small></span></button></li>`).join('')}</ol>`
+      : `${groups.map((g) => `<h3 class="vb-wh-sub">${esc(g)}</h3><ol class="vb-wh-units">${ix.units.filter((u) => u.group === g).map(row).join('')}</ol>`).join('')}`;
   return `
     <div class="vb-wh">
       <section class="vb-wh-hero">
@@ -778,8 +794,14 @@ function vbWordOnClick(e) {
   else if (act === 'usenext') vbUseMove(vbWord.use.i + 1);
   else if (act === 'uprev') vbUseMove(vbWord.use.i - 1);
   else if (act === 'utop') vbUseMove(0);
-  else if (act === 'due' || act === 'old') {
-    state.studyListIds = act === 'due' ? getFsrsDueWordIds() : state.words.map((w) => w.id);
+  else if (act === 'due' || act === 'lab') {
+    const lab = act === 'lab' ? btn.getAttribute('data-lab') : 'card';
+    // 발음 연습은 배운 단어부터 한다. 배운 단어가 없으면 단어장 순서대로.
+    const known = lab === 'shadow' ? state.words.filter((x) => state.fsrs && state.fsrs[x.id]) : [];
+    state.studyListIds = act === 'due' ? getFsrsDueWordIds() : (known.length ? known : state.words).map((x) => x.id);
+    state.studySubMode = lab;
+    state.shadowMode = 'word';
+    state.shadowResult = null;
     state.studyIndex = 0;
     state.studyRevealedId = null;
     state.studySession = { 1: 0, 2: 0, 3: 0, 4: 0 };

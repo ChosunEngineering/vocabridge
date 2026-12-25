@@ -6,10 +6,6 @@
 .vb-g-sidehead{padding:2px 8px 12px}
 .vb-g-sidehead h2{font-size:22px;font-weight:600;color:#17191E}
 .vb-g-sidehead p{margin-top:2px;font-size:13px;font-weight:600;color:#5F6672;font-variant-numeric:tabular-nums}
-.vb-g-review{display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;padding:0 16px;border-radius:12px;background:#17191E;color:#fff;font-size:13px;font-weight:600}
-.vb-g-review b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-.vb-g-review:hover:not(:disabled){background:#2A2D34}
-.vb-g-review:disabled{background:#F0F1F3;color:#5F6672;cursor:default}
 .vb-g-grp{margin-top:16px}
 .vb-g-grp>p{padding:0 8px 4px;font-size:13px;font-weight:600;color:#5F6672}
 .vb-g-unit{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 8px;border-radius:12px;color:#3E434D}
@@ -24,8 +20,6 @@
 .vb-g-mbar{display:flex;gap:8px}
 @media (min-width:1024px){.vb-g-mbar{display:none}}
 .vb-g-select{flex:1;min-width:0;height:44px;padding:0 12px;border:0;border-radius:12px;background:#fff;color:#17191E;font-size:15px;font-weight:600}
-.vb-g-mrev{flex:none;height:44px;padding:0 16px;border-radius:12px;background:#17191E;color:#fff;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.vb-g-mrev:disabled{background:#fff;color:#5F6672}
 .vb-g-card{background:#fff;border-radius:16px;padding:20px}
 @media (min-width:640px){.vb-g-card{padding:24px 32px}}
 .vb-g-eyebrow{font-size:13px;font-weight:600;color:#5F6672}
@@ -113,8 +107,7 @@ html.dark .vb-g-sidehead h2,html.dark .vb-g-title,html.dark .vb-g-h,html.dark .v
 html.dark .vb-g-summary,html.dark .vb-g-steps li,html.dark .vb-g-fb p,html.dark .vb-g-table td:nth-child(2),html.dark .vb-g-unit{color:#C4C8CF}
 html.dark .vb-g-more p,html.dark .vb-g-table td,html.dark .vb-g-revpanel p,html.dark .vb-g-witem .a,html.dark .vb-g-score{color:#9CA2AC}
 html.dark .vb-g-unit:hover{background:#23262D}html.dark .vb-g-unit.on{background:#1E2740}html.dark .vb-g-unit.on .n{color:#8FA8EE}
-html.dark .vb-g-review,html.dark .vb-g-mrev{background:#F0F1F3;color:#17191E}
-html.dark .vb-g-review:disabled,html.dark .vb-g-mrev:disabled,html.dark .vb-g-btn:disabled{background:#1C1F25;color:#6F7581}
+html.dark .vb-g-btn:disabled{background:#1C1F25;color:#6F7581}
 html.dark .vb-g-formula,html.dark .vb-g-fb,html.dark .vb-g-opt,html.dark .vb-g-word,html.dark .vb-g-btn{background:#1C1F25;color:#E4E6EA}
 html.dark .vb-g-opt:hover:not(:disabled),html.dark .vb-g-word:hover,html.dark .vb-g-btn:hover:not(:disabled){background:#23262D}
 html.dark .vb-g-btn.primary{background:#4C70DA;color:#fff}

@@ -154,8 +154,9 @@ test('#7 tutor: 모바일 실시간 방 버튼에 접근 가능한 이름이 있
 });
 
 test('#7 tutor: 더보기(details) 메뉴 항목을 클릭하면 메뉴가 닫힌다', () => {
-  assert.match(tutor, /details\.relative \.vb-menu-item/);
-  assert.match(tutor, /if \(menu\) menu\.open = false;/);
+  assert.match(tutor, /<details class="u-menu">\s*<summary class="vb-btn[^>]*aria-label="더보기"/);
+  assert.match(tutor, /const vbCloseMenus = \(keep\) => document\.querySelectorAll\('details\.u-menu\[open\]'\)/);
+  assert.match(tutor, /addEventListener\('click', \(e\) => vbCloseMenus\(/);
 });
 
 test('#7 index.html 푸터 버전이 package.json 전체 버전과 같다', () => {

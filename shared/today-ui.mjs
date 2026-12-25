@@ -60,23 +60,6 @@ function renderTodayPlan() {
   `;
 }
 
-/** 사이드바 "오늘 할 일" 요약 (학생) */
-function renderTodaySidebarCard() {
-  const plan = buildTodayPlan(todayPlanInput());
-  const exams = state.assignments.filter((a) => a.status === 'pending').length;
-  const words = getFsrsDueWordIds().length;
-  const gram = grammarReviewCounts(state.grammarSrs).total;
-  const row = (label, n, attrs) => `<button type="button" ${attrs} ${n ? '' : 'disabled'}><span>${label}</span><b>${n}</b></button>`;
-  return `
-    <p class="vb-side-head">오늘 할 일<span>${plan.total}개 중 ${plan.doneCount}개</span></p>
-    <div class="vb-side-rows">
-      ${row('받은 시험', exams, 'data-nav-tab="inbox"')}
-      ${row('단어 복습', words, 'data-today-action="review" data-today-arg=""')}
-      ${row('문법 복습', gram, 'data-today-action="grammarReview" data-today-arg=""')}
-    </div>
-  `;
-}
-
 function runTodayAction(action, arg) {
   if (action === 'exam') {
     state.studentTab = 'inbox';

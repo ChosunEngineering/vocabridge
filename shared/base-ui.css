@@ -43,8 +43,12 @@ html.dark{--u-ink:#F0F1F3;--u-body:#C4C8CF;--u-quiet:#A3ABB8;--u-line:#2A2D34;--
 .u-menu>summary{list-style:none;cursor:pointer}
 .u-menu>summary::-webkit-details-marker{display:none}
 .u-menu>div{position:absolute;right:0;top:calc(100% + 4px);z-index:30;width:256px;padding:8px;border-radius:16px;background:var(--u-paper);border:1px solid var(--u-line);box-shadow:0 8px 24px rgba(23,25,30,.12)}
-.u-menu>div>button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;border-radius:8px;font-size:15px;font-weight:400;color:var(--u-ink);text-align:left}
+.u-menu>div>:is(button,label){display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;border-radius:8px;font-size:15px;font-weight:400;color:var(--u-ink);text-align:left}
 .u-menu>div>button svg{width:20px;height:20px;flex:none;color:var(--u-quiet)}
+.u-menu>div>label{cursor:pointer}
+.u-menu>div>.u-no{color:var(--u-no)}
+.u-menu hr{margin:8px 12px;border:0;border-top:1px solid var(--u-line)}
+.u-btn[hidden]{display:none}
 .u-menu>div>button em{margin-left:auto;font-style:normal;font-size:13px;color:var(--u-quiet)}
 /* 고르기 */
 .u-opts{display:flex;flex-direction:column;gap:8px}
@@ -109,11 +113,6 @@ html.dark{--u-ink:#F0F1F3;--u-body:#C4C8CF;--u-quiet:#A3ABB8;--u-line:#2A2D34;--
 .vb-g-time{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 @media (hover:none){kbd:not(.vb-g-opt kbd){display:none!important}}
 .vb-g-opt.vb-g-opt-dk{min-height:52px;background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--u-line)}
-.vb-side-head{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:600;color:var(--u-ink)}
-.vb-side-head span{font-size:13px;font-weight:400;color:var(--u-quiet)}
-.vb-side-rows button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;font-size:15px;line-height:1.3;color:var(--u-body)}
-.vb-side-rows button b{font-weight:600;color:var(--u-ink)}
-.vb-side-rows button:disabled{color:var(--u-quiet)}.vb-side-rows button:disabled b{font-weight:400;color:var(--u-quiet)}
 .vb-g-ltab{font-size:15px}
 html.dark .vb-g-ltab{color:#9CA2AC}
 .u-list .grow>b,.u-list .grow>span{display:block}

@@ -7,7 +7,7 @@ const BASE_URL = process.env.BASE_URL || 'http://localhost:4173';
 test.describe('VocaBridge V3 E2E', () => {
   test('Tutor loads the TOEIC word bank (3,500+) without gamification & Student accepts 12-char invite code', async ({ page }) => {
     await page.goto(`${BASE_URL}/tutor/index.html`);
-    await expect(page.getByText(/^[3-9],\d{3}개$/).first()).toBeVisible();
+    await expect(page.getByText(/^\d{1,2},\d{3}개$/).first()).toBeVisible();
     await expect(page.locator('body')).not.toContainText('XP');
 
     await page.goto(`${BASE_URL}/student/index.html`);

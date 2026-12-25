@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { vbNavScreenKey, vbNavPushScreen, vbNavPrevScreen, vbDetectViewportProfile, vbGetAdaptiveMobileTabs } from '../../shared/nav-ui.mjs';
+import { vbNavScreenKey, vbNavPushScreen, vbNavPrevScreen, vbDetectViewportProfile, vbMenuItems, vbMenuTitle } from '../../shared/nav-ui.mjs';
 
 test('screen key follows role + tab', () => {
   assert.equal(vbNavScreenKey({ role: 'tutor', tutorTab: 'bank', studentTab: 'inbox' }), 'tutor:bank');
@@ -32,11 +32,17 @@ test('viewport profile detects phone-xs/sm/lg, landscape phone, tablet, laptop, 
   assert.equal(vbDetectViewportProfile(1440, 900, false).env, 'desktop');
 });
 
-test('student mobile tabs adapt 3 -> 4 -> 5 slots by phone width', () => {
-  const xsTabs = vbGetAdaptiveMobileTabs(false, [], 2, 5, vbDetectViewportProfile(360, 740, true));
-  const smTabs = vbGetAdaptiveMobileTabs(false, [], 2, 5, vbDetectViewportProfile(390, 844, true));
-  const lgTabs = vbGetAdaptiveMobileTabs(false, [], 2, 5, vbDetectViewportProfile(430, 932, true));
-  assert.deepEqual(xsTabs.map((t) => t.id), ['inbox', 'exam', 'study']);
-  assert.deepEqual(smTabs.map((t) => t.id), ['inbox', 'study', 'grammar', 'exam']);
-  assert.deepEqual(lgTabs.map((t) => t.id), ['inbox', 'study', 'grammar', 'exam', 'wrong']);
+test('메뉴: 학생 4개, 선생님 5개이고 화면 크기에 따라 달라지지 않는다', () => {
+  assert.deepEqual(vbMenuItems(false, 2).map((t) => t.label), ['오늘', '단어', '문법', '복습']);
+  assert.deepEqual(vbMenuItems(true, 2).map((t) => t.label), ['단어장', '결과', '학생', '수업', '문법']);
+  assert.equal(vbMenuItems.length, 2);
+  assert.equal(vbMenuItems(false, 2)[0].count, 2);
+  assert.ok(vbMenuItems(true, 2).every((t) => !t.count));
+});
+
+test('메뉴: 모든 화면이 메뉴 하나에 속하고 제목은 메뉴 이름과 같다', () => {
+  for (const tab of ['inbox', 'exam', 'study', 'grammar', 'wrong']) assert.equal(vbMenuItems(false, 0).filter((t) => t.members.includes(tab)).length, 1, tab);
+  assert.equal(vbMenuTitle(false, 'wrong'), '복습');
+  assert.equal(vbMenuTitle(false, 'exam'), '시험');
+  assert.equal(vbMenuTitle(true, 'requests'), '결과');
 });
