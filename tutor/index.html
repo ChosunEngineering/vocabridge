@@ -9512,6 +9512,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       reportShowAll: () => false,
       assignments: () => [],
       results: () => [],
+      awaitingGrades: () => [],
       selectedWordIds: () => [],
       masteredIds: () => [],
       starredIds: () => [],
@@ -9617,7 +9618,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     /** 계정 종속 데이터가 하나라도 남아 있는지. */
     function vbRoleHasAccountData(obj) {
       if (!obj || typeof obj !== 'object') return false;
-      const arrKeys = ['students', 'assignments', 'results', 'selectedWordIds', 'masteredIds', 'starredIds', 'fuzzyIds', 'customWords', 'deletedWordIds', 'grammarMocks', 'exams'];
+      const arrKeys = ['students', 'assignments', 'results', 'awaitingGrades', 'selectedWordIds', 'masteredIds', 'starredIds', 'fuzzyIds', 'customWords', 'deletedWordIds', 'grammarMocks', 'exams'];
       for (const k of arrKeys) if (Array.isArray(obj[k]) && obj[k].length > 0) return true;
       const mapKeys = ['wordNotes', 'wordSteps', 'wordHard', 'fsrs', 'grammarDrillAnswers', 'editedWords', 'part6Answers'];
       for (const k of mapKeys) if (obj[k] && typeof obj[k] === 'object' && Object.keys(obj[k]).length > 0) return true;
@@ -9890,7 +9891,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     const VB_LIVE_ROOM_PREFIX = 'vocabridge-room-';
     const VB_LIVE_TOKEN_MIN_LENGTH = 16;
     const VB_LIVE_MAX_PAYLOAD_BYTES = 512 * 1024;
-    const VB_LIVE_MESSAGE_TYPES = ['JOIN', 'JOIN_OK', 'JOIN_DENY', 'HELLO', 'ASSIGNMENT', 'RESULT'];
+    const VB_LIVE_MESSAGE_TYPES = ['JOIN', 'JOIN_OK', 'JOIN_DENY', 'HELLO', 'ASSIGNMENT', 'RESULT', 'GRADED'];
 
     function vbLiveCrypto(cryptoObj) {
       const c = cryptoObj || (typeof globalThis !== 'undefined' ? globalThis.crypto : null);
@@ -10043,20 +10044,31 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
 
       let correctCount = 0;
       const wrongWordIds = [];
-      snapshot.forEach((item) => {
-        const detail = byItem.get(String(item.itemId));
-        const userAns = detail ? detail.userAns : '';
+      const verifiedDetails = snapshot.map((item, idx) => {
+        // 학생에게는 정답을 뺀 문항을 보내므로 답은 가려진 번호(q1)로 온다. 예전 화면은 원래 번호로 보낸다.
+        const detail = byItem.get(String(item.itemId)) || byItem.get(`q${idx + 1}`) || {};
+        const userAns = detail.userAns;
         const ignoreCase = item.qType === 'spelling' || item.qType === 'collocation' || item.qType === 'paraphrase';
         const normUser = vbLiveNormalizeAnswer(userAns, ignoreCase);
-        const accepted = (Array.isArray(item.acceptableAnswers) ? item.acceptableAnswers : [])
-          .map((a) => vbLiveNormalizeAnswer(a, ignoreCase))
-          .filter(Boolean);
+        const answers = Array.isArray(item.acceptableAnswers) ? item.acceptableAnswers : [];
+        const accepted = answers.map((a) => vbLiveNormalizeAnswer(a, ignoreCase)).filter(Boolean);
         const right = Boolean(normUser) && normUser !== '모름' && accepted.includes(normUser);
-        if (right) {
-          correctCount += 1;
-        } else if (item.wordId) {
-          wrongWordIds.push(item.wordId);
-        }
+        if (right) correctCount += 1;
+        else if (item.wordId) wrongWordIds.push(item.wordId);
+        const latencySec = Number(detail.latencySec) >= 0 ? Number(detail.latencySec) : null;
+        return {
+          itemId: item.itemId,
+          wordId: item.wordId,
+          word: item.word,
+          meaning: item.meaning,
+          qType: item.qType,
+          userAns: String(userAns == null ? '' : userAns).slice(0, 200) || '(미응답)',
+          correctAnswer: answers[0] || '',
+          isCorrect: right,
+          latencySec,
+          hesitant: right && latencySec !== null && latencySec >= 8,
+          ...(item.qType === 'grammar' ? { unitId: item.unitId || '', exp: item.exp || '' } : {})
+        };
       });
 
       const total = snapshot.length;
@@ -10072,6 +10084,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
           score,
           passed: score >= passScore,
           wrongWordIds,
+          hesitantWordIds: verifiedDetails.filter((d) => d.hesitant).map((d) => d.wordId),
+          details: verifiedDetails,
+          kind: snapshot.every((it) => it.qType === 'grammar') ? 'grammar' : 'vocab',
           verified: true,
           verifiedBy: 'host_recompute',
           verifiedAt: Date.now()
@@ -10112,8 +10127,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     }
 
     /** 재생할 주소(blob). 기기에 저장된 것이 있으면 그것을, 없으면 받아서 저장한다. 녹음이 없으면 null */
-    async function vbVoiceUrl(text) {
-      const name = vbVoiceName(text);
+    function vbVoiceUrl(text) { return vbVoiceUrlByName(vbVoiceName(text)); }
+
+    async function vbVoiceUrlByName(name) {
       const kept = vbVoice.urls.get(name);
       if (kept) { vbVoice.urls.delete(name); vbVoice.urls.set(name, kept); return kept; }
       if (!vbVoice.names) await vbVoiceList();
@@ -10163,6 +10179,95 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
 
     if (typeof window !== 'undefined' && typeof fetch === 'function' && /^https?:$/.test(window.location ? window.location.protocol : '')) setTimeout(vbVoiceList, 1500);
     /* @vb-shared:voice-files:end */
+
+    /* @vb-shared:exam-mask:begin */
+    // 시험을 내기 전에는 정답을 뺀 문항만 학생 기기로 보낸다.
+    // 단일 원본: 수정 후 `npm run sync` 로 tutor/student index.html 에 주입된다.
+    //
+    //  - 서버로 보낸 시험은 DB가 같은 규칙으로 가린다 (supabase/migrations/013_v1186_exam_answer_keys.sql 의 vb_mask_exam_items).
+    //    두 곳의 결과가 같은지는 tests/security/exam_answer_keys.sh 가 확인한다. 한쪽을 고치면 다른 쪽도 고친다.
+    //  - 이 파일은 실시간 수업 연결로 보낼 때와, 학생 화면이 가려진 문항을 그릴 때 쓴다.
+    //  - 남기는 값은 문제를 그리는 데 꼭 필요한 것뿐이다. 새 값을 더할 때는 정답을 알려 주지 않는지 먼저 본다.
+    //
+    // 순수 함수만 둔다 (tests/unit/exam_mask.test.mjs).
+
+    const VB_EXAM_BLANK = '____';
+
+    /** 가린 문항의 번호. 단어 번호(wordId)는 단어장에서 바로 답을 찾을 수 있어 쓰지 않는다. */
+    function vbExamPublicId(idx) { return `q${idx + 1}`; }
+
+    function vbIsMaskedItem(it) { return Boolean(it && it.masked === true); }
+
+    function vbHasMaskedItems(items) { return Array.isArray(items) && items.some(vbIsMaskedItem); }
+
+    /** 예문에서 정답 자리와 표제어의 다른 변화형(condense → condenses)을 빈칸으로 바꾼다. 정답을 못 찾으면 예문을 통째로 뺀다. */
+    function vbMaskExamSentence(sentence, answer, word) {
+      const s = String(sentence || '');
+      const pat = String(answer || '').trim().split(/\s+/).filter(Boolean)
+        .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
+      if (!s || !pat) return '';
+      const head = String(word || '').trim();
+      const forms = /^[A-Za-z]{3,}$/.test(head) ? `|${head.replace(/[ey]$/i, '')}(?:s|es|ed|ing|e|y|ies|ied)?` : '';
+      const out = s.replace(new RegExp(`(?<![A-Za-z'’-])(?:${pat}${forms})(?![A-Za-z-])`, 'gi'), VB_EXAM_BLANK);
+      return out === s ? '' : out;
+    }
+
+    function vbMaskExamItem(item, idx) {
+      const it = item || {};
+      const str = (v) => (v == null ? '' : String(v));
+      const id = vbExamPublicId(idx);
+      const answer = Array.isArray(it.acceptableAnswers) ? str(it.acceptableAnswers[0]).trim() : '';
+      const out = {
+        masked: true,
+        itemId: id,
+        wordId: id,
+        qType: str(it.qType),
+        options: Array.isArray(it.options) ? it.options.slice() : [],
+        word: str(it.word),
+        meaning: '',
+        ipa: '',
+        pos: str(it.pos),
+        exampleEn: '',
+        exampleKo: '',
+        grammar: ''
+      };
+      if (out.qType === 'meaning') {
+        out.ipa = str(it.ipa);
+      } else if (out.qType === 'collocation') {
+        out.word = '';
+        out.pos = '';
+        out.exampleEn = vbMaskExamSentence(it.exampleEn, answer, it.word);
+        out.exampleKo = str(it.exampleKo);
+      } else if (out.qType === 'spelling') {
+        // 화면에 원래 보이던 힌트(첫 글자와 글자 수)만 남긴다.
+        out.word = answer.slice(0, 1) + '_'.repeat(Math.max(0, answer.length - 1));
+        out.meaning = str(it.meaning);
+        out.voice = vbVoiceName(answer);
+      } else if (out.qType === 'grammar') {
+        if (idx === 0) out.unitId = str(it.unitId); // '개념 보기' 단추가 여는 단원
+      }
+      return out;
+    }
+
+    function vbMaskExamItems(items) {
+      return (Array.isArray(items) ? items : []).map(vbMaskExamItem);
+    }
+
+    /** 실시간 수업 연결로 보낼 시험. 정답을 다시 만들 수 있는 값(시험 코드, 문법 문항 번호)도 뺀다. */
+    function vbMaskAssignmentForStudent(assignment) {
+      const out = Object.assign({}, assignment, { examItemsSnapshot: vbMaskExamItems(assignment && assignment.examItemsSnapshot) });
+      delete out.shareCode;
+      delete out.grammarKeys;
+      delete out.grammarSeed;
+      return out;
+    }
+
+    /** 가린 예문을 빈칸 조각으로 나눈다. → [{ text, hit }] */
+    function vbMaskedSegments(sentence) {
+      const parts = String(sentence || '').split(VB_EXAM_BLANK);
+      return parts.flatMap((text, i) => (i ? [{ text: VB_EXAM_BLANK, hit: true }] : []).concat(text ? [{ text, hit: false }] : []));
+    }
+    /* @vb-shared:exam-mask:end */
 
     /* @vb-shared:pron-ui:begin */
     // 발음 연습: 녹음, 소리별 채점(작업자 media/pron/worker.js), 발음 가이드, 연습 화면.
@@ -12426,7 +12531,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
         writeSharedBus(bus);
       }
       if (typeof sendPeerPayload === 'function') {
-        sendPeerPayload({ type: 'ASSIGNMENT', payload: assignObj, wordsSnap: resolveAssignmentWords(assignObj) });
+        sendPeerPayload({ type: 'ASSIGNMENT', payload: vbMaskAssignmentForStudent(assignObj), wordsSnap: resolveAssignmentWords(assignObj) });
       }
       // 2) Authenticated Supabase Cloud Push with explicit status & retry queue
       if (!isCloudAuthenticated()) {
@@ -12806,6 +12911,17 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
                     if (diff) changed = true;
                   }
                 });
+                // 다른 기기에서 보낸 시험은 정답이 가려진 채로 온다. 선생님만 읽는 정답 표에서 원래 문항을 받는다.
+                const masked = state.assignments.filter(a => a && a.cloudId && vbHasMaskedItems(a.examItemsSnapshot));
+                if (masked.length) {
+                  const kRes = await fetch(`${cfg.url}/rest/v1/exam_answer_keys?select=assignment_id,items&assignment_id=in.(${masked.map(a => encodeURIComponent(a.cloudId)).join(',')})`, { headers: getAuthHeaders() }).catch(() => null);
+                  if (epochAtStart !== ((typeof vbAccountEpoch === 'number') ? vbAccountEpoch : 0)) return;
+                  const keys = kRes && kRes.ok ? await kRes.json().catch(() => []) : [];
+                  (Array.isArray(keys) ? keys : []).forEach((k) => {
+                    const target = masked.find(a => a.cloudId === k.assignment_id);
+                    if (target && Array.isArray(k.items) && k.items.length) { target.examItemsSnapshot = k.items; changed = true; }
+                  });
+                }
                 // 서버에서 사라진 클라우드 배정은 제거하되, 전송 대기(syncQueue) 항목과 이 기기 전용 배정은 보존한다.
                 if (aRows.length < 100) {
                   const serverIds = new Set(aRows.map(r => (r && r.id != null) ? String(r.id) : '').filter(Boolean));
@@ -13414,7 +13530,12 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
             return;
           }
           const r = verdict.result;
+          delete r.ungraded;
           r.report = sanitizeLearningReport(r.report);
+          // 학생 기기에는 정답이 없으므로 채점 결과를 돌려준다.
+          try {
+            conn.send({ type: 'GRADED', token: liveRoomSession.token, payload: { id: r.id, total: r.total, correctCount: r.correctCount, score: r.score, passed: r.passed, wrongWordIds: r.wrongWordIds, hesitantWordIds: r.hesitantWordIds, details: r.details, items: assignment.examItemsSnapshot } });
+          } catch (e) {}
           if (!state.results.some(x => x.id === r.id)) {
             state.results.unshift(r);
             const targetA = state.assignments.find(a => a.id === r.assignmentId);
@@ -25985,6 +26106,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     }
 
     function assignmentFirstUnit(a) {
+      const first = Array.isArray(a.examItemsSnapshot) ? a.examItemsSnapshot[0] : null;
+      if (vbIsMaskedItem(first) && GRAMMAR_UNIT_MAP[first.unitId]) return first.unitId; // 내기 전 시험은 문항 번호가 가려져 온다
       const k = (Array.isArray(a.grammarKeys) && a.grammarKeys[0]) || (Array.isArray(a.examItemsSnapshot) && a.examItemsSnapshot[0] && a.examItemsSnapshot[0].wordId) || '';
       const it = getGrammarItem(k);
       return it ? it.unit.id : GRAMMAR_GROUPS[0].units[0];

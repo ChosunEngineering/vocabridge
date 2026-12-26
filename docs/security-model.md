@@ -29,3 +29,6 @@
 - **영작 점검**: 외부 공개 문법 API 호출을 제거하고 `shared/writing-feedback.mjs`(규칙 기반 + 사전 철자)로 대체했습니다. 학생 문장이 외부로 전송되지 않습니다.
 - **약관·개인정보 동의**: 로그인 전 동의(만 14세 미만 법정대리인 동의 포함)를 기기에 저장하고, 로그인 후 `record_consent` RPC로 `user_consents`에 기록합니다. 테이블은 RLS로 본인 행만 조회 가능하고 쓰기는 RPC로만 허용됩니다.
 - **보안 헤더**: `vercel.json`/`netlify.toml`에 CSP(`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, 허용 호스트 목록), HSTS(2년), COOP를 적용했고, 외부 CDN 스크립트·Pretendard CSS에 SRI(`integrity=sha384-…`)를 붙였습니다. 앱이 단일 HTML 인라인 스크립트 구조라 `script-src`에 `'unsafe-inline'`은 불가피하며, `'unsafe-eval'`은 쓰지 않습니다.
+
+## 6. 시험 정답 보호
+학생은 자기 `assignments` 행을 읽지만, 내기 전에는 정답이 없는 문항만 들어 있습니다. 정답은 `exam_answer_keys`(시험을 낸 선생님만 SELECT, 쓰기는 트리거와 service_role)에 두고, 제출되면 원래 문항을 되돌립니다. 자세한 내용과 막지 못하는 것: `docs/exam-answer-protection.md`.

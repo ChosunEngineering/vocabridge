@@ -55,7 +55,7 @@ const mig005 = fs.readFileSync(path.join(root, 'supabase/migrations/005_v2_gate0
 const rlsSql = fs.readFileSync(path.join(root, 'tests/security/rls_verification.sql'), 'utf8');
 assert.ok(tutorHtml.includes('student_id: resolvedStu.studentId'), 'P0-A: tutor must send student_id in assignment POST');
 assert.ok(tutorHtml.includes('exam_items_snapshot:') && studentHtml.includes('assignment.examItemsSnapshot'), 'P0-B: shared exam_items_snapshot parity required');
-assert.ok(submitEf.includes('validateServerItems(assignment.exam_items_snapshot)') && submitEf.includes("rpc('submit_exam_result_tx'"), 'P0-B: submit-exam must validate snapshot and commit via atomic RPC');
+assert.ok(submitEf.includes('validateServerItems(keyRow?.items ?? assignment.exam_items_snapshot)') && submitEf.includes("rpc('submit_exam_result_tx'"), 'P0-B: submit-exam must validate snapshot and commit via atomic RPC');
 assert.ok(mig005.includes('returns jsonb') && mig005.includes('grant execute on function public.promote_user_to_tutor(uuid, text) to service_role'), 'P0-C & Sec4: non-throwing rate-limit RPC + service_role EXECUTE grants required');
 assert.ok(mig005.includes('length(coalesce(invite_code'), 'P0-D: legacy short invite code rotation required');
 assert.ok(rlsSql.includes('v_blocked := false') && rlsSql.includes('v_role_after is distinct from'), 'Sec5: non-false-positive RLS escalation check required');

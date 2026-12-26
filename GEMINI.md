@@ -101,6 +101,7 @@ vocabridge/
 | 기기별 반응형 보정 | `shared/responsive-ui.*` |
 | Google 로그인(PKCE) · 약관 동의 게이트 | `shared/social-auth.*`, `shared/legal-*` |
 | P2P 실시간 방 세션 토큰·결과 재채점 | `shared/live-room.mjs` |
+| 시험 정답 가리기(내기 전 문항) | `shared/exam-mask.mjs`, 마이그레이션 013, `docs/exam-answer-protection.md` |
 | 자체 영작 점검(문법·철자·구문) | `shared/writing-feedback.mjs` |
 | 통합 로그인·역할 분기·선생님 가드 | 루트 `index.html`, `shared/login-role.mjs` (`vbRoleResolveSession`, `vbRoleDestination`), 앱 OAuth 콜백·`vbGuardTutorPage` |
 | 선생님 이메일 화이트리스트(010) | `supabase/migrations/010_v116_tutor_email_allowlist.sql` (`approved_tutor_emails`, `resolve_login_role`, `become_tutor` 잠금) |
@@ -132,6 +133,7 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 
 - 운영 프로젝트 ref: `hvhnapepzrtnpxwvbmat` (공개 URL의 일부일 뿐 비밀 아님. 키는 여기 적지 않음)
 - 마이그레이션은 `supabase/migrations/` 001 → 011 순서. **009·010·011 모두 운영 적용 완료(2026-12-21)** — `approved_tutor_emails`(RLS·비공개, 초기 0건), `resolve_login_role()`, `become_tutor()` 화이트리스트 잠금, `011_v117_fix_service_role_guc_check.sql`은 `submit_exam_result_tx`·`process_billing_webhook_tx`·`promote_user_to_tutor`·`prevent_profile_role_change`의 service_role 판별을 `request.jwt.claim.role` → `request.jwt.claims` JSON + `auth.role()` 이중 호환으로 교체(호스팅 PostgREST가 구형 GUC를 비워 두어 시험 제출이 500으로 실패하던 문제). 운영자가 SQL 편집기에서 직접 선생님 이메일을 등록합니다.
+- **012** (`tutor_reissue_invite`·`tutor_unlink_student` 의 search_path 에 extensions 추가)는 2026-12-26 운영 적용 완료. **013** (시험 정답 보호, `exam_answer_keys`)은 앱을 먼저 올린 뒤 적용합니다. 순서와 되돌리기: `docs/exam-answer-protection.md`.
 - 새 마이그레이션은 `011_...sql`처럼 번호를 이어 추가하고, 운영 적용은 Supabase SQL 편집기에서 실행합니다. 적용 전 백업(`pg_dump`) 안내를 같이 주세요.
 - 서버 학생 수 한도: 없음(v11.4에서 004 quota 트리거 해제). `subscriptions`·`billing_webhook_events` 테이블은 이력 보존용으로만 남아 있습니다.
 - RLS 격리 검증 SQL: `tests/security/rls_verification.sql`, 스테이징 검증: `scripts/verify_staging.sh`.

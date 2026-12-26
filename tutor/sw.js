@@ -1,4 +1,5 @@
 const CACHE_NAME = 'vocabridge-tutor-v11-8-4';
+// 2026-12-26: 시험 정답 보호. 이 줄이 바뀌면 열려 있던 옛 화면이 새 화면으로 바뀐다.
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './data/toeic-pdf-pack.json', './data/corpus-tiers.json', './data/grammar-wordbook-pack.json', './data/toeic-122p-pack.json'];
 
 self.addEventListener('install', (event) => {

@@ -18,6 +18,7 @@ export const VB_ACCOUNT_STATE_DEFAULTS = {
   reportShowAll: () => false,
   assignments: () => [],
   results: () => [],
+  awaitingGrades: () => [],
   selectedWordIds: () => [],
   masteredIds: () => [],
   starredIds: () => [],
@@ -123,7 +124,7 @@ export function vbRoleStoredOwnerId(obj) {
 /** 계정 종속 데이터가 하나라도 남아 있는지. */
 export function vbRoleHasAccountData(obj) {
   if (!obj || typeof obj !== 'object') return false;
-  const arrKeys = ['students', 'assignments', 'results', 'selectedWordIds', 'masteredIds', 'starredIds', 'fuzzyIds', 'customWords', 'deletedWordIds', 'grammarMocks', 'exams'];
+  const arrKeys = ['students', 'assignments', 'results', 'awaitingGrades', 'selectedWordIds', 'masteredIds', 'starredIds', 'fuzzyIds', 'customWords', 'deletedWordIds', 'grammarMocks', 'exams'];
   for (const k of arrKeys) if (Array.isArray(obj[k]) && obj[k].length > 0) return true;
   const mapKeys = ['wordNotes', 'wordSteps', 'wordHard', 'fsrs', 'grammarDrillAnswers', 'editedWords', 'part6Answers'];
   for (const k of mapKeys) if (obj[k] && typeof obj[k] === 'object' && Object.keys(obj[k]).length > 0) return true;

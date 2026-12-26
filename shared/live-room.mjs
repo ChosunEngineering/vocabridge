@@ -14,7 +14,7 @@
 export const VB_LIVE_ROOM_PREFIX = 'vocabridge-room-';
 export const VB_LIVE_TOKEN_MIN_LENGTH = 16;
 export const VB_LIVE_MAX_PAYLOAD_BYTES = 512 * 1024;
-export const VB_LIVE_MESSAGE_TYPES = ['JOIN', 'JOIN_OK', 'JOIN_DENY', 'HELLO', 'ASSIGNMENT', 'RESULT'];
+export const VB_LIVE_MESSAGE_TYPES = ['JOIN', 'JOIN_OK', 'JOIN_DENY', 'HELLO', 'ASSIGNMENT', 'RESULT', 'GRADED'];
 
 function vbLiveCrypto(cryptoObj) {
   const c = cryptoObj || (typeof globalThis !== 'undefined' ? globalThis.crypto : null);
@@ -167,20 +167,31 @@ export function vbLiveResultVerdict({ result, assignment, studentName }) {
 
   let correctCount = 0;
   const wrongWordIds = [];
-  snapshot.forEach((item) => {
-    const detail = byItem.get(String(item.itemId));
-    const userAns = detail ? detail.userAns : '';
+  const verifiedDetails = snapshot.map((item, idx) => {
+    // 학생에게는 정답을 뺀 문항을 보내므로 답은 가려진 번호(q1)로 온다. 예전 화면은 원래 번호로 보낸다.
+    const detail = byItem.get(String(item.itemId)) || byItem.get(`q${idx + 1}`) || {};
+    const userAns = detail.userAns;
     const ignoreCase = item.qType === 'spelling' || item.qType === 'collocation' || item.qType === 'paraphrase';
     const normUser = vbLiveNormalizeAnswer(userAns, ignoreCase);
-    const accepted = (Array.isArray(item.acceptableAnswers) ? item.acceptableAnswers : [])
-      .map((a) => vbLiveNormalizeAnswer(a, ignoreCase))
-      .filter(Boolean);
+    const answers = Array.isArray(item.acceptableAnswers) ? item.acceptableAnswers : [];
+    const accepted = answers.map((a) => vbLiveNormalizeAnswer(a, ignoreCase)).filter(Boolean);
     const right = Boolean(normUser) && normUser !== '모름' && accepted.includes(normUser);
-    if (right) {
-      correctCount += 1;
-    } else if (item.wordId) {
-      wrongWordIds.push(item.wordId);
-    }
+    if (right) correctCount += 1;
+    else if (item.wordId) wrongWordIds.push(item.wordId);
+    const latencySec = Number(detail.latencySec) >= 0 ? Number(detail.latencySec) : null;
+    return {
+      itemId: item.itemId,
+      wordId: item.wordId,
+      word: item.word,
+      meaning: item.meaning,
+      qType: item.qType,
+      userAns: String(userAns == null ? '' : userAns).slice(0, 200) || '(미응답)',
+      correctAnswer: answers[0] || '',
+      isCorrect: right,
+      latencySec,
+      hesitant: right && latencySec !== null && latencySec >= 8,
+      ...(item.qType === 'grammar' ? { unitId: item.unitId || '', exp: item.exp || '' } : {})
+    };
   });
 
   const total = snapshot.length;
@@ -196,6 +207,9 @@ export function vbLiveResultVerdict({ result, assignment, studentName }) {
       score,
       passed: score >= passScore,
       wrongWordIds,
+      hesitantWordIds: verifiedDetails.filter((d) => d.hesitant).map((d) => d.wordId),
+      details: verifiedDetails,
+      kind: snapshot.every((it) => it.qType === 'grammar') ? 'grammar' : 'vocab',
       verified: true,
       verifiedBy: 'host_recompute',
       verifiedAt: Date.now()

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 // 순서 = 주입 순서. 뒤 모듈은 앞 모듈의 함수를 그대로 쓴다 (import 줄은 지워짐).
-export const MODULES = ['vocab-forms', 'korean-text', 'fsrs-engine', 'grammar-engine', 'grammar-ui', 'study-plan', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'login-role', 'responsive-ui', 'live-room', 'voice-files', 'pron-ui', 'writing-feedback', 'legal-content', 'legal-ui'];
+export const MODULES = ['vocab-forms', 'korean-text', 'fsrs-engine', 'grammar-engine', 'grammar-ui', 'study-plan', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'login-role', 'responsive-ui', 'live-room', 'voice-files', 'exam-mask', 'pron-ui', 'writing-feedback', 'legal-content', 'legal-ui'];
 export const CSS_MODULES = ['base-ui', 'grammar-ui', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'responsive-ui', 'pron-ui', 'legal-ui'];
 // v11.8: shared/ 의 데이터 팩(단일 원본) → tutor/data·student/data 로 복사해 두 앱과 dist 가 같은 파일을 쓰게 한다.
 export const DATA_FILES = ['toeic-122p-pack.json', 'word-net.json'];
