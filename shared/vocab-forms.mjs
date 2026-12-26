@@ -598,6 +598,11 @@ export function vbPorterStem(value) {
  * Lawrence Philips Metaphone (MIT License — Copyright (c) 2014 Titus Wormer, https://github.com/words/metaphone)
  * 토익 LC/RC 발음 유사 혼동 어휘(accept/except, complement/compliment, eligible/illegible 등)를 탐지한다.
  */
+// 단어장 전체를 견줄 때 같은 셈을 되풀이하지 않게 기억해 둔다
+const vbMemo = (fn) => { const got = new Map(); return (v) => { if (!got.has(v)) got.set(v, fn(v)); return got.get(v); }; };
+const vbStemMemo = vbMemo((w) => vbDerivationalStem(w));
+const vbSoundMemo = vbMemo((w) => vbMetaphone(w));
+
 export function vbMetaphone(value) {
   const norm = String(value || '').toUpperCase();
   if (!norm) return '';
@@ -716,8 +721,8 @@ export function vbFindSmartConfusables(target, pool, limit = 4) {
   if (!target || !target.word) return [];
   const tLow = String(target.word).trim().toLowerCase();
   if (tLow.length < 4 || /\s/.test(tLow)) return [];
-  const tStem = vbDerivationalStem(tLow);
-  const tMeta = vbMetaphone(tLow);
+  const tStem = vbStemMemo(tLow);
+  const tMeta = vbSoundMemo(tLow);
   const tConsonantMeta = tMeta.replace(/^[AEIOU]/, '');
   const hits = [];
   const seen = new Set([tLow]);
@@ -729,11 +734,11 @@ export function vbFindSmartConfusables(target, pool, limit = 4) {
     if (cLow.length < 4 || /\s/.test(cLow) || seen.has(cLow)) continue;
     if (Math.abs(cLow.length - tLow.length) > 2) continue;
     // 같은 파생어군(comply/compliance 등)은 품사 파생어 표에서 다루므로 혼동 어휘에서는 제외
-    const cStem = vbDerivationalStem(cLow);
+    const cStem = vbStemMemo(cLow);
     if (cStem === tStem || cLow.startsWith(tLow) || tLow.startsWith(cLow)) continue;
 
     const dist = vbDamerauDistance(tLow, cLow);
-    const cMeta = vbMetaphone(cLow);
+    const cMeta = vbSoundMemo(cLow);
     const phoneticSame = tMeta.length >= 3 && (cMeta === tMeta || (tConsonantMeta.length >= 3 && cMeta.replace(/^[AEIOU]/, '') === tConsonantMeta && dist <= 2));
     if (dist > 2 && !phoneticSame) continue;
 
@@ -750,8 +755,19 @@ export function vbFindSmartConfusables(target, pool, limit = 4) {
  * 어간이 같아도 실제 파생어가 아닌 동형 철자(comply ↔ complication, apply ↔ appliance)를 갈라 놓는 키.
  * vbDerivationalStem 은 '-ply' 계열을 모두 'plic'로 접어서 두 단어를 한 가족으로 묶어 버린다.
  */
+// 앞부분만 같고 뿌리나 뜻이 다른 단어. 저마다 따로 한 가족으로 본다 (예: account 와 accountable, status 와 statue)
+const VB_OWN_FAMILY = /^(compost|composite|competen|compartment|accountab|subside|reverence|oversee|oversized|overseas|inherent|residue|parade|deduce|console|consulate|illusion|antique|integrity|interval|intens|intently|intermission|liter$|solidarity|terrific|tension|startle|impossib|importan|defy|intimidat|conversation|convers(?=ely$|e$)|conver(?=t|sion)|convenien|convene|format$|invest(?!ig)|facilit(?=y|ies)|committee|commission|communit|exposition|cabin$|census|recepti|accent$|proper(?!t)|insult|disposition|terminal|professor|premises|premier$|attenti|placebo|ratio$|author$|authori|improvis|conducive|candidate|humanis|responsib|respective|surveillance|fabricat|escalator|counter$|county|induct|status$|statue$|stature$|inertia|particle|partition|celebrit|replica|proverb|foundry|alter(?!nat)|generous|generic|general|potential|publication|electric|electron|elect|happenstance|position|habitat|regular|suite$|department|treaty|lightning|informal|polite|battery|repay|virtual|trailer|audition|modern|means$|organism|organic|experiment|designat|quit$|optimis|several|principal|objectiv|quota$|emergenc|consist$)/;
+
 export function vbFamilyKey(word) {
   const w = String(word || '').trim().toLowerCase();
+  return vbKinMemo(w);
+}
+
+const vbKinMemo = vbMemo((w) => vbFamilyKeyOf(w));
+
+function vbFamilyKeyOf(w) {
+  const own = w.match(VB_OWN_FAMILY);
+  if (own) return `~${own[1]}`;
   const stem = vbDerivationalStem(w);
   if (stem === 'complic') {
     if (/^compl(y|ies|ied|iance|iant)$/.test(w)) return 'comply';
@@ -778,7 +794,7 @@ export function vbGroupWordFamilyByPos(target, pool, limit = 8) {
     if (/\s/.test(cLow) || seenWords.has(cLow)) continue;
     const cStem = vbFamilyKey(cLow);
     const sameStem = cStem === tStem
-      || (tStem.length >= 5 && cStem.length >= 5 && (cStem.startsWith(tStem) || tStem.startsWith(cStem)) && Math.abs(cStem.length - tStem.length) <= 2);
+      || (tStem[0] !== '~' && cStem[0] !== '~' && tStem.length >= 5 && cStem.length >= 5 && (cStem.startsWith(tStem) || tStem.startsWith(cStem)) && Math.abs(cStem.length - tStem.length) <= 2);
     if (!sameStem) continue;
     seenWords.add(cLow);
     matches.push(c);
@@ -795,6 +811,92 @@ export function vbGroupWordFamilyByPos(target, pool, limit = 8) {
     empty.all.push(m);
   }
   return empty;
+}
+
+/** 같은 단어인지 가릴 때 쓰는 이름. 대소문자, 띄어쓰기, 따옴표 모양, 끝의 (1) 번호는 보지 않는다. */
+export function vbWordKey(text) {
+  return String(text || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s*\(\d+\)\s*$/, '').replace(/\s+/g, ' ').trim();
+}
+
+/** 표현의 알맹이. be·관사·A/B·괄호 설명·+명사 는 빼고 견준다: 'be eligible for + 명사 (혜택)' = 'eligible for' */
+export function vbPhraseCore(text) {
+  return vbWordKey(text).replace(/\s+[—–]\s.*$/, '').replace(/\([^)]*\)?|[+＋].*$/g, ' ').replace(/[^a-z' -]/g, ' ')
+    .replace(/\b(be|a|an|the|to do|do|something|someone|one's)\b/g, ' ').replace(/(^| )[abn](?= |$)/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/** 글자가 같은 단어가 여러 단어장에 있어도 하나만 남긴다. skip = 다른 칸에 이미 보인 단어 이름 */
+export function vbUniqueWords(list, skip = []) {
+  const seen = new Set(skip);
+  return (list || []).filter((w) => {
+    const k = w && w.word ? vbWordKey(w.word) : '';
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+const VB_LINK_SKIP = new Set('about above after again against ahead along among around away back before behind below between both down during each from have having into just less like make made more most much need none only onto other over same some such take than that their them then there they this through time toward under until upon very well what when where which while with within without your'.split(' '));
+
+/**
+ * 단어를 눌렀을 때 보여 줄 관련 단어. 자기 자신과 같은 글자의 단어는 한 번도 되풀이하지 않는다.
+ * 단어 → 같은 뿌리의 단어, 그다음 그 단어가 들어간 표현. 표현 → 표현을 이루는 단어와 그 뿌리.
+ * familyOf(이름) = 손으로 정리한 단어 가족(학생 앱의 word-net). 없으면 뿌리 규칙만 쓴다.
+ */
+export function vbRelatedWords(target, pool, { limit = 4, familyOf = null, skip = [] } = {}) {
+  if (!target || !target.word) return [];
+  const key = vbWordKey(target.word);
+  const byKey = new Map();
+  (pool || []).forEach((w) => {
+    if (!w || !w.word) return;
+    const k = vbWordKey(w.word);
+    if (!byKey.has(k)) byKey.set(k, w);
+  });
+  const out = [];
+  const seen = new Set([key, ...skip.map(vbWordKey)]);
+  const cores = new Set([vbPhraseCore(target.word), ...skip.map(vbPhraseCore), ...(target.prepositions || []).map(vbPhraseCore)]);
+  const add = (w) => {
+    if (!w || out.length >= limit) return;
+    const k = vbWordKey(w.word);
+    const core = vbPhraseCore(w.word);
+    if (seen.has(k) || (k.includes(' ') && (!core || cores.has(core)))) return;
+    seen.add(k);
+    cores.add(core);
+    out.push(w);
+  };
+  const family = (k, w) => [
+    ...((familyOf && familyOf(k)) || []).map((t) => byKey.get(vbWordKey(t))),
+    ...vbGroupWordFamilyByPos(w || { id: '', word: k }, pool, limit + 2).all
+  ];
+  const heads = key.includes(' ') ? [...new Set(key.replace(/\([^)]*\)/g, ' ').match(/[a-z][a-z'-]{3,}/g) || [])].filter((t) => !VB_LINK_SKIP.has(t)) : [key];
+  heads.forEach((t) => add(byKey.get(t)));
+  heads.forEach((t) => family(t, byKey.get(t)).forEach(add));
+  if (out.length < limit && !key.includes(' ')) {
+    const mine = new Set([key, ...out.map((w) => vbWordKey(w.word))]);
+    const near = [];
+    byKey.forEach((w, k) => { if (k.includes(' ') && k.split(/[^a-z'-]+/).some((t) => t.length > 3 && mine.has(t))) near.push(w); });
+    near.sort((a, b) => (vbWordKey(b.word).split(' ').includes(key) ? 1 : 0) - (vbWordKey(a.word).split(' ').includes(key) ? 1 : 0) || a.word.length - b.word.length).forEach(add);
+  }
+  return out;
+}
+
+/** 단어에 딸린 표현 칸을 나눈다: 함께 쓰는 표현, '= 다른 말', '셀 수 없는 명사' 같은 쓰임 메모. 같은 표현은 한 번만. */
+export function vbSplitUsage(w) {
+  const out = { exprs: [], same: [], notes: [] };
+  const seen = new Map();
+  ((w && w.prepositions) || []).forEach((raw) => {
+    const p = String(raw || '').trim();
+    if (!p) return;
+    if (/^=/.test(p)) { out.same.push(p.replace(/^=\s*/, '')); return; }
+    if (/^[가-힣]/.test(p) && !/[a-z]{2}/i.test(p)) { out.notes.push(p); return; }
+    const core = vbPhraseCore(p) || vbWordKey(p);
+    if (seen.has(core)) {
+      const at = seen.get(core);
+      if (!/[가-힣]/.test(out.exprs[at]) && /[가-힣]/.test(p)) out.exprs[at] = p;
+      return;
+    }
+    seen.set(core, out.exprs.push(p) - 1);
+  });
+  return out;
 }
 
 /** 접두사 + 핵심 어근(45개 토익 빈출 라틴/그리스 어근) + 접미사 해부 */
