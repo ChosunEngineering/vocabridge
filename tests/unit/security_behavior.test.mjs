@@ -51,7 +51,7 @@ const tutorFnCode = [
   extractFn(tutorHtml, 'buildExamItemsSnapshot')
 ].join('\n');
 
-const studentFnCode = extractFn(studentHtml, 'buildExamQuestions');
+const studentFnCode = [extractFn(studentHtml, 'vbIsMaskedItem'), extractFn(studentHtml, 'buildExamQuestions')].join('\n');
 
 const ctx = vm.createContext({
   state: { words: sampleWords },

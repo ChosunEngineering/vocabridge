@@ -1781,6 +1781,8 @@ function assignmentSizeLabel(a) {
 }
 
 function assignmentFirstUnit(a) {
+  const first = Array.isArray(a.examItemsSnapshot) ? a.examItemsSnapshot[0] : null;
+  if (vbIsMaskedItem(first) && GRAMMAR_UNIT_MAP[first.unitId]) return first.unitId; // 내기 전 시험은 문항 번호가 가려져 온다
   const k = (Array.isArray(a.grammarKeys) && a.grammarKeys[0]) || (Array.isArray(a.examItemsSnapshot) && a.examItemsSnapshot[0] && a.examItemsSnapshot[0].wordId) || '';
   const it = getGrammarItem(k);
   return it ? it.unit.id : GRAMMAR_GROUPS[0].units[0];

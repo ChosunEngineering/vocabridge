@@ -12,6 +12,9 @@
    - `supabase/migrations/008_v11_tutor_roster.sql` (v11: 선생님 학생 관리 RPC + 연결 위조 방지 트리거)
    - `supabase/migrations/009_v114_free_service_self_onboarding_legal.sql` (v11.4: 무료 서비스 전환 — 학생 수 쿼터 트리거 해제, `become_tutor` 셀프 온보딩 RPC, `user_consents`/`record_consent`)
    - `supabase/migrations/010_v116_tutor_email_allowlist.sql` (v11.6: 통합 로그인 — `approved_tutor_emails` 화이트리스트 테이블(RLS·비공개), `resolve_login_role()` 로그인 역할 확정 RPC, `become_tutor()` 화이트리스트 잠금)
+   - `supabase/migrations/011_v117_fix_service_role_guc_check.sql`
+   - `supabase/migrations/012_v1185_fix_invite_functions_search_path.sql` (초대 코드 재발급·연결 해제 함수 수정)
+   - `supabase/migrations/013_v1186_exam_answer_keys.sql` (시험 정답 보호. **`submit-exam` 과 앱을 먼저 배포한 뒤** 적용: `docs/exam-answer-protection.md`)
    - v11.6 선생님 승인: 운영자가 SQL 편집기에서 직접 추가합니다. 예) `insert into public.approved_tutor_emails(email, note) values ('teacher@example.com', '홍길동 선생님');` (초기 목록은 비워 둡니다.)
 3. **보안 검증**: `tests/security/rls_verification.sql` 실행 (0 errors 확인).
 4. **Edge Functions 배포**:

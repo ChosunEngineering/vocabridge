@@ -1,5 +1,7 @@
 // VocaBridge V2 — Hardened Server-Verified Exam Grading Edge Function (P0-B + Gate-1 Atomic Tx)
 // v8: 토익 Part 5 문법 문항(qType 'grammar') 채점 + 학습 리포트(progress_report) 저장
+// 2026-12-26: 정답은 exam_answer_keys 에서 서버 권한으로 읽는다. 학생 기기는 가려진 문항 번호(q1, q2 …)로 답을 보낸다.
+//          마이그레이션 013 을 적용하기 전에도, 되돌린 뒤에도 그대로 동작한다. (docs/exam-answer-protection.md)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
 const corsHeaders = {
@@ -93,6 +95,11 @@ function validateServerItems(raw: unknown): ServerExamItem[] | null {
   return out;
 }
 
+// 학생이 보낸 답 한 개를 찾는다. 가려진 번호(q1)와 예전 화면이 쓰는 원래 번호(item-1-w12)를 모두 받는다.
+function findSubmitted<T>(submitted: Map<string, T>, itemId: string, index: number): T | undefined {
+  return submitted.get(itemId) ?? submitted.get(`q${index + 1}`);
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405, headers: corsHeaders });
@@ -139,8 +146,24 @@ Deno.serve(async (req: Request) => {
     return Response.json({ error: 'Assignment is no longer open for submission' }, { status: 409, headers: corsHeaders });
   }
 
-  // Strictly require valid server-stored exam_items_snapshot (zero guesswork fallback!)
-  const serverItems = validateServerItems(assignment.exam_items_snapshot);
+  // Strictly require valid server-stored exam items (zero guesswork fallback!)
+  // 013 적용 전이거나 되돌린 뒤에는 assignments 에 정답이 든 문항이 그대로 있다.
+  // 가려져 있으면 정답 표에서 서버 권한으로 원래 문항을 읽는다.
+  const adminClient = createClient(supabaseUrl, serviceKey);
+  let serverItems = validateServerItems(assignment.exam_items_snapshot);
+  if (!serverItems) {
+    const { data: keyRow, error: keyErr } = await adminClient
+      .from('exam_answer_keys')
+      .select('items')
+      .eq('assignment_id', assignment.id)
+      .maybeSingle();
+    if (keyErr) {
+      // 앱이 답안을 보관했다가 다시 보내도록 5xx 로 답한다.
+      console.error('exam_answer_keys read failed:', keyErr.message);
+      return Response.json({ error: 'Unable to read answer key' }, { status: 503, headers: corsHeaders });
+    }
+    serverItems = validateServerItems(keyRow?.items);
+  }
   if (!serverItems) {
     return Response.json({ error: 'Assignment snapshot is missing or invalid' }, { status: 422, headers: corsHeaders });
   }
@@ -164,8 +187,8 @@ Deno.serve(async (req: Request) => {
   let correctCount = 0;
   const wrongWordIds: string[] = [];
   const verifiedDetails = [];
-  for (const item of serverItems) {
-    const sub = submittedMap.get(item.itemId);
+  for (const [index, item] of serverItems.entries()) {
+    const sub = findSubmitted(submittedMap, item.itemId, index);
     if (!sub) {
       return Response.json({ error: `Missing answer for item ${item.itemId}` }, { status: 400, headers: corsHeaders });
     }
@@ -202,7 +225,6 @@ Deno.serve(async (req: Request) => {
   // Server-generated deterministic idempotency key (never trusts client key)
   const serverIdempKey = `res:${assignment.id}:${userId}`;
 
-  const adminClient = createClient(supabaseUrl, serviceKey);
   const { data: txData, error: txErr } = await adminClient.rpc('submit_exam_result_tx', {
     p_assignment_id: assignment.id,
     p_student_id: assignment.student_id,

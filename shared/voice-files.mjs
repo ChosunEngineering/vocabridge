@@ -22,8 +22,9 @@ function vbVoiceList() {
 }
 
 /** 재생할 주소(blob). 기기에 저장된 것이 있으면 그것을, 없으면 받아서 저장한다. 녹음이 없으면 null */
-async function vbVoiceUrl(text) {
-  const name = vbVoiceName(text);
+function vbVoiceUrl(text) { return vbVoiceUrlByName(vbVoiceName(text)); }
+
+async function vbVoiceUrlByName(name) {
   const kept = vbVoice.urls.get(name);
   if (kept) { vbVoice.urls.delete(name); vbVoice.urls.set(name, kept); return kept; }
   if (!vbVoice.names) await vbVoiceList();
