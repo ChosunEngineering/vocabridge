@@ -171,6 +171,9 @@ export function vbNetBuild(words, net) {
 
 const vbCorePhrase = (t) => vbNetKey(t).replace(/\([^)]*\)|\+.*$/g, '').replace(/\b(be|a|an|the|to do|something|someone|one's)\b|~/g, ' ').replace(/\b[ab]\b|\bn\b/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 
+/** 단수·복수와 '~ -ing' 자리만 다른 표현을 같은 것으로 본다: customs regulation(s), object to (-ing) */
+const vbLoosePhrase = (t) => vbCorePhrase(t).split(' ').filter((x) => x !== 'ing').map((x) => (x.length > 4 ? x.replace(/([^s])s$/, '$1') : x)).join(' ');
+
 /** 비슷한 말 'conform to' 또는 'compliance (n. 준수)' → { word, meaning } */
 function vbNetSynonym(ix, text) {
   const m = String(text).match(/^([^(]+?)\s*(?:\((.*)\))?$/);
@@ -184,10 +187,18 @@ function vbNetSynonym(ix, text) {
 export function vbNetOf(ix, word) {
   const key = vbNetKey(word.word);
   const members = ix.famOf.has(key) ? ix.net.families[ix.famOf.get(key)] : [key];
-  const family = members.filter((t) => t !== key && ix.byKey.has(t)).map((t) => ix.byKey.get(t)[0]);
+  const confuse = ix.confuse.get(key) || [];
+  // 한 단어는 한 칸에만: '구별할 단어'에 나오는 말은 파생어 칸에서 뺀다 (예: historic ↔ historical)
+  const apart = new Set(confuse.map((x) => vbNetKey(x.word)));
+  const family = members.filter((t) => t !== key && !apart.has(t) && ix.byKey.has(t)).map((t) => ix.byKey.get(t)[0]);
   const preps = [];
   [key, ...members.filter((t) => t !== key)].forEach((t) => (ix.net.preps[t] || []).forEach(([form, mean]) => preps.push({ head: t, form, prep: vbNetPrepOf(form), text: vbNetPhrase(t, form), mean })));
-  const shown = new Set([vbCorePhrase(word.word), ...preps.map((p) => vbCorePhrase(p.text))]);
+  const shown = new Set([word.word, ...preps.map((p) => p.text)].map(vbLoosePhrase));
+  const bare = (t) => vbLoosePhrase(t).replace(/ to$/, '');
+  const toMean = new Map(preps.map((p) => [bare(p.text), p.mean]));
+  // 'strive to do'와 'strive to'처럼 뜻까지 같은 짝은 한 번만
+  const own = new Set(family.map((w) => vbNetKey(w.word)));
+  const repeated = (text, meaning) => own.has(vbNetKey(text)) || shown.has(vbLoosePhrase(text)) || (/ to$/.test(vbNetKey(text)) && toMean.get(bare(text)) === meaning);
   let look = members;
   if (key.includes(' ')) {
     const last = (key.replace(/\(.*?\)|\/.*$/g, '').match(/[a-z][a-z'-]+/g) || []).pop() || '';
@@ -195,20 +206,17 @@ export function vbNetOf(ix, word) {
   }
   const exprs = [];
   look.forEach((t) => (ix.phrases.get(t) || []).forEach((w) => {
-    const core = vbCorePhrase(w.word);
-    if (w.id === word.id || !w.meaning || shown.has(core)) return;
-    shown.add(core);
+    if (w.id === word.id || !w.meaning || repeated(w.word, w.meaning)) return;
+    shown.add(vbLoosePhrase(w.word));
     exprs.push(w);
   }));
   exprs.sort((a, b) => a.word.length - b.word.length);
   const same = ix.byKey.get(key) || [word];
   same.forEach((w) => (w.also || []).slice().reverse().forEach(([text, meaning]) => {
-    const core = vbCorePhrase(text);
-    if (shown.has(core)) return;
-    shown.add(core);
+    if (repeated(text, meaning)) return;
+    shown.add(vbLoosePhrase(text));
     exprs.unshift({ id: '', word: text, meaning });
   }));
-  const confuse = ix.confuse.get(key) || [];
   const used = new Set([key, ...members, ...confuse.map((x) => x.word)]);
   const synonyms = [];
   same.flatMap((w) => w.synonyms || []).forEach((s) => {
@@ -554,6 +562,29 @@ function vbWordNetSection(w) {
   if (!ix) return '';
   if (vbWordStep(ix, w) >= 4) return vbRenderWordNet(ix, w);
   return `<div class="vb-wn"><p>네 단계 학습을 마치면 파생어, 전치사, 관용표현이 열립니다.</p><button type="button" class="vb-wh-text" data-wh="one" data-id="${esc(w.id)}">이 단어 학습하기</button></div>`;
+}
+
+/** 손으로 정리한 단어 가족과 헷갈리는 짝. 단어 창(nav-ui)의 관련 단어가 쓴다. 연결 자료를 아직 못 읽었으면 빈 목록. */
+function vbNetFamilyOf(key) {
+  const ix = vbWordIndex();
+  return ix && ix.famOf.has(key) ? ix.net.families[ix.famOf.get(key)] : [];
+}
+
+function vbNetConfuseOf(w) {
+  const ix = vbWordIndex();
+  return ix ? (ix.confuse.get(vbNetKey(w.word)) || []).map((x) => (ix.byKey.get(vbNetKey(x.word)) || [])[0]).filter(Boolean) : [];
+}
+
+/** 연결망에 이미 나온 단어와 표현. 카드 아래 칸에서 되풀이하지 않으려고 쓴다. */
+function vbNetShown(w) {
+  const ix = vbWordIndex();
+  if (!ix) return null;
+  const n = vbNetOf(ix, w);
+  return {
+    words: new Set([...n.family, ...n.synonyms, ...n.confuse].map((x) => vbWordKey(x.word))),
+    cores: new Set([...n.preps.map((p) => p.text), ...n.exprs.slice(0, 16).map((x) => x.word)].map(vbPhraseCore)),
+    note: n.note
+  };
 }
 
 /** 파생어 정보를 보여도 되는 단어인지 (복습 카드의 파생어 표도 이 규칙을 따른다) */

@@ -134,7 +134,10 @@ function buildLoaderHarness(html) {
   assert.ok(a >= 0, 'loadGrammarWordbookPack marker not found');
   const b = html.indexOf("    if (typeof window !== 'undefined' && typeof fetch === 'function') {", a);
   assert.ok(b > a, 'loader trigger marker not found');
-  const src = html.slice(a, b);
+  // 시험에 실려 온 사본을 걷어 내는 도우미도 함께 (rebuildWordIndexes 바로 앞)
+  const helper = html.slice(html.indexOf('    const vbExamWordIds = new Set();'), html.indexOf('    function rebuildWordIndexes() {'));
+  assert.ok(helper.includes('function vbDropExamCopies('), 'vbDropExamCopies not found');
+  const src = helper + html.slice(a, b);
   const factory = new Function(
     'state', 'wordByIdMap', 'BASE_WORDS', 'BASE_WORD_IDS', 'DIFF_LIST',
     'deriveSyllablesFromIPA', 'deriveCefrLevel', 'rebuildWordIndexes', 'render', 'fetch', 'WORDBOOK_CATEGORY',
