@@ -3,12 +3,14 @@
 .vb-lc-part>p{margin-top:4px;color:var(--wh-quiet)}
 .vb-lc-part>ol{margin-top:8px}
 .vb-lc .vb-wh-units em{width:32px}
-.vb-lc-photo{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;margin-top:4px;border-radius:16px;background:var(--wh-line)}
+.vb-lc-photo{display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:40vh;object-fit:contain;margin-top:4px;border-radius:16px;background:var(--wh-line)}
 .vb-lc .vb-lc-card{display:block;margin-top:12px}
 .vb-lc .vb-wl-ask+.vb-lc-card,.vb-lc .vb-lc-card.first{margin-top:4px}
 .vb-lc-card h3{display:flex;gap:8px;line-height:1.5}
 .vb-lc-card h3 i{flex:none;font-style:normal;color:var(--wh-link);font-variant-numeric:tabular-nums}
 .vb-lc-card .u-opts{margin-top:16px}
+.vb-lc-card .u-opts.two{display:grid;grid-template-columns:1fr 1fr}
+.vb-lc-card .u-opts.two .dk{grid-column:1/-1}
 .vb-lc-card .u-opt>i{font-weight:600;color:var(--wh-ink)}
 .vb-lc-card .u-opt.now,.vb-lc-card .u-opt.now i{color:var(--wh-link)}
 .vb-lc-card .u-opt.now{background:var(--u-tint)}
@@ -30,6 +32,7 @@
 .vb-lc-lines .now b{color:var(--wh-link)}
 .vb-lc-card p{color:var(--wh-quiet)}
 .vb-lc-card .why{margin-top:4px;color:var(--wh-ink)}
+.vb-lc-card .vb-lc-lines+.why{margin-top:12px;padding-top:12px;border-top:1px solid var(--wh-line)}
 .vb-lc-card h3+.ko{margin:4px 0 16px}
 .vb-lc-card h3+.vb-lc-lines{margin-top:12px}
 

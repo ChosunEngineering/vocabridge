@@ -74,7 +74,7 @@ if __name__ == '__main__':
         p = l.split('#')[0].split()
         if p: cmu.setdefault(re.sub(r'\(\d\)$', '', p[0]), []).append(' '.join(p[1:]))
     f = os.path.join(ROOT, 'media/pron/dict-v1.json')
-    d = json.load(open(f)); own = {'ms': 'M IH1 Z', 'mr': 'M IH1 S T ER0'}; miss = []
+    d = json.load(open(f)); own = {'northside': 'N AO1 R TH S AY2 D', 'ms': 'M IH1 Z', 'mr': 'M IH1 S T ER0'}; miss = []
     for w in sorted(words(pack)):
         if w in d: continue
         if w in own: d[w] = own[w]

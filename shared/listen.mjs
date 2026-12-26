@@ -30,7 +30,9 @@ export const vbLcClip = (voice, text) => vbVoiceName(`lc1|${voice}|${vbLcPlain(t
 
 /** 받아쓰기와 따라 말하기에 쓰는 문장: 빈칸이 있는 대본과, 소리로 들려준 정답 */
 export function vbLcLines(it) {
-  const out = (it.lines || []).filter((x) => vbLcGaps(x.t).length).map((x) => ({ ...x }));
+  // 대본에는 말하는 사람이 바뀔 때만 이름을 적으므로, 한 문장만 떼어 보여 줄 때는 앞 이름을 물려받는다
+  let who = '';
+  const out = (it.lines || []).map((x) => { who = x.who || who; return { ...x, who }; }).filter((x) => vbLcGaps(x.t).length);
   if (it.part < 3) { const o = it.asks[0].opts[0]; out.push({ v: it.optVoice, t: o.t, ko: o.ko, who: it.part === 2 ? '답' : '' }); }
   if (it.part === 2) out[0].who = '질문';
   return out;
@@ -390,7 +392,7 @@ function vbLcRenderHome() {
   const doneOf = (s) => s.items.filter((id) => log.done[id]).length;
   const row = (s, n) => {
     const done = doneOf(s);
-    return `<li><button type="button" data-lc="set" data-set="${s.id}"><em>${n + 1}회</em><span><b>${s.items.length}${s.part < 3 ? '문제' : `개 ${unit(s)}`}</b><small>${s.part < 3 ? '' : `${s.items.length * 3}문항`}${done && done < s.items.length ? `${s.part < 3 ? '' : ', '}${done}${s.part < 3 ? '문제' : '개'} 마침` : ''}</small></span><i class="vb-wh-count">${done === s.items.length ? '<strong>완료</strong>' : done ? `<strong>${done}</strong> / ${s.items.length}` : ''}</i></button></li>`;
+    return `<li><button type="button" data-lc="set" data-set="${s.id}"><em>${n + 1}회</em><span><b>${s.part < 3 ? '' : `${unit(s)} `}${s.items.length}${s.part < 3 ? '문제' : '개'}</b><small>${s.part < 3 ? '' : `${s.items.length * 3}문항`}${done && done < s.items.length ? `${s.part < 3 ? '' : ', '}${done}${s.part < 3 ? '문제' : '개'} 마침` : ''}</small></span><i class="vb-wh-count">${done === s.items.length ? '<strong>완료</strong>' : done ? `<strong>${done}</strong> / ${s.items.length}` : ''}</i></button></li>`;
   };
   return `
     <div class="vb-wh vb-lc">
@@ -442,7 +444,7 @@ function vbLcOpts(it, memo, n) {
     const on = memo.pick[n] === k;
     return `<button type="button" class="u-opt ${on ? 'on' : ''} ${k === 'dk' ? 'dk' : ''}" data-lc="pick" data-n="${n}" data-k="${k}" aria-pressed="${on}" ${heard && k !== 'dk' ? `data-lc-mark="o${k}"` : ''}>${label ? `<i>${label}</i>` : ''}<span ${text && k !== 'dk' ? 'lang="en"' : ''}>${text}</span></button>`;
   };
-  return `<div class="u-opts" role="group" aria-label="보기">${memo.order[n].map((o, k) => opt(k, 'ABCD'[k], heard ? '' : esc(a.opts[o].t))).join('')}${opt('dk', '', '모름')}</div>`;
+  return `<div class="u-opts ${it.part === 1 ? 'two' : ''}" role="group" aria-label="보기">${memo.order[n].map((o, k) => opt(k, 'ABCD'[k], heard ? '' : esc(a.opts[o].t))).join('')}${opt('dk', '', '모름')}</div>`;
 }
 
 /** 답을 고른 뒤: 보기마다 글, 해석, 틀린 까닭 */
@@ -471,7 +473,7 @@ function vbLcStep0(it, memo, run) {
   }
   const good = it.asks.filter((a, n) => memo.pick[n] !== 'dk' && memo.order[n][memo.pick[n]] === 0).length;
   const head = it.part < 3 ? (good ? '맞게 들었습니다.' : '정답과 견주어 다시 들어 보세요.') : good === it.asks.length ? '세 문항 모두 맞게 들었습니다.' : '정답과 견주어 다시 들어 보세요.';
-  const script = (it.lines || []).length ? `<section class="vb-wl-body small vb-lc-card">${it.part > 2 ? '<h3>대본</h3>' : ''}<ul class="vb-lc-lines">${it.lines.map((l, i) => vbLcRow(`l${i}`, l)).join('')}</ul></section>` : '';
+  const script = (it.lines || []).length ? `<section class="vb-wl-body small vb-lc-card">${it.part > 2 ? `<h3>${esc(it.title)}</h3>` : ''}<ul class="vb-lc-lines">${it.lines.map((l, i) => vbLcRow(`l${i}`, l)).join('')}</ul></section>` : '';
   const answers = it.asks.map((a, n) => `<section class="vb-wl-body small vb-lc-card">${a.q ? `<h3 lang="en"><i>${n + 1}</i>${esc(a.q)}</h3><p class="ko">${esc(a.ko)}</p>` : ''}${vbLcAnswers(it, memo, n)}${a.why ? `<p class="why">${esc(a.why)}</p>` : ''}</section>`).join('');
   return [head, `${vbLcPhoto(it)}${it.part > 2 ? answers + script : script + answers}
       <section class="vb-lc-tip"><h3>듣기 요령</h3><p>${esc(it.tip)}</p></section>${vbLcWordsRow(it)}${it.credit ? `<p class="vb-lc-credit">사진: ${esc(it.credit)}</p>` : ''}`,
@@ -533,14 +535,14 @@ function vbLcRenderDone() {
   const run = vbLc.run;
   const next = vbLcNext(vbLc.pack, vbLcLog().done);
   const missed = run.missed.map(vbLcItem);
-  const unit = missed.concat(vbLcItem(run.items[0]))[0].part;
+  const count = (n) => { const u = VB_LC_PARTS[missed.concat(vbLcItem(run.items[0]))[0].part - 1][3]; return u === '문제' ? `${n}문제` : `${u} ${n}개`; };
   const rows = missed.flatMap((it) => vbLcLines(it).map((l, i) => vbLcRow(`m:${it.id}:${i}`, l)));
   return `
     <div class="vb-wh vb-wc vb-lc">
       ${vbLcHead(run)}
       ${vbLcTools([['top', '처음부터', 'rotate-ccw']])}
-      <div class="vb-wh-hero"><h2>${run.items.length}${unit < 3 ? '문제' : '개'} 학습 완료</h2>
-        <p>${missed.length ? `놓친 ${missed.length}${unit < 3 ? '문제' : '개'}만 다시 들으면 됩니다.` : '놓친 문장이 없습니다.'}</p>
+      <div class="vb-wh-hero"><h2>${count(run.items.length)} 학습 완료</h2>
+        <p>${missed.length ? `놓친 ${count(missed.length)}만 다시 들으면 됩니다.` : '놓친 문장이 없습니다.'}</p>
         <div class="vb-wh-acts">${missed.length ? vbLcBtn('missed', '다시 듣기', true) : ''}${next && next.id !== run.set ? vbLcBtn('next', '다음 학습', !missed.length) : ''}</div></div>
       ${rows.length ? `<div class="vb-wh-head"><h3>놓친 문장</h3><span>${rows.length}문장</span></div><section class="vb-wl-body small vb-lc-card first"><ul class="vb-lc-lines">${rows.join('')}</ul></section>` : ''}
       <button type="button" class="vb-wh-text" data-lc="home">듣기 첫 화면으로</button>
