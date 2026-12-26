@@ -373,13 +373,25 @@ function vbPeekStudy(id) {
 
 const VB_PEEK_KIND = { conf: '헷갈리기 쉬운 단어', family: '같은 어원 · 관련 단어' };
 
+/** 단어 창과 단어 카드가 함께 쓰는 관련 단어 묶음. 한 단어는 한 칸에만 한 번 나온다. */
+function vbWordLinks(w, limit = 4) {
+  const pool = state.words || [];
+  const usage = vbSplitUsage(w);
+  const pairs = typeof vbNetConfuseOf === 'function' ? vbNetConfuseOf(w) : []; // 손으로 정리한 헷갈리는 짝이 먼저
+  const taken = pairs.map((x) => vbWordKey(x.word));
+  // 다 보여 주지 못한 파생어가 '헷갈리기 쉬운 단어' 칸에 들어가지 않게 넉넉히 찾아 두고 앞의 것만 보여 준다
+  const kin = typeof findFamilyWords === 'function' ? findFamilyWords(w, 16, taken) : [];
+  const smart = vbFindSmartConfusables(w, pool, limit + kin.length).map((x) => x.wordObj);
+  const confs = vbUniqueWords(pairs.concat(smart), [vbWordKey(w.word), ...kin.map((x) => vbWordKey(x.word))]).slice(0, limit);
+  return { ...usage, family: kin.slice(0, limit), confs };
+}
+
 function vbPeekHtml() {
   const entry = vbNav.peek[vbNav.peek.length - 1];
   const w = vbPeekWord(entry.id);
   if (!w) return '';
   const from = entry.from ? vbPeekWord(entry.from) : null;
-  const family = typeof findFamilyWords === 'function' ? findFamilyWords(w, 4) : [];
-  const confs = typeof findConfusables === 'function' ? findConfusables(w, 4) : [];
+  const { exprs, same, notes, family, confs } = vbWordLinks(w);
   const ex = w.exampleEn
     ? (typeof highlightWordInSentence === 'function' ? highlightWordInSentence(w.exampleEn, w.word) : esc(w.exampleEn))
     : '';
@@ -414,10 +426,12 @@ function vbPeekHtml() {
           <div class="vb-peek-ex">
             <p class="vb-peek-ex-en">${ex}</p>
             ${w.exampleKo ? `<p class="vb-peek-ex-ko">${esc(w.exampleKo)}</p>` : ''}
+            ${(w.moreExamples || []).map(([en, ko]) => `<p class="vb-peek-ex-en mt-2">${typeof highlightWordInSentence === 'function' ? highlightWordInSentence(en, w.word) : esc(en)}</p>${ko ? `<p class="vb-peek-ex-ko">${esc(ko)}</p>` : ''}`).join('')}
           </div>` : ''}
-        ${(w.prepositions && w.prepositions.length) ? `
-          <section><h3>함께 쓰는 표현</h3><div class="vb-peek-tags">${w.prepositions.slice(0, 4).map((p) => `<span>${esc(p)}</span>`).join('')}</div></section>` : ''}
-        ${w.grammar ? `<section><h3>출제 포인트</h3><p class="vb-peek-text">${esc(w.grammar)}</p></section>` : ''}
+        ${exprs.length ? `
+          <section><h3>함께 쓰는 표현</h3><div class="vb-peek-tags">${exprs.slice(0, 4).map((p) => `<span>${esc(p)}</span>`).join('')}</div></section>` : ''}
+        ${same.length ? `<section><h3>비슷한 말</h3><div class="vb-peek-tags">${same.map((p) => `<span>${esc(p)}</span>`).join('')}</div></section>` : ''}
+        ${w.grammar || notes.length ? `<section><h3>출제 포인트</h3><p class="vb-peek-text">${[w.grammar, ...notes].filter(Boolean).map(esc).join('<br>')}</p></section>` : ''}
         ${confs.length ? `<section><h3>헷갈리기 쉬운 단어</h3><div class="vb-peek-chips">${confs.map((x) => chip(x, 'conf')).join('')}</div></section>` : ''}
         ${family.length ? `<section><h3>관련 단어</h3><div class="vb-peek-chips">${family.map((x) => chip(x, 'family')).join('')}</div></section>` : ''}
       </div>
@@ -767,6 +781,17 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
   const ety = vbAnalyzeEtymology(w.word);
   const confHits = vbFindSmartConfusables(w, pool, 4);
   const coach = vbBuildToeicStudyNarrative(w, famGroup, fsrsCard, Date.now());
+  // 위쪽 연결망(파생어·전치사·관용표현·비슷한 말)이 열려 있으면 아래 칸에서는 거기 없는 것만 보여 준다
+  const unlocked = state.role === 'tutor' || typeof vbWordUnlocked !== 'function' || vbWordUnlocked(w);
+  const shown = unlocked && typeof vbNetShown === 'function' ? vbNetShown(w) : null;
+  const usage = vbSplitUsage(w);
+  const exprs = usage.exprs.filter((p) => !shown || !shown.cores.has(vbPhraseCore(p)));
+  const famKeys = new Set(famGroup.all.map((x) => vbWordKey(x.word)));
+  const alike = [...(w.synonyms || []), ...usage.same].map((s) => {
+    const m = String(s).match(/^(.+?)\s+(?:n|v|adj|adv)\.\s*(.*)$/); // 'dedication n. 헌신' 은 비슷한 말이 아니라 파생어
+    return m ? { label: '파생어', word: m[1], text: `${m[1]} ${m[2]}`.trim() } : { label: /^반의어/.test(s) ? '' : '비슷한 말', word: String(s).replace(/\s*\(.*$/, ''), text: s };
+  }).filter((x) => !(shown && (shown.words.has(vbWordKey(x.word)) || x.label === '비슷한 말')) && !(x.label === '파생어' && (!unlocked || famKeys.has(vbWordKey(x.word)))));
+  const confShown = confHits.filter((x) => !shown || !shown.words.has(vbWordKey(x.wordObj.word)));
 
   const seedRand = typeof grammarSeedRandom === 'function' ? grammarSeedRandom(`study:${w.id}`) : Math.random;
   const miniCloze = vbBuildClozeItem(w, pool, { confusables: confHits.map((x) => x.wordObj), random: seedRand });
@@ -787,7 +812,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
         <div class="vb-pos-coach">
           <b class="hd">${esc(coach.posTitle)}</b>
           <p>${esc(coach.slotTip)}</p>
-          ${w.grammar ? `<p>${esc(w.grammar)}</p>` : ''}
+          ${(shown && shown.note === w.grammar ? [] : [w.grammar]).concat(usage.notes).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}
           ${coach.uncountableTip ? `<div class="vb-pos-warn">${esc(coach.uncountableTip)}</div>` : ''}
           ${coach.chunk ? `<div class="vb-chunk-box"><span>함께 외울 표현</span><strong>${esc(coach.chunk)}</strong></div>` : ''}
           ${grammarUnit ? `<button type="button" data-jump-grammar="${grammarUnit.id}" class="vb-study-link mt-1"><span>${grammarUnit.code} ${esc(grammarUnit.title)} 문법 단원 바로가기</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>` : ''}
@@ -795,11 +820,11 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
         ${coach.memoryNote ? `<p class="vb-mem-note ${coach.isWeakCard ? 'weak' : ''} mt-2">${esc(coach.memoryNote)}</p>` : ''}
       </section>
 
-      ${(w.prepositions && w.prepositions.length > 0) ? `
+      ${exprs.length > 0 ? `
       <section>
         <h3>함께 쓰는 표현</h3>
         <div class="flex flex-wrap gap-1.5">
-          ${w.prepositions.map((p) => `<span class="vb-study-chip">${esc(p)}</span>`).join('')}
+          ${exprs.map((p) => `<span class="vb-study-chip">${esc(p)}</span>`).join('')}
         </div>
       </section>` : ''}
 
@@ -811,7 +836,7 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
           </div>
           ${ety.summary ? `<p class="vb-study-body mt-1.5">${esc(ety.summary)}</p>` : ''}
         ` : ''}
-        ${posBuckets.length > 0 && (state.role === 'tutor' || typeof vbWordUnlocked !== 'function' || vbWordUnlocked(w)) ? `
+        ${posBuckets.length > 0 && unlocked && !shown ? `
           <div class="vb-fam-table">
             ${posBuckets.map(([posName, list]) => `
               <div class="vb-fam-cell">
@@ -823,18 +848,18 @@ function vbRenderStudyEnhancedDetails(w, revealed, grammarUnit, note) {
             `).join('')}
           </div>
         ` : ''}
-        ${(w.synonyms && w.synonyms.length > 0) ? `
+        ${alike.length > 0 ? `
           <div class="flex flex-wrap gap-1.5 mt-2">
-            ${w.synonyms.slice(0, 4).map((s) => `<span class="vb-study-chip vb-study-chip-quiet">비슷한 말 ${esc(s)}</span>`).join('')}
+            ${alike.slice(0, 4).map((x) => `<span class="vb-study-chip vb-study-chip-quiet">${esc(`${x.label} ${x.text}`.trim())}</span>`).join('')}
           </div>
         ` : ''}
       </section>
 
       <section>
         <h3>헷갈리기 쉬운 단어</h3>
-        ${confHits.length > 0 ? `
+        ${confShown.length > 0 ? `
           <div class="vb-study-conf">
-            ${confHits.map(({ wordObj: cw, reason }) => `<button type="button" data-peek-word="${cw.id}" data-peek-from="${w.id}" data-peek-kind="conf"><strong>${esc(cw.word)}<i class="vb-conf-tag">${esc(reason)}</i></strong><span>${esc(cw.meaning)}</span></button>`).join('')}
+            ${confShown.map(({ wordObj: cw, reason }) => `<button type="button" data-peek-word="${cw.id}" data-peek-from="${w.id}" data-peek-kind="conf"><strong>${esc(cw.word)}<i class="vb-conf-tag">${esc(reason)}</i></strong><span>${esc(cw.meaning)}</span></button>`).join('')}
           </div>
         ` : '<p class="vb-study-body vb-study-muted">비슷하게 생긴 단어가 없습니다.</p>'}
       </section>
