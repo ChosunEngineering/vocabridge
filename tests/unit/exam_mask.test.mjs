@@ -111,8 +111,8 @@ test('submit-exam: 013 적용 뒤 새 화면과 옛 화면의 답을 모두 채�
 });
 
 test('submit-exam: 013 적용 전과 되돌린 뒤에도 채점한다', async () => {
-  for (const code of ['PGRST205', '42P01']) assert.equal((await submitExam({ snapshot: ITEMS, keyError: { code, message: '' } })(ORIGINAL)).saved.p_correct_count, 3);
-  assert.equal((await submitExam({ snapshot: ITEMS, key: null })(ORIGINAL)).saved.p_correct_count, 3);
+  // 정답이 든 문항이 그대로 있으면 정답 표는 읽지 않는다. 표가 없거나 읽기가 실패해도 채점된다.
+  for (const setup of [{ keyError: { code: 'PGRST205', message: '' } }, { key: null }]) assert.equal((await submitExam({ snapshot: ITEMS, ...setup })(ORIGINAL)).saved.p_correct_count, 3);
 });
 
 test('submit-exam: 정답을 잠시 못 읽으면 다시 보낼 수 있게 5xx, 빠진 답은 400, 낸 시험은 409', async () => {

@@ -146,21 +146,24 @@ Deno.serve(async (req: Request) => {
     return Response.json({ error: 'Assignment is no longer open for submission' }, { status: 409, headers: corsHeaders });
   }
 
-  // 정답이 든 원래 문항. 013 적용 전이거나 보관된 것이 없으면 assignments 에 남아 있는 문항을 쓴다.
-  const adminClient = createClient(supabaseUrl, serviceKey);
-  const { data: keyRow, error: keyErr } = await adminClient
-    .from('exam_answer_keys')
-    .select('items')
-    .eq('assignment_id', assignment.id)
-    .maybeSingle();
-  if (keyErr && !['42P01', 'PGRST205'].includes(keyErr.code)) {
-    // 표가 아직 없는 경우가 아니면 일시적인 오류다. 앱이 다시 보내도록 5xx 로 답한다.
-    console.error('exam_answer_keys read failed:', keyErr.message);
-    return Response.json({ error: 'Unable to read answer key' }, { status: 503, headers: corsHeaders });
-  }
-
   // Strictly require valid server-stored exam items (zero guesswork fallback!)
-  const serverItems = validateServerItems(keyRow?.items ?? assignment.exam_items_snapshot);
+  // 013 적용 전이거나 되돌린 뒤에는 assignments 에 정답이 든 문항이 그대로 있다.
+  // 가려져 있으면 정답 표에서 서버 권한으로 원래 문항을 읽는다.
+  const adminClient = createClient(supabaseUrl, serviceKey);
+  let serverItems = validateServerItems(assignment.exam_items_snapshot);
+  if (!serverItems) {
+    const { data: keyRow, error: keyErr } = await adminClient
+      .from('exam_answer_keys')
+      .select('items')
+      .eq('assignment_id', assignment.id)
+      .maybeSingle();
+    if (keyErr) {
+      // 앱이 답안을 보관했다가 다시 보내도록 5xx 로 답한다.
+      console.error('exam_answer_keys read failed:', keyErr.message);
+      return Response.json({ error: 'Unable to read answer key' }, { status: 503, headers: corsHeaders });
+    }
+    serverItems = validateServerItems(keyRow?.items);
+  }
   if (!serverItems) {
     return Response.json({ error: 'Assignment snapshot is missing or invalid' }, { status: 422, headers: corsHeaders });
   }
