@@ -90,6 +90,7 @@ function vbNavScrollSig(s) {
     return `grammar:${s.grammarView || ''}:${s.grammarView === 'home' ? '' : s.activeGrammarId || ''}`;
   }
   if (tab === 'study' && s.role !== 'tutor' && typeof vbWordSig === 'function') return `study:${vbWordSig()}`;
+  if (tab === 'listen' && typeof vbLcSig === 'function') return `listen:${vbLcSig()}`;
   return tab || '';
 }
 
@@ -155,6 +156,7 @@ function vbNavOnTabTap(e) {
   const again = btn.getAttribute('data-nav-tab') === cur;
   vbNav.tabTap = true;
   if (btn.getAttribute('data-nav-tab') === 'study' && state.role !== 'tutor' && typeof vbWordOnTab === 'function') vbWordOnTab(again);
+  if (btn.getAttribute('data-nav-tab') === 'listen' && typeof vbLcOnTab === 'function') vbLcOnTab(again);
   setTimeout(() => {
     vbNav.tabTap = false;
     if (again) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -230,6 +232,7 @@ function vbNavCloseTop() {
     return true;
   }
   if (typeof vbWordBack === 'function' && vbWordBack()) return true;
+  if (typeof vbLcBack === 'function' && vbLcBack()) return true;
   return false;
 }
 
@@ -630,6 +633,7 @@ export function vbMenuItems(isTutor, pendingCount) {
   return [
     { id: 'inbox', label: '오늘', icon: 'sun', count: pendingCount || 0, members: ['inbox', 'exam'] },
     { id: 'study', label: '단어', icon: 'layers', members: ['study'] },
+    { id: 'listen', label: '듣기', icon: 'headphones', members: ['listen'] },
     { id: 'grammar', label: '문법', icon: 'book-marked', members: ['grammar'] },
     { id: 'wrong', label: '복습', icon: 'bookmark-check', members: ['wrong'] }
   ];

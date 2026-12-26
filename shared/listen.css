@@ -1,0 +1,61 @@
+/* VocaBridge 학생 듣기 탭. 틀과 버튼은 단어 탭(vb-wh)의 것을 그대로 쓰고, 여기에는 듣기에만 있는 것만 둔다. */
+.vb-lc-part{margin-top:32px}
+.vb-lc-part>p{margin-top:4px;color:var(--wh-quiet)}
+.vb-lc-part>ol{margin-top:8px}
+.vb-lc .vb-wh-units em{width:32px}
+.vb-lc-photo{display:block;width:100%;height:auto;aspect-ratio:3/2;max-height:40vh;object-fit:contain;margin-top:4px;border-radius:16px;background:var(--wh-line)}
+.vb-lc .vb-lc-card{display:block;margin-top:12px}
+.vb-lc .vb-wl-ask+.vb-lc-card,.vb-lc .vb-lc-card.first{margin-top:4px}
+.vb-lc-card h3{display:flex;gap:8px;line-height:1.5}
+.vb-lc-card h3 i{flex:none;font-style:normal;color:var(--wh-link);font-variant-numeric:tabular-nums}
+.vb-lc-card .u-opts{margin-top:16px}
+.vb-lc-card .u-opts.two{display:grid;grid-template-columns:1fr 1fr}
+.vb-lc-card .u-opts.two .dk{grid-column:1/-1}
+.vb-lc-card .u-opt>i{font-weight:600;color:var(--wh-ink)}
+.vb-lc-card .u-opt.now,.vb-lc-card .u-opt.now i{color:var(--wh-link)}
+.vb-lc-card .u-opt.now{background:var(--u-tint)}
+.vb-lc-card .u-opt.now::after{content:"듣는 중";margin-left:auto;font-size:13px}
+.vb-lc-note{margin-top:4px}
+#vb-lc-now{min-height:24px;color:var(--wh-quiet)}
+
+/* 글로 보여 주는 문장: 왼쪽 듣기 단추, 오른쪽 영어와 해석 */
+.vb-lc-lines>li{display:flex;gap:8px;padding:12px 0;border-bottom:1px solid var(--wh-line)}
+.vb-lc-lines>li:first-child{padding-top:0}
+.vb-lc-lines>li:last-child{padding-bottom:0;border-bottom:0}
+.vb-lc-lines button{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-8px 0 0 -12px;border-radius:12px;color:var(--wh-link)}
+.vb-lc-lines .abc{flex:none;width:24px;font-style:normal;font-weight:600;line-height:1.5;color:var(--wh-quiet)}
+.vb-lc-lines li>div{flex:1;min-width:0}
+.vb-lc-lines b{display:block;font-size:17px;font-weight:400;line-height:1.5;color:var(--wh-ink)}
+.vb-lc-lines .right b{font-weight:600}
+.vb-lc-lines small{display:inline-block;margin-right:8px;font-size:13px;color:var(--wh-quiet)}
+.vb-lc-lines em{font-style:normal;font-size:13px;font-weight:600}
+.vb-lc-lines .now b{color:var(--wh-link)}
+.vb-lc-card p{color:var(--wh-quiet)}
+.vb-lc-card .why{margin-top:4px;color:var(--wh-ink)}
+.vb-lc-card .vb-lc-lines+.why{margin-top:12px;padding-top:12px;border-top:1px solid var(--wh-line)}
+.vb-lc-card h3+.ko{margin:4px 0 16px}
+.vb-lc-card h3+.vb-lc-lines{margin-top:12px}
+
+.vb-lc-tip,.vb-lc-words{margin-top:24px;padding:0 4px}
+.vb-lc-tip p{margin-top:4px}
+.vb-lc-credit{margin-top:24px;padding:0 4px;font-size:13px;color:var(--wh-quiet)}
+
+/* 받아쓰기 · 따라 말하기 */
+.vb-lc-dict>li+li{margin-top:24px;padding-top:24px;border-top:1px solid var(--wh-line)}
+.vb-lc-card small{font-size:13px;color:var(--wh-quiet)}
+.vb-lc .line{margin-top:4px;font-size:22px;line-height:1.5;color:var(--wh-ink)}
+.vb-lc-dict .line{line-height:48px}
+.vb-lc .line .gap{white-space:nowrap}
+.vb-wh.vb-lc .gap input{width:auto;max-width:100%;min-height:44px;height:44px;margin:0 2px;padding:0 8px;border-width:0 0 2px;border-color:var(--wh-quiet);border-radius:8px 8px 0 0;background:var(--u-fill);font-size:17px;text-align:center}
+.vb-wh.vb-lc .gap input:focus{border-color:var(--wh-act);background:var(--u-tint)}
+.vb-lc .gap b{font-weight:600;color:var(--wh-ok)}
+.vb-lc .gap.miss b{color:var(--wh-no);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.vb-lc .gap.typo b{text-decoration:underline dotted;text-underline-offset:4px}
+.vb-lc .gap s{margin-left:4px;font-size:15px;color:var(--wh-quiet)}
+.vb-lc .say-line span.ok{color:var(--wh-ok)}
+.vb-lc .ko{margin-top:4px}
+.vb-lc .say{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vb-lc .say button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;color:var(--wh-ink);background:var(--u-fill)}
+.vb-lc .say button.now{color:var(--wh-link);background:var(--u-tint)}
+.vb-lc .vb-wl-dock button{gap:8px}
+html.dark .vb-wh.vb-lc .gap input{background:var(--u-fill)!important}

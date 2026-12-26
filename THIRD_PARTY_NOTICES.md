@@ -131,6 +131,23 @@ Apache License 2.0 전문은 `media/pron/LICENSE-Apache-2.0.txt`에 있습니다
 | Kokoro-82M (`hexgrad/Kokoro-82M`), 목소리 af_heart | Apache-2.0 | 이 모델로 만든 음성 파일을 `media/audio/v1/`에 배포. 모델은 배포하지 않음 |
 | speechocean762 | CC BY 4.0 | 채점 정확도 검증에만 사용. 배포하지 않음 |
 
+## 듣기 탭
+- **listening-trainer** (https://github.com/lmfresneda/listening-trainer), MIT License, Copyright (c) 2026 Luis Miguel. `lib.js`의 낱말 다듬기, 줄임말 풀기, 글자 차이 계산을 고쳐 `shared/listen.mjs`의 받아쓰기 채점(`vbLcNorm`, `vbLcWords`, `vbLcGap`, `vbLcGrade`)에 썼습니다. MIT License 전문은 이 문서 맨 위 ts-fsrs 항목과 같습니다.
+- **Kokoro-82M** (Apache-2.0), 목소리 af_heart, am_michael, bf_emma, bm_george. 이 모델로 만든 음성 파일을 `media/audio/v1/`에 배포합니다. 모델은 배포하지 않습니다.
+- 음성 제작과 검사에만 쓰고 배포하지 않는 도구: kokoro-onnx(MIT), sherpa-onnx(Apache-2.0), Whisper small.en(MIT).
+- **Part 1 사진** (`media/lc/`): 위키미디어 공용의 자유 이용 사진입니다. 2026-12-26에 각 파일 페이지에서 라이선스를 읽어 확인했고, 크기를 줄이고 가장자리만 잘랐습니다.
+
+| 파일 | 원본 | 찍은 이 | 라이선스 |
+|---|---|---|---|
+| `p1-01.jpg` | [Large meeting room (Unsplash)](https://commons.wikimedia.org/wiki/File:Large_meeting_room_%28Unsplash%29.jpg) | Breather | CC0 1.0 |
+| `p1-02.jpg` | [Discussing business strategy (Unsplash)](https://commons.wikimedia.org/wiki/File:Discussing_business_strategy_%28Unsplash%29.jpg) | rawpixel.com | CC0 1.0 |
+| `p1-03.jpg` | [Backpacker waiting for the train (Unsplash)](https://commons.wikimedia.org/wiki/File:Backpacker_waiting_for_the_train_%28Unsplash%29.jpg) | Clem Onojeghuo | CC0 1.0 |
+| `p1-04.jpg` | [FEMA - 37931 - Meals Ready to Eat being moved by fork lift in a Texas warehouse](https://commons.wikimedia.org/wiki/File:FEMA_-_37931_-_Meals_Ready_to_Eat_being_moved_by_fork_lift_in_a_Texas_warehouse.jpg) | Patsy Lynch / FEMA | 공공 영역(미국 연방정부 저작물) |
+| `p1-05.jpg` | [Barista pouring coffee (Unsplash)](https://commons.wikimedia.org/wiki/File:Barista_pouring_coffee_%28Unsplash%29.jpg) | James Sutton | CC0 1.0 |
+| `p1-06.jpg` | [Array of Bikes (Unsplash)](https://commons.wikimedia.org/wiki/File:Array_of_Bikes_%28Unsplash%29.jpg) | Natthakit Khamso | CC0 1.0 |
+
+- 문항, 해석, 해설은 VocaBridge용으로 새로 썼습니다. 토익 기출이나 시판 교재의 문장, 사진, 음성을 옮기지 않았습니다.
+
 ## 빌드 도구 · 외부 라이브러리
 | 이름 | 라이선스 | 쓰는 방식 |
 |---|---|---|

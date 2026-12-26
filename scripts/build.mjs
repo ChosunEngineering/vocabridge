@@ -81,6 +81,7 @@ const copyList = [
   ...APP_FILES.map((f) => `tutor/${f}`),
   ...APP_FILES.map((f) => `student/${f}`),
   'student/data/word-net.json',
+  'student/data/lc-pack.json',
   'vercel.json',
   'netlify.toml'
 ];

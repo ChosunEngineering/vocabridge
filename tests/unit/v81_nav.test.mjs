@@ -33,7 +33,7 @@ test('viewport profile detects phone-xs/sm/lg, landscape phone, tablet, laptop, 
 });
 
 test('메뉴: 학생 4개, 선생님 5개이고 화면 크기에 따라 달라지지 않는다', () => {
-  assert.deepEqual(vbMenuItems(false, 2).map((t) => t.label), ['오늘', '단어', '문법', '복습']);
+  assert.deepEqual(vbMenuItems(false, 2).map((t) => t.label), ['오늘', '단어', '듣기', '문법', '복습']);
   assert.deepEqual(vbMenuItems(true, 2).map((t) => t.label), ['단어장', '결과', '학생', '수업', '문법']);
   assert.equal(vbMenuItems.length, 2);
   assert.equal(vbMenuItems(false, 2)[0].count, 2);
@@ -41,7 +41,7 @@ test('메뉴: 학생 4개, 선생님 5개이고 화면 크기에 따라 달라�
 });
 
 test('메뉴: 모든 화면이 메뉴 하나에 속하고 제목은 메뉴 이름과 같다', () => {
-  for (const tab of ['inbox', 'exam', 'study', 'grammar', 'wrong']) assert.equal(vbMenuItems(false, 0).filter((t) => t.members.includes(tab)).length, 1, tab);
+  for (const tab of ['inbox', 'exam', 'study', 'listen', 'grammar', 'wrong']) assert.equal(vbMenuItems(false, 0).filter((t) => t.members.includes(tab)).length, 1, tab);
   assert.equal(vbMenuTitle(false, 'wrong'), '복습');
   assert.equal(vbMenuTitle(false, 'exam'), '시험');
   assert.equal(vbMenuTitle(true, 'requests'), '결과');
