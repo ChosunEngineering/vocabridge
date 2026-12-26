@@ -27,6 +27,9 @@ export const VB_ACCOUNT_STATE_DEFAULTS = {
   wordNotes: () => ({}),
   wordSteps: () => ({}),
   wordHard: () => ({}),
+  listenDone: () => ({}),
+  listenMiss: () => ({}),
+  listenAt: () => ({}),
   grammarDrillAnswers: () => ({}),
   grammarStats: () => null,
   grammarSrs: () => ({ cards: {}, wrong: [] }),
@@ -126,7 +129,7 @@ export function vbRoleHasAccountData(obj) {
   if (!obj || typeof obj !== 'object') return false;
   const arrKeys = ['students', 'assignments', 'results', 'awaitingGrades', 'selectedWordIds', 'masteredIds', 'starredIds', 'fuzzyIds', 'customWords', 'deletedWordIds', 'grammarMocks', 'exams'];
   for (const k of arrKeys) if (Array.isArray(obj[k]) && obj[k].length > 0) return true;
-  const mapKeys = ['wordNotes', 'wordSteps', 'wordHard', 'fsrs', 'grammarDrillAnswers', 'editedWords', 'part6Answers'];
+  const mapKeys = ['wordNotes', 'wordSteps', 'wordHard', 'listenDone', 'listenMiss', 'listenAt', 'fsrs', 'grammarDrillAnswers', 'editedWords', 'part6Answers'];
   for (const k of mapKeys) if (obj[k] && typeof obj[k] === 'object' && Object.keys(obj[k]).length > 0) return true;
   if (obj.activeStudentName) return true;
   if (obj.dailyLog || obj.grammarStats) return true;

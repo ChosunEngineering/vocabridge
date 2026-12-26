@@ -276,7 +276,7 @@ function vbLearnListen() {
 
 /** 혼자 배우는 중인지. 이때는 메뉴와 시험 도착 알림을 치워 단어와 나만 남긴다. */
 function vbFocusing() {
-  return state.role !== 'tutor' && state.studentTab === 'study' && ['learn', 'grow', 'use'].includes(vbWord.mode) && Boolean(vbWordIndex());
+  return state.role !== 'tutor' && state.studentTab === 'study' && ['learn', 'grow', 'use'].includes(vbWord.mode) && Boolean(vbWordIndex()) || vbLcFocusing();
 }
 
 // ---------------------------------------------------------------- 화면

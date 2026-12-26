@@ -98,6 +98,7 @@ vocabridge/
 | 오늘의 학습(학생) | `shared/study-plan.mjs`, `shared/today-ui.*` |
 | 선생님 결과 분석 | `shared/report-ui.*` |
 | 단어 미리보기 창·뒤로가기 처리 | `shared/nav-ui.*` |
+| 학생 듣기 탭(LC Part 1~4), 자료와 음성 만드는 법 | `shared/listen.*`, `shared/lc-pack.json`, `scripts/listening/`, `docs/listening.md` |
 | 기기별 반응형 보정 | `shared/responsive-ui.*` |
 | Google 로그인(PKCE) · 약관 동의 게이트 | `shared/social-auth.*`, `shared/legal-*` |
 | P2P 실시간 방 세션 토큰·결과 재채점 | `shared/live-room.mjs` |

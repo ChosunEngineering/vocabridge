@@ -10,13 +10,13 @@ const root = process.cwd();
 export const MODULES = ['vocab-forms', 'korean-text', 'fsrs-engine', 'grammar-engine', 'grammar-ui', 'study-plan', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'login-role', 'responsive-ui', 'live-room', 'voice-files', 'exam-mask', 'pron-ui', 'writing-feedback', 'legal-content', 'legal-ui'];
 export const CSS_MODULES = ['base-ui', 'grammar-ui', 'today-ui', 'report-ui', 'nav-ui', 'social-auth', 'responsive-ui', 'pron-ui', 'legal-ui'];
 // v11.8: shared/ 의 데이터 팩(단일 원본) → tutor/data·student/data 로 복사해 두 앱과 dist 가 같은 파일을 쓰게 한다.
-export const DATA_FILES = ['toeic-122p-pack.json', 'word-net.json'];
+export const DATA_FILES = ['toeic-122p-pack.json', 'word-net.json', 'lc-pack.json'];
 const DATA_TARGETS = ['tutor/data', 'student/data'];
-const DATA_ONLY = { 'word-net.json': ['student/data'] }; // 학생 단어 탭 전용
+const DATA_ONLY = { 'word-net.json': ['student/data'], 'lc-pack.json': ['student/data'] }; // 학생 단어 탭, 듣기 탭 전용
 // v11.6: 앱 두 개 + 통합 로그인 루트(index.html). 루트는 로그인·약관 동의에 필요한 모듈만 받는다.
 const TARGETS = [
   { file: 'tutor/index.html', modules: MODULES, cssModules: CSS_MODULES },
-  { file: 'student/index.html', modules: [...MODULES, 'soft-ui', 'word-home', 'word-learn'], cssModules: [...CSS_MODULES, 'word-home', 'soft-ui'] },
+  { file: 'student/index.html', modules: [...MODULES, 'soft-ui', 'word-home', 'word-learn', 'listen'], cssModules: [...CSS_MODULES, 'word-home', 'listen', 'soft-ui'] },
   { file: 'index.html', modules: ['social-auth', 'login-role', 'legal-content', 'legal-ui'], cssModules: ['social-auth', 'legal-ui', 'soft-ui'] }
 ];
 const check = process.argv.includes('--check');

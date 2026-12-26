@@ -131,6 +131,12 @@ Apache License 2.0 전문은 `media/pron/LICENSE-Apache-2.0.txt`에 있습니다
 | Kokoro-82M (`hexgrad/Kokoro-82M`), 목소리 af_heart | Apache-2.0 | 이 모델로 만든 음성 파일을 `media/audio/v1/`에 배포. 모델은 배포하지 않음 |
 | speechocean762 | CC BY 4.0 | 채점 정확도 검증에만 사용. 배포하지 않음 |
 
+## 듣기 탭
+- **listening-trainer** (https://github.com/lmfresneda/listening-trainer), MIT License, Copyright (c) 2026 Luis Miguel. `lib.js`의 낱말 다듬기, 줄임말 풀기, 글자 차이 계산을 고쳐 `shared/listen.mjs`의 받아쓰기 채점(`vbLcNorm`, `vbLcWords`, `vbLcGap`, `vbLcGrade`)에 썼습니다. MIT License 전문은 이 문서 맨 위 ts-fsrs 항목과 같습니다.
+- **Kokoro-82M** (Apache-2.0), 목소리 af_heart, am_michael, bf_emma, bm_george. 이 모델로 만든 음성 파일을 `media/audio/v1/`에 배포합니다. 모델은 배포하지 않습니다.
+- 음성 제작과 검사에만 쓰고 배포하지 않는 도구: kokoro-onnx(MIT), sherpa-onnx(Apache-2.0), Whisper small.en(MIT).
+- 문항, 해석, 해설은 VocaBridge용으로 새로 썼습니다. 토익 기출이나 시판 교재의 문장, 사진, 음성을 옮기지 않았습니다.
+
 ## 빌드 도구 · 외부 라이브러리
 | 이름 | 라이선스 | 쓰는 방식 |
 |---|---|---|

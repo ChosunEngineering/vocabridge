@@ -9641,6 +9641,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       wordNotes: () => ({}),
       wordSteps: () => ({}),
       wordHard: () => ({}),
+      listenDone: () => ({}),
+      listenMiss: () => ({}),
+      listenAt: () => ({}),
       grammarDrillAnswers: () => ({}),
       grammarStats: () => null,
       grammarSrs: () => ({ cards: {}, wrong: [] }),
@@ -9740,7 +9743,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       if (!obj || typeof obj !== 'object') return false;
       const arrKeys = ['students', 'assignments', 'results', 'awaitingGrades', 'selectedWordIds', 'masteredIds', 'starredIds', 'fuzzyIds', 'customWords', 'deletedWordIds', 'grammarMocks', 'exams'];
       for (const k of arrKeys) if (Array.isArray(obj[k]) && obj[k].length > 0) return true;
-      const mapKeys = ['wordNotes', 'wordSteps', 'wordHard', 'fsrs', 'grammarDrillAnswers', 'editedWords', 'part6Answers'];
+      const mapKeys = ['wordNotes', 'wordSteps', 'wordHard', 'listenDone', 'listenMiss', 'listenAt', 'fsrs', 'grammarDrillAnswers', 'editedWords', 'part6Answers'];
       for (const k of mapKeys) if (obj[k] && typeof obj[k] === 'object' && Object.keys(obj[k]).length > 0) return true;
       if (obj.activeStudentName) return true;
       if (obj.dailyLog || obj.grammarStats) return true;
@@ -27789,6 +27792,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
         return `grammar:${s.grammarView || ''}:${s.grammarView === 'home' ? '' : s.activeGrammarId || ''}`;
       }
       if (tab === 'study' && s.role !== 'tutor' && typeof vbWordSig === 'function') return `study:${vbWordSig()}`;
+      if (tab === 'listen' && typeof vbLcSig === 'function') return `listen:${vbLcSig()}`;
       return tab || '';
     }
 
@@ -27854,6 +27858,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       const again = btn.getAttribute('data-nav-tab') === cur;
       vbNav.tabTap = true;
       if (btn.getAttribute('data-nav-tab') === 'study' && state.role !== 'tutor' && typeof vbWordOnTab === 'function') vbWordOnTab(again);
+      if (btn.getAttribute('data-nav-tab') === 'listen' && typeof vbLcOnTab === 'function') vbLcOnTab(again);
       setTimeout(() => {
         vbNav.tabTap = false;
         if (again) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -27929,6 +27934,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
         return true;
       }
       if (typeof vbWordBack === 'function' && vbWordBack()) return true;
+      if (typeof vbLcBack === 'function' && vbLcBack()) return true;
       return false;
     }
 
@@ -28329,6 +28335,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       return [
         { id: 'inbox', label: '오늘', icon: 'sun', count: pendingCount || 0, members: ['inbox', 'exam'] },
         { id: 'study', label: '단어', icon: 'layers', members: ['study'] },
+        { id: 'listen', label: '듣기', icon: 'headphones', members: ['listen'] },
         { id: 'grammar', label: '문법', icon: 'book-marked', members: ['grammar'] },
         { id: 'wrong', label: '복습', icon: 'bookmark-check', members: ['wrong'] }
       ];
