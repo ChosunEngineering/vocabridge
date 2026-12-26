@@ -1,5 +1,6 @@
 // 학생 단어 탭: 주제별 기본·관용표현·심화, 단어 가족, 전치사, 실전 연습
 import test from 'node:test';
+import './word_data_links.test.mjs'; // 자료에 메모·중복이 섞이지 않는지. 이 파일과 함께 돈다
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
