@@ -334,7 +334,7 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
     assert.ok(gCore.includes('value="core:TOEIC Part 5·6 (문법·어휘)">Part 5·6 (문법·어휘) (2개)</option>'));
     // 전체 옵션 목록에도 새 그룹이 들어가고 기존 옵션이 유지된다
     const allOpts = logic.vbAssignScopeOptionsHtml(1);
-    assert.ok(allOpts.includes('<option value="selection">현재 선택한 단어 (1개)</option>'));
+    assert.ok(allOpts.includes('<option value="selection">직접 고른 단어 (1개)</option>'));
     assert.ok(allOpts.includes('<optgroup label="기본 핵심 TOEIC 어휘">'));
     assert.ok(allOpts.includes('<optgroup label="토익 영단어 122p">'));
     assert.ok(allOpts.includes('value="t122-all">토익 영단어 122p 전체 (4346개)</option>'));
@@ -384,7 +384,7 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
 }
 
 test('v11.8.0: 빌드·공유 동기화·서비스워커·버전·문서가 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.4');
+  assert.equal(pkg.version, '11.8.5');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v118_toeic_master_categories.test.mjs'));
   assert.ok(buildScript.includes("'data/toeic-122p-pack.json'"));
   assert.ok(buildScript.includes('sharedPack') && buildScript.includes('toeic-122p-pack.json mismatch'));
@@ -397,9 +397,9 @@ test('v11.8.0: 빌드·공유 동기화·서비스워커·버전·문서가 일�
   assert.ok(tutorSw.includes("'./data/toeic-122p-pack.json'"));
   assert.ok(studentSw.includes("'./data/toeic-122p-pack.json'"));
   const rootHtml = read('index.html');
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.4</footer>'));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.5</footer>'));
   const readme = read('README.md');
-  assert.ok(readme.startsWith('# VocaBridge v11.8.4'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.5'));
   assert.ok(readme.includes('v118_toeic_master_categories.test.mjs'));
   assert.ok(readme.includes('4,346'));
   const gemini = read('GEMINI.md');

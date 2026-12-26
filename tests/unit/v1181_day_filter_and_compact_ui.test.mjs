@@ -273,8 +273,9 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
   });
 
   test(`${name}: 상단 카테고리 필터가 3단 컴팩트 UI로 정리되고 품사 '기타' 배지를 숨긴다`, () => {
-    // 그룹 탭은 모바일 390px에서 2×2 그리드(잘림 없음), 데스크톱은 flex-wrap
-    assert.ok(html.includes('class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 -mx-1 px-1 py-0.5" id="bank-group-tabs"'));
+    // 그룹 탭은 네 칸을 고르게 나눈 전환 버튼 (모바일에서 잘림 없음)
+    if (name === 'tutor') assert.match(html, /<div[^>]*id="bank-group-tabs"[^>]*vb-seg|<div[^>]*vb-seg[^>]*id="bank-group-tabs"/);
+    else assert.ok(html.includes('id="bank-group-tabs"'));
     assert.equal(html.includes('class="vb-scroll-x items-center gap-1.5 -mx-1 px-1 py-0.5" id="bank-group-tabs"'), false);
     // 122p: 별도 6개 섹션 칩 줄 제거 → 섹션 드롭다운 + 주제/세부 드롭다운 + 관용표현 포함 + 시험 만들기
     assert.ok(html.includes('id="t122-section-select"'));
@@ -313,13 +314,13 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
 }
 
 test('v11.8.1: 빌드·버전·문서·테스트 목록이 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.4');
+  assert.equal(pkg.version, '11.8.5');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v1181_day_filter_and_compact_ui.test.mjs'));
   assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-4';"));
   assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-4';"));
-  assert.ok(read('index.html').includes('<footer>VocaBridge v11.8.4</footer>'));
+  assert.ok(read('index.html').includes('<footer>VocaBridge v11.8.5</footer>'));
   const readme = read('README.md');
-  assert.ok(readme.startsWith('# VocaBridge v11.8.4'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.5'));
   assert.ok(readme.includes('v1181_day_filter_and_compact_ui.test.mjs'));
   assert.ok(readme.includes('v1182_account_isolation.test.mjs'));
   const gemini = read('GEMINI.md');

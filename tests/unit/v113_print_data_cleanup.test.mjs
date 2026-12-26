@@ -164,7 +164,7 @@ test('counts: 문항 수 표기(630)와 단어 수 표기가 실제 값과 맞�
   for (const rel of APPS) {
     const html = read(rel);
     assert.ok(!html.includes('620문항'), `${rel}: 620문항 표기가 남아 있음`);
-    assert.ok(html.includes('630문항'), `${rel}: 630문항 표기 없음`);
+    assert.ok(html.includes('단원 · ${totalItems}문항'), `${rel}: 문항 수는 실제 자료에서 계산해야 함`);
     assert.ok(!html.includes('6,350단어'), `${rel}: 6,350단어 하드코딩이 남아 있음`);
     assert.ok(html.includes('state.words.length.toLocaleString()'), `${rel}: 단어 수는 실제 목록에서 계산해야 함`);
   }

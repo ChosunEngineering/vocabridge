@@ -87,7 +87,7 @@
     .vb-account-card[data-p="kakao"] .vb-account-avatar { background: #FEE500; color: #191919; }
     .vb-account-card[data-p="google"] .vb-account-avatar { background: #e8f0fe; color: #1a56db; }
     .vb-account-name { font-size: 15px; font-weight: 600; color: #17191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .vb-account-sub { font-size: 13px; color: #5F6672; margin-top: 2px; }
+    .vb-account-sub { font-size: 13px; color: var(--u-quiet, #5F6672); margin-top: 2px; }
     .vb-account-logout { margin-left: auto; flex: none; min-height: 36px; padding: 0 16px; border-radius: 12px; border: 1px solid #E4E6EA; background: #fff; font-size: 13px; font-weight: 600; color: #3E434D; cursor: pointer; }
     .vb-account-logout:hover { background: #F0F1F3; color: #17191E; }
     .vb-account-logout:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
@@ -233,14 +233,14 @@
     .vb-consent-error { color: #C23D32; font-size: 13px; font-weight: 600; margin: 8px 0 0; }
     .vb-legal-links {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      padding: 8px 0 0; font-size: 13px; color: #5f6672;
+      padding: 8px 0 0; font-size: 13px; color: var(--u-quiet, #5F6672);
     }
     .vb-legal-links button {
-      border: 0; background: none; padding: 0; color: #5f6672;
+      border: 0; background: none; padding: 0; color: var(--u-quiet, #5F6672);
       font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
     }
     .vb-legal-links button:hover { color: #3258C4; }
-    .vb-legal-links .vb-legal-note { flex-basis: 100%; font-size: 13px; color: #5F6672; }
+    .vb-legal-links .vb-legal-note { flex-basis: 100%; font-size: 13px; color: var(--u-quiet, #5F6672); }
     @media (max-width: 480px) {
       .vb-legal-dialog { max-height: 92vh; border-radius: 12px; }
       .vb-legal-head { padding: 16px 16px 12px; }
@@ -427,7 +427,7 @@
     <div class="vb-root-links">
       <a href="legal/">이용약관 · 개인정보처리방침</a>
     </div>
-    <footer>VocaBridge v11.8.4</footer>
+    <footer>VocaBridge v11.8.5</footer>
   </main>
 
   <script>

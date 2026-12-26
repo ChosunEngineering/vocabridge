@@ -591,57 +591,40 @@ function vbNavExitApp() {
 export function vbDetectViewportProfile(width, height, isCoarse) {
   const w = Number(width) || 1280;
   const h = Number(height) || 800;
-  if (w >= 1280) return { env: 'desktop', tabSlots: 5, compact: false, landscapePhone: false };
-  if (w >= 1024) return { env: 'laptop', tabSlots: 5, compact: false, landscapePhone: false };
+  if (w >= 1280) return { env: 'desktop', compact: false, landscapePhone: false };
+  if (w >= 1024) return { env: 'laptop', compact: false, landscapePhone: false };
   const landscapePhone = Boolean(h <= 500 && w < 1024 && (isCoarse || w > h));
-  if (landscapePhone) return { env: 'phone-land', tabSlots: w >= 600 ? 5 : 4, compact: true, landscapePhone: true };
-  if (w >= 640) return { env: 'tablet', tabSlots: 5, compact: false, landscapePhone: false };
-  if (w >= 430) return { env: 'phone-lg', tabSlots: 5, compact: false, landscapePhone: false };
-  if (w >= 375) return { env: 'phone-sm', tabSlots: 4, compact: false, landscapePhone: false };
-  return { env: 'phone-xs', tabSlots: 3, compact: true, landscapePhone: false };
+  if (landscapePhone) return { env: 'phone-land', compact: true, landscapePhone: true };
+  if (w >= 640) return { env: 'tablet', compact: false, landscapePhone: false };
+  if (w >= 430) return { env: 'phone-lg', compact: false, landscapePhone: false };
+  if (w >= 375) return { env: 'phone-sm', compact: false, landscapePhone: false };
+  return { env: 'phone-xs', compact: true, landscapePhone: false };
 }
 
-export function vbGetAdaptiveMobileTabs(isTutor, flatItems, pendingCount, starredCount, profile) {
-  const p = profile || vbDetectViewportProfile(
-    typeof window !== 'undefined' ? window.innerWidth : 1280,
-    typeof window !== 'undefined' ? window.innerHeight : 800,
-    typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false
-  );
+/** 메뉴는 여기 한 곳에서만 정한다. 컴퓨터의 왼쪽 메뉴와 휴대폰의 아래쪽 메뉴가 이름·순서까지 같다.
+ *  숫자는 학생이 받은 시험에만 붙인다. 화면 크기에 따라 메뉴가 달라지지 않는다. */
+export function vbMenuItems(isTutor, pendingCount) {
   if (isTutor) {
-    return (flatItems || []).map((t) => ({
-      id: t.id,
-      label: t.shortLabel || t.label,
-      icon: t.icon,
-      count: t.id !== 'bank' ? t.count : null,
-      members: [t.id]
-    }));
-  }
-  // Student adaptive tabs by detected phone/tablet width:
-  // <=374px (phone-xs): 3 core tabs (오늘 / 시험 / 학습)
-  // 375..429px (phone-sm): 4 tabs (오늘 / 단어 / 문법 / 시험)
-  // >=430px (phone-lg, tablet, landscape>=600): all 5 tabs (오늘 / 단어 / 문법 / 시험 / 오답)
-  if (p.tabSlots <= 3) {
     return [
-      { id: 'inbox', label: '오늘', icon: 'sun', count: pendingCount, members: ['inbox', 'wrong'] },
-      { id: 'exam', label: '시험', icon: 'pen-tool', count: null, members: ['exam'] },
-      { id: 'study', label: '학습', icon: 'layers', count: null, members: ['study', 'grammar'] }
-    ];
-  }
-  if (p.tabSlots === 4) {
-    return [
-      { id: 'inbox', label: '오늘', icon: 'sun', count: pendingCount, members: ['inbox', 'wrong'] },
-      { id: 'study', label: '단어', icon: 'layers', count: null, members: ['study'] },
-      { id: 'grammar', label: '문법', icon: 'book-marked', count: null, members: ['grammar'] },
-      { id: 'exam', label: '시험', icon: 'pen-tool', count: null, members: ['exam'] }
+      { id: 'bank', label: '단어장', icon: 'library', members: ['bank'] },
+      { id: 'requests', label: '결과', icon: 'clipboard-check', members: ['requests'] },
+      { id: 'students', label: '학생', icon: 'users', members: ['students'] },
+      { id: 'study', label: '수업', icon: 'layers', members: ['study'] },
+      { id: 'grammar', label: '문법', icon: 'book-marked', members: ['grammar'] }
     ];
   }
   return [
-    { id: 'inbox', label: '오늘', icon: 'sun', count: pendingCount, members: ['inbox'] },
-    { id: 'study', label: '단어', icon: 'layers', count: null, members: ['study'] },
-    { id: 'grammar', label: '문법', icon: 'book-marked', count: null, members: ['grammar'] },
-    { id: 'exam', label: '시험', icon: 'pen-tool', count: null, members: ['exam'] },
-    { id: 'wrong', label: '오답', icon: 'bookmark-check', count: starredCount || null, members: ['wrong'] }
+    { id: 'inbox', label: '오늘', icon: 'sun', count: pendingCount || 0, members: ['inbox', 'exam'] },
+    { id: 'study', label: '단어', icon: 'layers', members: ['study'] },
+    { id: 'grammar', label: '문법', icon: 'book-marked', members: ['grammar'] },
+    { id: 'wrong', label: '복습', icon: 'bookmark-check', members: ['wrong'] }
   ];
+}
+
+export function vbMenuTitle(isTutor, tab) {
+  if (!isTutor && tab === 'exam') return '시험';
+  const item = vbMenuItems(isTutor, 0).find((t) => t.members.includes(tab));
+  return item ? item.label : 'VocaBridge';
 }
 
 function vbApplyViewportProfile(shouldRerender) {
@@ -650,11 +633,9 @@ function vbApplyViewportProfile(shouldRerender) {
   const prof = vbDetectViewportProfile(window.innerWidth, window.innerHeight, isCoarse);
   const rootEl = document.documentElement;
   const prevEnv = rootEl.getAttribute('data-vb-env');
-  const prevSlots = rootEl.getAttribute('data-vb-slots');
   rootEl.setAttribute('data-vb-env', prof.env);
-  rootEl.setAttribute('data-vb-slots', String(prof.tabSlots));
   vbNav.viewport = prof;
-  if (shouldRerender && (prevEnv !== prof.env || prevSlots !== String(prof.tabSlots))) {
+  if (shouldRerender && prevEnv !== prof.env) {
     if (typeof renderHeader === 'function') {
       renderHeader();
       if (typeof lucide !== 'undefined' && lucide && typeof lucide.createIcons === 'function') lucide.createIcons();

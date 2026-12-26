@@ -102,7 +102,6 @@ test('#2 tutor: 동기화 허브에서 중복 ③ 학습 그룹 UI 를 없애고
   assert.ok(!modal.includes('modal-tutor-group-name'), '동기화 허브에 학습 그룹 입력이 남아 있음');
   assert.ok(!modal.includes('btn-hub-open-group'), '동기화 허브에 그룹 방 열기 버튼이 남아 있음');
   assert.ok(!modal.includes('data-hub-tab="group"'), '동기화 허브에 ③ 학습 그룹 탭이 남아 있음');
-  assert.ok(modal.includes('실시간 방'), '상단 실시간 방 버튼 안내가 없음');
   assert.match(tutor, /<button id="btn-open-peer-modal" type="button" aria-label="실시간 방"/);
 });
 
@@ -154,8 +153,9 @@ test('#7 tutor: 모바일 실시간 방 버튼에 접근 가능한 이름이 있
 });
 
 test('#7 tutor: 더보기(details) 메뉴 항목을 클릭하면 메뉴가 닫힌다', () => {
-  assert.match(tutor, /details\.relative \.vb-menu-item/);
-  assert.match(tutor, /if \(menu\) menu\.open = false;/);
+  assert.match(tutor, /<details class="u-menu">\s*<summary class="vb-btn[^>]*aria-label="더보기"/);
+  assert.match(tutor, /const vbCloseMenus = \(keep\) => document\.querySelectorAll\('details\.u-menu\[open\]'\)/);
+  assert.match(tutor, /addEventListener\('click', \(e\) => vbCloseMenus\(/);
 });
 
 test('#7 index.html 푸터 버전이 package.json 전체 버전과 같다', () => {

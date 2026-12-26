@@ -823,7 +823,7 @@ function renderStep0View() {
           <button type="button" data-s0-idx="${Math.max(0, chIdx - 1)}" ${chIdx === 0 ? 'disabled' : ''} class="vb-g-btn">← 이전 강</button>
           ${chIdx < STEP0_CHAPTERS.length - 1
             ? `<button type="button" data-s0-idx="${chIdx + 1}" class="vb-g-btn is-on">다음 강 적층: ${STEP0_CHAPTERS[chIdx + 1].num}. ${esc(STEP0_CHAPTERS[chIdx + 1].title.split(':')[0])} →</button>`
-            : `<button type="button" data-grammar-view="part6" class="vb-g-btn is-on">Step 0 완료. Part 6 실전 지문 도전 →</button>`}
+            : `<button type="button" data-grammar-view="part6" class="vb-g-btn is-on">Part 6 지문 풀기</button>`}
         </div>
       </div>
 
@@ -1247,7 +1247,7 @@ function renderGrammarHome() {
       </div>
       <button type="button" class="u-btn main big" data-grammar-start="practice" data-unit="${next.id}">10문항 풀기</button>
       <button type="button" class="u-btn big" data-select-grammar="${next.id}">개념 먼저 보기</button>
-      ${isTutor ? '<button type="button" class="u-btn big" data-grammar-assign="">문법 시험 출제</button>' : ''}
+      ${isTutor ? '<button type="button" class="u-btn big" data-grammar-assign="">문법 시험 보내기</button>' : ''}
     </section>
 
     <section class="vb-g-card"><div class="u-list">
@@ -1258,6 +1258,14 @@ function renderGrammarHome() {
       <div>
         <div class="grow"><h3 class="u-sub">Part 5 모의고사</h3><p class="u-text">30문항, 10분${lastMock ? `. 지난번 ${lastMock.n}개 중 ${lastMock.c}개` : ''}</p></div>
         <button type="button" class="u-btn" data-grammar-start="mock">시작</button>
+      </div>
+      <div>
+        <div class="grow"><h3 class="u-sub">Part 6 지문</h3><p class="u-text">지문을 읽고 빈칸을 채웁니다.</p></div>
+        <button type="button" class="u-btn" data-grammar-view="part6">보기</button>
+      </div>
+      <div>
+        <div class="grow"><h3 class="u-sub">영어 기본기 8강</h3><p class="u-text">문법이 처음이라면 여기부터 시작하세요.</p></div>
+        <button type="button" class="u-btn" data-grammar-view="step0">보기</button>
       </div>
     </div></section>
 
@@ -1485,8 +1493,8 @@ function renderGrammarConcept(unit) {
 
       <div class="vb-g-cta">
         <button type="button" class="vb-study-reveal" data-grammar-start="practice" data-unit="${unit.id}">연습 문제 풀기</button>
-        ${state.role === 'tutor' ? `<button type="button" class="vb-g-btn" data-grammar-assign="${unit.id}">이 단원으로 문법 시험 출제</button>` : ''}
-        ${state.role === 'tutor' && linkedObjs.length ? `<button type="button" id="btn-grammar-assign-words" class="vb-g-btn">연계 단어 시험 출제 (${linkedObjs.length})</button>` : ''}
+        ${state.role === 'tutor' ? `<button type="button" class="vb-g-btn" data-grammar-assign="${unit.id}">이 단원으로 시험 보내기</button>` : ''}
+        ${state.role === 'tutor' && linkedObjs.length ? `<button type="button" id="btn-grammar-assign-words" class="vb-g-btn">관련 단어 ${linkedObjs.length}개로 시험 보내기</button>` : ''}
       </div>
     </div>
   `;
@@ -1504,7 +1512,7 @@ function renderGrammarPracticeStart(unit) {
       <div class="vb-g-actions">
         <button type="button" class="vb-g-btn primary" data-grammar-start="practice" data-unit="${unit.id}">10문항 풀기</button>
         ${wrong ? `<button type="button" class="vb-g-btn" data-grammar-start="practice" data-unit="${unit.id}" data-wrong-only="1">틀린 문제만 (${wrong})</button>` : ''}
-        ${state.role === 'tutor' ? `<button type="button" class="vb-g-btn" data-grammar-assign="${unit.id}">이 단원으로 시험 출제</button>` : ''}
+        ${state.role === 'tutor' ? `<button type="button" class="vb-g-btn" data-grammar-assign="${unit.id}">이 단원으로 시험 보내기</button>` : ''}
       </div>
     </div>
   `;
@@ -1530,7 +1538,6 @@ function renderGrammarLab() {
   const stats = state.grammarStats;
   const ss = state.grammarSession;
   const unit = GRAMMAR_UNIT_MAP[state.activeGrammarId] || GRAMMAR_UNITS[0];
-  const counts = grammarReviewCounts(state.grammarSrs);
   const view = state.grammarView;
   const inSession = Boolean(ss);
   const totalItems = grammarTotalItems();
@@ -1542,12 +1549,9 @@ function renderGrammarLab() {
         <p>${GRAMMAR_UNITS.length}단원 · ${totalItems}문항</p>
       </div>
       <div class="vb-g-sidebtns">
-        <button type="button" class="vb-g-sidebtn${!inSession && view === 'step0' ? ' on' : ''}" data-grammar-view="step0">영어 기본기 8강</button>
         <button type="button" class="vb-g-sidebtn${!inSession && view === 'home' ? ' on' : ''}" data-grammar-home>문법 전체</button>
-        <button type="button" class="vb-g-sidebtn" data-grammar-start="mock">실전 모의 30문항</button>
-        <button type="button" class="vb-g-review" data-grammar-start="review" ${counts.total ? '' : 'disabled'}>
-          <span>${counts.total ? '복습할 문제' : '복습할 문제 없음'}</span>${counts.total ? `<b>${counts.total}</b>` : ''}
-        </button>
+        <button type="button" class="vb-g-sidebtn${!inSession && view === 'step0' ? ' on' : ''}" data-grammar-view="step0">영어 기본기 8강</button>
+        <button type="button" class="vb-g-sidebtn${!inSession && view === 'part6' ? ' on' : ''}" data-grammar-view="part6">Part 6 지문</button>
       </div>
       ${GRAMMAR_GROUPS.map((g) => `
         <div class="vb-g-grp">
@@ -1555,7 +1559,7 @@ function renderGrammarLab() {
           ${g.units.map((id) => {
             const u = GRAMMAR_UNIT_MAP[id];
             const mm = grammarUnitMastery(u, stats);
-            const on = !inSession && view !== 'home' && u.id === unit.id;
+            const on = !inSession && (view === 'concept' || view === 'practice') && u.id === unit.id;
             const badge = mm.seen ? `<span class="s${mm.mastered === mm.total ? ' done' : ''}">${mm.mastered}/${mm.total}</span>` : '';
             return `<button type="button" class="vb-g-unit${on ? ' on' : ''}" data-select-grammar="${u.id}"><span class="n">${u.code.slice(-2)}</span><span class="t">${esc(u.title)}</span>${badge}</button>`;
           }).join('')}
@@ -1564,18 +1568,19 @@ function renderGrammarLab() {
     </aside>
   `;
 
-  const mobileBar = `
+  // 첫 화면에는 같은 단원 목록이 아래에 있으므로 단원 고르기 상자를 두지 않는다.
+  const mobileBar = !ss && view === 'home' ? '' : `
     <div class="vb-g-mbar">
       <select class="vb-g-select" id="grammar-unit-select" aria-label="문법 단원 선택">
-        <option value="step0" ${!inSession && view === 'step0' ? 'selected' : ''}>영어 기본기 8강</option>
         <option value="home" ${!inSession && view === 'home' ? 'selected' : ''}>문법 전체</option>
+        <option value="step0" ${!inSession && view === 'step0' ? 'selected' : ''}>영어 기본기 8강</option>
+        <option value="part6" ${!inSession && view === 'part6' ? 'selected' : ''}>Part 6 지문</option>
         ${GRAMMAR_GROUPS.map((g) => `<optgroup label="${esc(g.label)}">${g.units.map((id) => {
           const u = GRAMMAR_UNIT_MAP[id];
           const mm = grammarUnitMastery(u, stats);
-          return `<option value="${u.id}" ${!inSession && view !== 'home' && u.id === unit.id ? 'selected' : ''}>${u.code.slice(-2)}  ${esc(u.title)}${mm.seen ? `  (${mm.mastered}/${mm.total})` : ''}</option>`;
+          return `<option value="${u.id}" ${!inSession && (view === 'concept' || view === 'practice') && u.id === unit.id ? 'selected' : ''}>${u.code.slice(-2)}  ${esc(u.title)}${mm.seen ? `  (${mm.mastered}/${mm.total})` : ''}</option>`;
         }).join('')}</optgroup>`).join('')}
       </select>
-      <button type="button" class="vb-g-mrev" data-grammar-start="review" ${counts.total ? '' : 'disabled'}>복습 ${counts.total}</button>
     </div>
   `;
 
@@ -1584,6 +1589,8 @@ function renderGrammarLab() {
     body = renderGrammarSessionHead(ss) + (ss.finishedAt ? renderGrammarSessionResult(ss) : renderGrammarSessionQuestion(ss));
   } else if (view === 'step0') {
     body = renderStep0View();
+  } else if (view === 'part6') {
+    body = renderPart6View();
   } else if (view === 'home') {
     body = renderGrammarHome();
   } else {
@@ -1597,7 +1604,7 @@ function renderGrammarLab() {
           <button type="button" role="tab" data-grammar-view="practice" class="${view === 'practice' ? 'on' : ''}">연습 <span>${m.mastered}/${m.total}</span></button>
         </div>
       </div>
-      ${view === 'part6' ? renderPart6View() : (view === 'concept' ? renderGrammarConcept(unit) : renderGrammarPracticeStart(unit))}
+      ${view === 'concept' ? renderGrammarConcept(unit) : renderGrammarPracticeStart(unit)}
     `;
   }
 
@@ -1626,22 +1633,23 @@ function openGrammarAssignModal(unitIds, opts = {}) {
   const due = planDayKey(Date.now() + 3 * 86400000);
   const wrap = document.createElement('div');
   wrap.id = 'vb-g-assign';
-  wrap.className = 'vb-g-modal';
+  wrap.className = 'vb-g-modal fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4';
   wrap.setAttribute('role', 'dialog');
   wrap.setAttribute('aria-modal', 'true');
   wrap.setAttribute('aria-labelledby', 'vb-g-assign-title');
   wrap.innerHTML = `
-    <form class="vb-g-mbox" id="vb-g-assign-form">
-      <div class="vb-g-mhead">
-        <h2 id="vb-g-assign-title">${presetKeys.length ? '틀린 문법 문제로 재시험' : '문법 시험 출제'}</h2>
-        <button type="button" class="vb-g-x" data-ga-close aria-label="닫기">닫기</button>
+    <div class="u-dialog">
+      <div class="u-dhead">
+        <h2 id="vb-g-assign-title" class="u-title">${presetKeys.length ? '틀린 문법 다시 시험' : '문법 시험 보내기'}</h2>
+        <button type="button" class="u-icon" data-ga-close aria-label="닫기"><i data-lucide="x"></i></button>
       </div>
-      <div class="vb-g-mbody">
-        <label class="vb-g-field"><span>대상 학생</span>
-          <select id="ga-student">${students.map((s) => `<option value="${esc(s.name)}" ${s.name === (opts.studentName || state.activeStudentName) ? 'selected' : ''}>${esc(s.name)}${s.target ? ` (${esc(s.target)})` : ''}</option>`).join('')}</select>
-        </label>
-        ${presetKeys.length ? `<p class="vb-g-muted">이전 시험에서 틀린 ${presetKeys.length}문항을 보기 순서를 바꿔 다시 냅니다.</p>` : `
-          <div class="vb-g-field"><span>출제 범위 <em id="ga-unit-count"></em></span>
+      <form class="u-dform" id="vb-g-assign-form">
+      <div class="u-dbody">
+        <div><label class="u-label" for="ga-student">받을 학생</label>
+          <select id="ga-student" class="u-input">${students.map((s) => `<option value="${esc(s.name)}" ${s.name === (opts.studentName || state.activeStudentName) ? 'selected' : ''}>${esc(s.name)}${s.target ? ` (${esc(s.target)})` : ''}</option>`).join('')}</select>
+        </div>
+        ${presetKeys.length ? `<p class="u-text">지난 시험에서 틀린 ${presetKeys.length}문항을 보기 순서를 바꿔 다시 냅니다.</p>` : `
+          <div role="group" aria-labelledby="ga-unit-label"><div class="u-between"><span class="u-label" id="ga-unit-label">단원</span><span class="u-note" id="ga-unit-count"></span></div>
             <div class="vb-g-unitpick">
               ${GRAMMAR_GROUPS.map((g) => `
                 <fieldset>
@@ -1651,26 +1659,28 @@ function openGrammarAssignModal(unitIds, opts = {}) {
               `).join('')}
             </div>
           </div>
-          <div class="vb-g-field"><span>문항 수</span>
+          <div role="group" aria-labelledby="ga-size-label"><span class="u-label" id="ga-size-label">문항 수</span>
             <div class="vb-g-seg3">${[10, 20, 30].map((n) => `<label><input type="radio" name="ga-size" value="${n}" ${n === (preset.size === 1 ? 10 : 20) ? 'checked' : ''}><span>${n}문항</span></label>`).join('')}</div>
           </div>
         `}
-        <label class="vb-g-field"><span>시험지 제목</span><input id="ga-title" type="text" required maxlength="80"></label>
-        <div class="vb-g-grid3">
-          <label class="vb-g-field"><span>제한 시간 (분)</span><input id="ga-time" type="number" min="1" max="60"></label>
-          <label class="vb-g-field"><span>합격 점수</span><input id="ga-pass" type="number" min="50" max="100" value="80"></label>
-          <label class="vb-g-field"><span>마감일</span><input id="ga-due" type="date" value="${due}"></label>
+        <div><label class="u-label" for="ga-title">시험 이름</label><input id="ga-title" type="text" required maxlength="80" class="u-input"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div><label class="u-label" for="ga-time">제한 시간(분)</label><input id="ga-time" type="number" min="1" max="60" class="u-input"></div>
+          <div><label class="u-label" for="ga-pass">합격 점수</label><input id="ga-pass" type="number" min="50" max="100" value="80" class="u-input"></div>
+          <div class="col-span-2 sm:col-span-1"><label class="u-label" for="ga-due">마감일</label><input id="ga-due" type="date" value="${due}" class="u-input"></div>
         </div>
-        <label class="vb-g-field"><span>선생님 메모</span><textarea id="ga-note" rows="2">문제당 20초 안에 푸는 연습을 하세요. 해설은 채점 후 결과 화면에서 볼 수 있어요.</textarea></label>
+        <div><label class="u-label" for="ga-note">학생에게 남길 말</label><textarea id="ga-note" rows="2" class="u-input">한 문제를 20초 안에 풀어 보세요. 해설은 채점 뒤에 볼 수 있습니다.</textarea></div>
       </div>
-      <div class="vb-g-mfoot">
-        <span class="vb-g-muted" id="ga-summary"></span>
-        <button type="button" class="vb-g-btn" data-ga-close>취소</button>
-        <button type="submit" class="vb-g-btn primary">시험 보내기</button>
+      <div class="u-dfoot">
+        <span class="u-note" id="ga-summary"></span>
+        <button type="button" class="u-btn quiet" data-ga-close>취소</button>
+        <button type="submit" class="u-btn main">시험 보내기</button>
       </div>
-    </form>
+      </form>
+    </div>
   `;
   document.body.appendChild(wrap);
+  if (window.lucide) window.lucide.createIcons();
   const form = wrap.querySelector('#vb-g-assign-form');
   const titleInp = wrap.querySelector('#ga-title');
   const timeInp = wrap.querySelector('#ga-time');
@@ -1690,7 +1700,7 @@ function openGrammarAssignModal(unitIds, opts = {}) {
     const units = chosenUnits();
     const size = chosenSize();
     const cnt = wrap.querySelector('#ga-unit-count');
-    if (cnt) cnt.textContent = units.length ? `${units.length}단원 선택` : '단원을 골라 주세요';
+    if (cnt) cnt.textContent = units.length ? `${units.length}개 고름` : '단원을 고르세요';
     GRAMMAR_GROUPS.forEach((g) => {
       const box = wrap.querySelector(`[data-ga-group="${g.id}"]`);
       if (!box) return;
@@ -1702,11 +1712,11 @@ function openGrammarAssignModal(unitIds, opts = {}) {
     if (!titleTouched) {
       const names = units.map((id) => GRAMMAR_UNIT_MAP[id]);
       titleInp.value = presetKeys.length
-        ? `[문법 재시험] ${opts.title || '틀린 문제'} (${size}문항)`
-        : (names.length === 1 ? `[문법] ${names[0].code} ${names[0].title} (${size}문항)` : `[문법] Part 5 ${names.length ? `${names.length}단원` : ''} 종합 (${size}문항)`);
+        ? `${opts.title || '틀린 문법'} 다시 시험 (${size}문항)`
+        : (names.length === 1 ? `문법 ${names[0].code.slice(-2)} ${names[0].title} (${size}문항)` : `문법 ${names.length ? `${names.length}단원 ` : ''}시험 (${size}문항)`);
     }
     const sum = wrap.querySelector('#ga-summary');
-    if (sum) sum.textContent = presetKeys.length ? `${size}문항` : (units.length ? `${size}문항 · 출제 비중대로 고르게 섞음` : '');
+    if (sum) sum.textContent = presetKeys.length ? `${size}문항` : (units.length ? `${size}문항` : '');
   };
   wrap.addEventListener('change', (e) => {
     const t = e.target;
@@ -1722,7 +1732,7 @@ function openGrammarAssignModal(unitIds, opts = {}) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const units = chosenUnits();
-    if (!presetKeys.length && !units.length) { showToast('출제할 단원을 1개 이상 골라 주세요.', 'error'); return; }
+    if (!presetKeys.length && !units.length) { showToast('단원을 하나 이상 고르세요.', 'error'); return; }
     const size = chosenSize();
     const seed = `gx-${Date.now().toString(36)}`;
     const keys = presetKeys.length ? presetKeys.slice() : buildGrammarMockSet({}, { size, seed, units });
@@ -1730,7 +1740,7 @@ function openGrammarAssignModal(unitIds, opts = {}) {
     const stu = students.find((s) => s.name === stuName);
     const assignment = {
       id: 'test-' + Date.now(),
-      title: titleInp.value.trim() || `[문법] ${size}문항`,
+      title: titleInp.value.trim() || `문법 시험 (${size}문항)`,
       studentName: stuName,
       studentCloudId: (stu && stu.cloudId) || null,
       wordIds: [],
@@ -1826,7 +1836,7 @@ function bindGrammarEvents() {
   });
   const gSelect = document.getElementById('grammar-unit-select');
   if (gSelect) gSelect.addEventListener('change', () => {
-    if (gSelect.value === 'step0') { state.grammarView = 'step0'; state.grammarSession = null; render(); return; }
+    if (gSelect.value === 'step0' || gSelect.value === 'part6') { state.grammarView = gSelect.value; state.grammarSession = null; render(); return; }
     goUnit(gSelect.value);
   });
   document.querySelectorAll('[data-grammar-home]').forEach((btn) => {

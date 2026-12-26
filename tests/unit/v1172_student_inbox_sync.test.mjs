@@ -43,7 +43,7 @@ const syncSrc = sliceBetween(
 // ---------------------------------------------------------------------------
 // 1. 화면 배치 우선순위 · 헤더 UI · 상태 필터
 // ---------------------------------------------------------------------------
-test('v11.7.2: 받은 시험이 임시 저장 배너 바로 아래 최상단, 내 이름/방 코드/오늘의 학습은 아래에 배치된다', () => {
+test('v11.7.2: 받은 시험이 임시 저장 배너 바로 아래 최상단, 오늘의 학습은 아래, 이름/방 코드는 맨 아래에 배치된다', () => {
   const posDraft = inboxSrc.indexOf('중단된 시험 임시 저장됨:');
   const posInboxTitle = inboxSrc.indexOf('id="student-inbox-title"');
   const posInboxLabel = inboxSrc.indexOf('>받은 시험</h2>');
@@ -56,7 +56,7 @@ test('v11.7.2: 받은 시험이 임시 저장 배너 바로 아래 최상단, �
   }
   assert.ok(posDraft < posInboxTitle, '임시 저장 배너가 받은 시험보다 위');
   assert.ok(posInboxLabel < posConnectBar, '내 이름/방 코드 바가 받은 시험 아래');
-  assert.ok(posConnectBar < posToday, '오늘의 학습은 내 이름 바 아래');
+  assert.ok(posSelfQuiz < posConnectBar, '가끔 쓰는 이름·코드 입력은 맨 아래');
   assert.ok(posToday < posWeak && posWeak < posSelfQuiz, '오늘의 학습 → 약점 → 자율 퀴즈 순서');
   // 받은 시험 앞에는 다른 학습 카드 호출이 끼어들지 않는다
   assert.equal(inboxSrc.slice(0, posInboxTitle).includes('${renderTodayPlan()}'), false);
@@ -385,11 +385,11 @@ test('v11.7.2: 받은 시험 상태 칩 클릭 이벤트가 state.inboxFilter를
 // 5. 버전 · 문서 일관성
 // ---------------------------------------------------------------------------
 test('v11.7.2: 버전·서비스워커·문서가 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.4');
+  assert.equal(pkg.version, '11.8.5');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v1172_student_inbox_sync.test.mjs'));
   assert.ok(read('tutor/sw.js').includes("const CACHE_NAME = 'vocabridge-tutor-v11-8-4';"));
   assert.ok(read('student/sw.js').includes("const CACHE_NAME = 'vocabridge-student-v11-8-4';"));
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.4</footer>'));
-  assert.ok(readme.startsWith('# VocaBridge v11.8.4'));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.5</footer>'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.5'));
   assert.ok(gemini.includes('v11.8.3'));
 });

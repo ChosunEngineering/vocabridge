@@ -183,8 +183,8 @@ test('어휘 데이터: 두 표제어가 한 칸에 붙어 있는 행이 없다'
   assert.deepEqual(left, []);
 });
 
-test('오답 동선: 받은 시험 화면 맨 위에서 오답 복습 화면으로 바로 갈 수 있다', () => {
-  assert.ok(studentHtml.includes('data-nav-tab="${id}"') || studentHtml.includes('data-nav-tab="wrong"'), '오답 복습 전환 단추 없음');
+test('오답 동선: 복습은 어느 화면에서나 메뉴에서 바로 갈 수 있다', () => {
+  assert.ok(studentHtml.includes("{ id: 'wrong', label: '복습'"), '복습 메뉴 없음');
 });
 
 test('학습 카드: 휴대폰에서 검색창은 접혀 있고 아이콘으로 연다', () => {

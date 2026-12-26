@@ -2,7 +2,7 @@
 
 > 이 파일은 Gemini CLI / Gemini Code Assist가 VocaBridge 작업을 이어받기 위한 컨텍스트 파일입니다.
 > 저장소 루트에 `GEMINI.md`로 두면 Gemini CLI가 자동으로 읽습니다.
-> 기준 시점: 2026-12-24, v11.8.4 (소리별 발음 채점·녹음 음성), package.json version 11.8.4
+> 기준 시점: 2026-12-25, v11.8.5 (메뉴 정리), package.json version 11.8.5
 
 ---
 
@@ -142,6 +142,7 @@ npm run test:oauth   # 가짜 Supabase로 소셜 로그인 왕복 브라우저 �
 | 버전 | 날짜 | 내용 | PR |
 |---|---|---|---|
 | v11.8.4 | 2026-12-25 | 소리별 발음 채점(기기 안에서 HuBERT 음소 인식)·발음 가이드 39개·녹음 음성 파일(`media/`), 예문 오타 36가지 수정. `docs/pronunciation.md` | |
+| v11.8.5 | 2026-12-25 | 메뉴를 `vbMenuItems` 한 목록으로 통일(학생 4개, 선생님 5개), 숨어 있던 연습·Part 6 지문 노출, 지난 결과 보기, 중복 단어 추가 확인 | |
 | v11.8.3 | 2026-12-24 | 실기능 점검 결함 수정: 로그인 만료 제출 보관·전송 큐 보존·403 로그아웃 방지, 서버 시각/마감일 현지 시간(`vbLocalStamp`), 교사 응시 대기·이름 변경·학생 검색 IME, 시험 200단어 상한, 중복 정리·JSON/CSV 불러오기, `vbIsSpellable`, 로그아웃 확인, 백업 토큰 제외, 테스트 `v1183_real_function_qa.test.mjs` | |
 | v11.8.2 | 2026-12-21 | 교사·학생 계정 전환 데이터 격리: 역할 저장소 `ownerUserId` 가드·부팅 `vbAccountGuardOnBoot()`·`vbResetAccountScopedData()`(학생/시험/결과/로스터/메모/fsrs/grammar/dailyLog/큐/버스 전수 초기화, UI 설정 유지), 로그아웃 시 완전 초기화, 루트 `vbRoleMergeSession` userId 불일치 시 계정 데이터 삭제, `vbApplyCloudSession`·`vbAccountEpoch` 응답 폐기, `readSharedBus` ownerUserId 가드, 401/403 토큰 1회 갱신(`vbAuthedFetch`·`vbRefreshCloudTokenOnce`)과 좀비 세션 정리(`vbHandleAuthExpired`·재로그인 배너), `pullAutoSync` SSOT 유령 데이터 정리(syncQueue 예외), SW `controllerchange` 1회 새로고침, `v1182_account_isolation.test.mjs` 추가 | |
 | v11.8.1 | 2026-12-21 | DAY 1·2·3 빈 결과 버그 수정: `getWordsForCurrentScope()` 스코프 기준 DAY 30개 슬라이스, `vbScopeMaxDay()`/`vbDaySelectOptionsHtml()` 동적 DAY 옵션·`vbNormalizeDayFilter()` 자동 리셋, `day-range-modal` 스코프 기준 출제(`vbDayScopeInfo()`·`vbDayRangePool()`·`#day-range-scope-note`), 상단 필터 3단 컴팩트 개편(`#bank-group-tabs` 모바일 2×2, `#t122-section-select`·`#t122-topic-select`/`#t122-sub-select`·`#core-category-select`·`#wordbook-vol-select`/`#wordbook-unit-select`), 품사 `기타` 배지 숨김(`vbHideGenericPos()`), `v1181_day_filter_and_compact_ui.test.mjs` 추가 | |

@@ -25,7 +25,6 @@ test('교사 허브: 3탭·상태 그리드·③ 학습 그룹 패널이 제거�
   assert.ok(!tutorModal.includes('hub-stat-account'), '상태 카드 그리드가 남아 있음');
   assert.ok(!tutorModal.includes('modal-tutor-group-name') && !tutorModal.includes('btn-hub-open-group'), '학습 그룹 개설 UI가 남아 있음');
   assert.ok(!tutorModal.includes('hub-tutor-group-list'), '학습 그룹 목록 UI가 남아 있음');
-  assert.ok(tutorModal.includes('실시간 방'), '상단 실시간 방 버튼 안내 문구가 없음');
   assert.ok(tutor.includes('id="btn-open-peer-modal" type="button" aria-label="실시간 방"'), '상단 실시간 방 버튼은 유지');
 });
 
@@ -39,13 +38,13 @@ test('교사 허브: 미로그인 화면은 Google 로그인만 보여 준다 (v
   assert.ok(!tutorModal.includes('<nav') && !tutorModal.includes('role="tablist"'), '탭형 내비게이션이 남아 있음');
 });
 
-test('교사 허브: 로그인 후 초대 코드 1장 + [초대 링크 1탭 복사] 버튼', () => {
+test('교사 허브: 로그인 후 초대 코드 1장 + [초대 링크 복사] 버튼', () => {
   const authed = tutorModal.slice(tutorModal.indexOf('<div id="hub-panel-tutor"'), tutorModal.indexOf('<details id="sync-advanced-box"'));
   assert.ok(authed.includes('id="vb-account-card"'));
   assert.equal(authed.includes('vb-tutor-role-modal-note'), false, 'v11.6: 역할 개설 안내는 제거');
   assert.equal(authed.includes('data-vb-self-onboard'), false);
   assert.ok(authed.includes('id="hub-primary-invite-code"'), '대표 초대 코드 표시가 없음');
-  assert.ok(authed.includes('id="btn-copy-tutor-invite-link"') && authed.includes('초대 링크 1탭 복사'), '초대 링크 1탭 복사 버튼이 없음');
+  assert.ok(authed.includes('id="btn-copy-tutor-invite-link"') && authed.includes('초대 링크 복사'), '초대 링크 복사 버튼이 없음');
   assert.ok(authed.includes('<details id="hub-invite-more"'), '학생별 초대는 접힘 details 로 보조 제공');
   assert.ok(authed.includes('id="hub-tutor-student-list"'), '기존 학생별 초대 목록 컨테이너 유지');
 });
@@ -84,7 +83,7 @@ test('학생 허브: 3탭 제거, 미로그인 화면은 로그인 한 장으로
 test('학생 허브: 수동 초대코드 입력은 접힌 details 보조 입력으로만 제공', () => {
   const box = studentModal.slice(studentModal.indexOf('<details id="hub-student-invite-box"'), studentModal.indexOf('<details id="hub-student-group-box"'));
   assert.ok(!box.includes(' open'), '초대코드 입력은 기본 접힘 상태여야 함');
-  assert.match(box, /<summary[^>]*>[^<]*초대코드[^<]*<\/summary>/);
+  assert.match(box, /<summary[^>]*>[^<]*초대 코드[^<]*<\/summary>/);
   assert.match(student, /<input id="sync-invite-code" type="text" maxlength="200"/, '기존 maxlength 200 규격 유지');
   assert.ok(box.includes('id="btn-link-invite-code"'));
   const group = studentModal.slice(studentModal.indexOf('<details id="hub-student-group-box"'));

@@ -35,8 +35,9 @@ test('무료 서비스: 요금제·유료 한도·업그레이드 유도 문구�
     assert.equal(html.includes('/rest/v1/subscriptions'), false, `${name}: 구독 테이블을 조회함`);
     assert.equal(/quotaExceeded/.test(html), false, `${name}: 학생 수 쿼터 분기가 남아 있음`);
   }
-  // 학생 관리 안내는 이제 '서버 연결 N명'까지만 말한다
-  assert.ok(tutorHtml.includes('서버 연결 ${nLinked + nWait}명'), '학생 관리 안내가 무료 서비스 문구로 정리되어야 함');
+  // 학생 화면은 연결된 학생 수만 말하고 인원 한도는 말하지 않는다
+  assert.match(tutorHtml, /명이 연결되었/);
+  assert.equal(/최대 \d+명까지/.test(tutorHtml), false);
 });
 
 test('무료 서비스: 구독 쿼터 트리거를 끄는 마이그레이션 009가 있고 과거 이력은 보존된다', () => {
@@ -142,7 +143,7 @@ test('상용 보안: 외부 CDN 스크립트에 SRI(integrity)가 붙고 Languag
 test('dist 빌드 산출물에 법적 페이지가 포함되고 버전이 올라간다', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.ok(/^11\.[4-9]\.\d+$/.test(pkg.version), `예상 밖 버전: ${pkg.version}`);
-  assert.ok(pkg.version === '11.8.4', `v11.8.4 버전: ${pkg.version}`);
+  assert.ok(pkg.version === '11.8.5', `v11.8.5 버전: ${pkg.version}`);
   for (const f of ['tutor/sw.js', 'student/sw.js']) {
     const sw = fs.readFileSync(path.join(root, f), 'utf8');
     const tag = pkg.version.split('.').slice(0, 2).join('-');

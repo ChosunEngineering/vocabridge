@@ -173,20 +173,20 @@ export function diagnoseWrongBehavior(results) {
   const trapPct = totalWrong > 0 ? Math.max(0, 100 - unlearnedPct) : 0;
   const avgLatencySec = latN > 0 ? Math.round((latSum / latN) * 10) / 10 : null;
 
-  let headline = '아직 오답 행동 패턴을 분석할 시험 기록이 없습니다.';
-  let prescription = '학생이 시험을 제출하면 기본 암기 부족(모름 선택)과 함정 보기 혼동을 나누어 맞춤 지도법을 제안합니다.';
+  let headline = '아직 제출한 시험이 없습니다.';
+  let prescription = '시험을 제출하면 몰라서 틀린 문제와 헷갈려서 틀린 문제를 나누어 보여 드립니다.';
   if (totalItems > 0 && totalWrong === 0) {
-    headline = hesitantCount > 0 ? `전 문항 정답이나 ${hesitantCount}문항에서 풀이 망설임(8초 이상)이 감지됨` : '오답 없이 정확하고 빠르게 풀이했습니다.';
+    headline = hesitantCount > 0 ? `모두 맞혔지만 ${hesitantCount}문항은 8초 넘게 걸렸습니다.` : '틀린 문제 없이 모두 맞혔습니다.';
     prescription = hesitantCount > 0
-      ? '정답은 맞혔지만 즉시 떠올리지 못한 단어가 있습니다. 망설인 단어 보강 시험으로 실전 Part 5 풀이 속도를 15초 이내로 줄여 주세요.'
-      : '현재 난이도를 완전히 소화했습니다. 다음 단계 범위나 Part 5 예문 빈칸 실전 모드로 난이도를 높여 출제하세요.';
+      ? '늦게 답한 단어만 모아 한 번 더 시험을 보내면 푸는 속도가 빨라집니다.'
+      : '다음 범위로 넘어가거나 예문 빈칸처럼 더 어려운 유형을 보내 보세요.';
   } else if (totalWrong > 0) {
     if (unlearnedPct >= 50) {
-      headline = `기본 뜻 미암기 비중 높음 (오답 중 '모름·미응답' ${unlearnedPct}% vs 함정 오선택 ${trapPct}%)`;
-      prescription = '모르는 단어를 짐작하지 않고 표시하고 있습니다. 예문 빈칸보다 먼저 [모름 단어만 보강 시험]으로 기본 뜻부터 10~15개씩 끊어 외우게 지도하세요.';
+      headline = `틀린 문제의 ${unlearnedPct}%는 모름을 고르거나 답을 비운 문제입니다.`;
+      prescription = '뜻을 익히는 것이 먼저입니다. 모름을 고른 단어로 뜻 고르기 시험을 보내 보세요.';
     } else {
-      headline = `유사 보기 · 품사 함정 혼동 비중 높음 (함정 오선택 ${trapPct}% vs '모름' ${unlearnedPct}%)`;
-      prescription = '단어의 대략적인 인상은 알지만 비슷한 철자·품사 파생어·함께 쓰는 전치사 함정에서 자주 틀립니다. 단어 학습창의 품사별 파생어 대조표와 [Part 5 예문 빈칸] 재시험이 효과적입니다.';
+      headline = `틀린 문제의 ${trapPct}%는 비슷한 보기를 잘못 고른 문제입니다.`;
+      prescription = '뜻은 대략 알지만 철자, 품사, 전치사가 비슷한 보기에서 헷갈립니다. 예문 빈칸 시험이 도움이 됩니다.';
     }
   }
 
@@ -222,9 +222,9 @@ export function computeScoreTrend(results) {
   let trendLabel = `최근 평균 ${recentAvg}점`;
   let tone = 'neutral';
   if (delta !== null) {
-    if (delta >= 4) { trendLabel = `이전 대비 +${delta}점 상승`; tone = 'up'; }
-    else if (delta <= -4) { trendLabel = `이전 대비 ${delta}점 하락 주의`; tone = 'down'; }
-    else { trendLabel = `이전과 비슷 (${delta >= 0 ? `+${delta}` : delta}점)`; tone = 'neutral'; }
+    if (delta >= 4) { trendLabel = `이전보다 ${delta}점 올랐습니다`; tone = 'up'; }
+    else if (delta <= -4) { trendLabel = `이전보다 ${-delta}점 내렸습니다`; tone = 'down'; }
+    else { trendLabel = '이전과 비슷합니다'; tone = 'neutral'; }
   }
   return { count: list.length, recentAvg, prevAvg, delta, passRatePct, trendLabel, tone };
 }
@@ -266,41 +266,39 @@ function reportPct(c, n) {
   return n ? Math.round((c / n) * 100) : 0;
 }
 
-function renderReportTiles(scopeResults, scopeAssign) {
-  const gram = scopeResults.filter(isGrammarResult);
-  const vocab = scopeResults.filter((r) => !isGrammarResult(r));
+/** 숫자는 상자로 늘어놓지 않고 문장으로 말한다. */
+function reportSummaryHtml(scopeResults, scopeAssign) {
+  if (!scopeAssign.length && !scopeResults.length) return { title: '아직 보낸 시험이 없습니다', text: '단어장이나 문법에서 시험을 만들어 보내면 결과가 여기에 모입니다.' };
+  const va = avgScore(scopeResults.filter((r) => !isGrammarResult(r)));
+  const ga = avgScore(scopeResults.filter(isGrammarResult));
   const pending = scopeAssign.filter((a) => a.status === 'pending').length;
-  const tile = (label, value, sub) => `<div class="vb-rp-tile"><span>${label}</span><b>${value}</b><small>${sub}</small></div>`;
-  const va = avgScore(vocab);
-  const ga = avgScore(gram);
-  return `
-    <section class="vb-rp-tiles">
-      ${tile('보낸 시험', `${scopeAssign.length}`, pending ? `응시 대기 ${pending}` : (scopeAssign.length ? '모두 응시함' : '아직 없음'))}
-      ${tile('제출된 결과', `${scopeResults.length}`, scopeResults[0] ? `최근 ${esc(String(scopeResults[0].submittedAt || '').slice(5, 16))}` : '아직 없음')}
-      ${tile('단어 시험 평균', va == null ? '-' : `${va}점`, `${vocab.length}회`)}
-      ${tile('문법 시험 평균', ga == null ? '-' : `${ga}점`, `${gram.length}회`)}
-    </section>
-  `;
+  const avg = [va == null ? '' : `단어 시험 평균은 ${va}점`, ga == null ? '' : `문법 시험 평균은 ${ga}점`].filter(Boolean).join(', ');
+  return {
+    title: pending ? `아직 보지 않은 시험이 ${pending}개 있습니다` : (scopeResults.length ? '보낸 시험을 모두 보았습니다' : '제출된 결과가 없습니다'),
+    text: `시험 ${scopeAssign.length}개를 보냈고 결과 ${scopeResults.length}개를 받았습니다.${avg ? ` ${avg}입니다.` : ''}`
+  };
 }
 
-function renderRosterTable(rows) {
-  if (!rows.length) return '';
+function renderRosterTable(rows, sum) {
   return `
-    <section class="vb-rp-card">
-      <div class="vb-rp-head"><h3>학생별 현황</h3><p>이름을 누르면 학생 리포트를 봅니다.</p></div>
-      <div class="vb-rp-roster">
-        <div class="vb-rp-tr th"><span>학생</span><span>응시</span><span>단어 평균</span><span>문법 평균</span><span>대기</span><span>약한 문법 유형 · 성적 흐름</span></div>
-        ${rows.map((s) => `
-          <button type="button" class="vb-rp-tr" data-report-stu="${esc(s.filterKey || s.name)}">
-            <span class="nm"><b>${esc(s.name)}</b>${s.target ? `<em>${esc(s.target)}</em>` : ''}</span>
-            <span data-k="응시">${s.count}회</span>
-            <span data-k="단어">${s.vocabAvg == null ? '-' : `${s.vocabAvg}점`}</span>
-            <span data-k="문법">${s.grammarAvg == null ? '-' : `${s.grammarAvg}점`}</span>
-            <span data-k="대기" class="${s.pending ? 'warn' : ''}">${s.pending}</span>
-            <span class="wk">${s.trend && s.trend.delta !== null ? `<b class="vb-rp-trend ${s.trend.tone}">${esc(s.trend.trendLabel)}</b> · ` : ''}${s.weak.length ? s.weak.map((w) => `${esc(GRAMMAR_UNIT_MAP[w.unitId].code.slice(-2))} ${esc(GRAMMAR_UNIT_MAP[w.unitId].title)} ${reportPct(w.c, w.n)}%`).join(' · ') : '<i>문법 근거 수집 중</i>'}</span>
-          </button>
-        `).join('')}
-      </div>
+    <section class="u-card u-stack">
+      <div><h2 class="u-title">${sum.title}</h2><p class="u-text">${sum.text}</p></div>
+      ${rows.length ? `<div class="u-list">
+        ${rows.map((s) => {
+          const avg = [s.vocabAvg == null ? '' : `단어 ${s.vocabAvg}점`, s.grammarAvg == null ? '' : `문법 ${s.grammarAvg}점`].filter(Boolean).join(', ');
+          const more = [
+            s.pending ? `안 본 시험 ${s.pending}개` : '',
+            s.trend && s.trend.delta !== null ? s.trend.trendLabel : '',
+            s.weak.length ? `약한 문법은 ${s.weak.slice(0, 2).map((w) => `${GRAMMAR_UNIT_MAP[w.unitId].title}(${reportPct(w.c, w.n)}%)`).join(', ')}` : ''
+          ].filter(Boolean).map((t) => esc(t)).join('. ');
+          return `
+          <button type="button" data-report-stu="${esc(s.filterKey || s.name)}">
+            <span class="grow"><b class="u-sub">${esc(s.name)}</b><span class="u-note">${more || esc(s.target || '아직 특별한 점이 없습니다')}</span></span>
+            <span class="u-text vb-rp-avg">${avg || '결과 없음'}</span>
+            <i data-lucide="chevron-right" class="w-5 h-5 shrink-0 text-slate-500"></i>
+          </button>`;
+        }).join('')}
+      </div>` : ''}
     </section>
   `;
 }
@@ -312,7 +310,7 @@ export function sortUnitsByWeakness(acc, minN = 3) {
     .sort((a, b) => (a.n < minN) - (b.n < minN) || sm(a) - sm(b) || b.n - a.n);
 }
 
-function renderStudentReportPanel(s, scopeResults) {
+function renderStudentReportPanel(s, scopeResults, sum) {
   const units = sortUnitsByWeakness(s.gAcc);
   const words = frequentWrongWords(scopeResults, 10);
   const dkWords = frequentDontKnowWords(scopeResults, 15);
@@ -320,54 +318,53 @@ function renderStudentReportPanel(s, scopeResults) {
   const mixIds = [...new Set([...words.map((w) => w.wordId).filter(Boolean), ...hesitantIds])].slice(0, 20);
   const beh = s.behavior || diagnoseWrongBehavior(scopeResults);
   const tr = s.trend || computeScoreTrend(scopeResults);
-  const recent = scopeResults.slice(0, 10);
   const weakIds = s.weak.map((w) => w.unitId);
+  const stu = esc(s.name);
+  const wordsAttr = (ids, label, mode) => `data-assign-words="${esc(ids.filter(Boolean).join(','))}" data-assign-label="${label}" data-assign-mode="${mode}" data-assign-student="${stu}"`;
+  // 이 학생에게 가장 필요한 시험 하나만 진한 버튼으로 두고, 나머지는 메뉴에 둔다.
+  const acts = [];
+  const dkAct = dkWords.length ? { label: '모름을 고른 단어로 시험', attr: wordsAttr(dkWords.map((w) => w.wordId), '모른다고 답한 단어 시험', 'meaning') } : null;
+  const wrongAct = words.length ? { label: '자주 틀린 단어로 시험', attr: wordsAttr(words.map((w) => w.wordId), '자주 틀린 단어 시험', 'collocation') } : null;
+  if (dkAct && beh.unlearnedPct >= 50) acts.push(dkAct, wrongAct); else acts.push(wrongAct, dkAct);
+  acts.push({ label: weakIds.length ? '약한 문법으로 시험' : '문법 시험 보내기', attr: `data-assign-units="${esc(weakIds.join(','))}" data-assign-student="${stu}"` });
+  if (hesitantIds.length && mixIds.length) acts.push({ label: '틀리거나 늦게 답한 단어로 시험', attr: wordsAttr(mixIds, '틀리거나 늦게 답한 단어 시험', 'collocation') });
+  const [first, ...others] = acts.filter(Boolean);
+  const unanswered = beh.dontKnowCount + beh.blankCount;
   return `
-    <section class="vb-rp-card">
-      <div class="vb-rp-head row">
-        <div>
-          <button type="button" class="vb-rp-back" data-report-stu="전체">전체 학생</button>
-          <h3>${esc(s.name)} 리포트</h3>
-          <p>${esc([s.target, s.memo].filter(Boolean).join(' · ') || '학생 관리에서 목표 점수와 메모를 적어 두면 여기에 함께 표시됩니다.')}</p>
-        </div>
-        <div class="vb-rp-actions">
-          <button type="button" class="vb-g-btn${weakIds.length ? ' primary' : ''}" data-assign-units="${esc(weakIds.join(','))}" data-assign-student="${esc(s.name)}">${weakIds.length ? '약한 문법 유형으로 시험' : '문법 시험 보내기'}</button>
-          ${words.length ? `<button type="button" class="vb-g-btn" data-assign-words="${esc(words.map((w) => w.wordId).filter(Boolean).join(','))}" data-assign-label="[보강] 자주 틀린 단어" data-assign-mode="collocation" data-assign-student="${esc(s.name)}">자주 틀린 단어로 시험</button>` : ''}
-          ${dkWords.length ? `<button type="button" class="vb-g-btn" data-assign-words="${esc(dkWords.map((w) => w.wordId).filter(Boolean).join(','))}" data-assign-label="[기초 보강] 모름 선택 단어" data-assign-mode="meaning" data-assign-student="${esc(s.name)}">'모름' 단어만 보강 시험 (${dkWords.length})</button>` : ''}
-          ${hesitantIds.length && mixIds.length ? `<button type="button" class="vb-g-btn" data-assign-words="${esc(mixIds.join(','))}" data-assign-label="[속도·약점 보강] 망설인 단어+오답" data-assign-mode="collocation" data-assign-student="${esc(s.name)}">망설인 단어+오답 시험</button>` : ''}
-        </div>
+    <section class="u-card u-stack">
+      <div>
+        <h2 class="u-title">${stu}</h2>
+        ${s.target || s.memo ? `<p class="u-note">${esc([s.target, s.memo].filter(Boolean).join(', '))}</p>` : ''}
       </div>
-
-      <div class="vb-rp-diag-box">
-        <div class="vb-rp-diag-metrics">
-          <div><span>성적 추이</span><b class="vb-rp-trend ${tr.tone}">${esc(tr.trendLabel)}</b><small>${tr.passRatePct !== null ? `통과율 ${tr.passRatePct}% (${tr.count}회)` : '제출 대기'}</small></div>
-          <div><span>모름 · 미응답 비중</span><b>${beh.totalWrong ? `${beh.unlearnedPct}%` : '-'}</b><small>기본 암기 부족 ${beh.dontKnowCount + beh.blankCount}건</small></div>
-          <div><span>함정 오선택 비중</span><b>${beh.totalWrong ? `${beh.trapPct}%` : '-'}</b><small>유사 보기 혼동 ${beh.mispickedCount}건</small></div>
-          <div><span>평균 풀이 속도</span><b>${beh.avgLatencySec !== null ? `${beh.avgLatencySec}초` : '-'}</b><small>망설인 정답 ${beh.hesitantCount}건</small></div>
-        </div>
-        <p class="vb-rp-diag-rx"><b>맞춤 지도 처방:</b> ${esc(beh.headline)} — ${esc(beh.prescription)}</p>
-      </div>
-
-      <div class="vb-rp-grid">
-        <div>
-          <h4>점수 기록</h4>
-          ${recent.length ? `<div class="vb-rp-scores">${recent.map((r) => `
-            <div><span class="d">${esc(String(r.submittedAt || '').slice(5, 10))}</span><span class="t">${esc(r.title)}</span><span class="k">${isGrammarResult(r) ? '문법' : '단어'}</span><i class="bar"><i style="width:${Math.max(2, Number(r.score) || 0)}%" class="${r.passed ? 'ok' : 'bad'}"></i></i><b>${Number(r.score) || 0}</b></div>
-          `).join('')}</div>` : '<p class="vb-g-muted">아직 제출한 시험이 없어요.</p>'}
-          <h4>자주 틀린 단어</h4>
-          ${words.length ? `<div class="vb-rp-words">${words.map((w) => `<span><b>${esc(w.word)}</b>${w.n > 1 ? `<em>${w.n}회</em>` : ''}${w.dontKnow ? `<i class="vb-rp-dk-tag">모름${w.dontKnow > 1 ? ` ${w.dontKnow}` : ''}</i>` : ''}</span>`).join('')}</div>` : '<p class="vb-g-muted">틀린 단어가 없어요.</p>'}
-        </div>
-        <div>
-          <h4>문법 유형별 정답률 <small>선생님이 낸 시험</small></h4>
-          ${units.length ? `<div class="vb-g-byunit">${units.slice(0, 8).map((u) => {
-            const unit = GRAMMAR_UNIT_MAP[u.unitId];
-            const pct = reportPct(u.c, u.n);
-            return `<div class="vb-g-urow static${u.n < 3 ? ' thin' : ''}"><span class="n">${esc(unit.code.slice(-2))}</span><span class="t">${esc(unit.title)}</span><span class="vb-g-bar ${pct >= 85 ? 'good' : (pct < 60 ? 'bad' : '')}"><i style="width:${pct}%"></i></span><span class="s">${pct}% · ${u.n}문항</span></div>`;
-          }).join('')}</div>${units.some((u) => u.n < 3) ? '<p class="vb-g-muted">흐린 줄은 3문항 미만이라 아직 참고용입니다.</p>' : ''}` : '<p class="vb-g-muted">문법 시험 결과가 오면 유형별 정답률을 보여 드려요.</p>'}
-          <p class="vb-g-muted">선생님이 낸 시험의 결과만 보여 드려요. 학생이 혼자 공부한 기록은 학생만 봅니다.</p>
-        </div>
+      <p class="u-text">${sum.title}. ${sum.text}</p>
+      ${scopeResults.length ? `
+      <div><p class="u-sub">${esc(beh.headline)}</p><p class="u-text">${esc(beh.prescription)}</p></div>
+      <dl>
+        <div class="u-pair"><dt>최근 점수</dt><dd class="${tr.tone === 'up' ? 'u-ok' : (tr.tone === 'down' ? 'u-no' : '')}">${esc(tr.trendLabel)}</dd></div>
+        <div class="u-pair"><dt>합격한 시험</dt><dd>${tr.count}개 중 ${scopeResults.filter((r) => r.passed).length}개</dd></div>
+        ${beh.totalWrong ? `<div class="u-pair"><dt>틀린 문제</dt><dd>${beh.totalWrong}개 중 모름 ${unanswered}개</dd></div>` : ''}
+        ${beh.avgLatencySec !== null ? `<div class="u-pair"><dt>한 문제에 걸린 시간</dt><dd>평균 ${beh.avgLatencySec}초</dd></div>` : ''}
+      </dl>` : ''}
+      <div class="u-inline">
+        <button type="button" class="u-btn main grow" ${first.attr}>${first.label}</button>
+        ${others.length ? `<details class="u-menu"><summary class="u-btn" aria-label="다른 시험 보내기" title="다른 시험 보내기"><i data-lucide="ellipsis"></i></summary><div>${others.map((a) => `<button type="button" ${a.attr}>${a.label}</button>`).join('')}</div></details>` : ''}
       </div>
     </section>
+    ${words.length ? `
+    <section class="u-card">
+      <h3 class="u-sub">자주 틀린 단어</h3>
+      <ul class="vb-rp-wl">${words.map((w) => `<li><b class="u-en">${esc(w.word)}</b><span class="u-note">${w.n}번 틀림${w.dontKnow ? `, 모름 ${w.dontKnow}번` : ''}</span></li>`).join('')}</ul>
+    </section>` : ''}
+    ${units.length ? `
+    <section class="u-card u-stack">
+      <h3 class="u-sub">문법 단원별 정답률</h3>
+      <div class="vb-g-byunit">${units.slice(0, 8).map((u) => {
+        const unit = GRAMMAR_UNIT_MAP[u.unitId];
+        const pct = reportPct(u.c, u.n);
+        return `<div class="vb-g-urow static${u.n < 3 ? ' thin' : ''}"><span class="n">${esc(unit.code.slice(-2))}</span><span class="t">${esc(unit.title)}</span><span class="vb-g-bar ${pct >= 85 ? 'good' : (pct < 60 ? 'bad' : '')}"><i style="width:${pct}%"></i></span><span class="s">${u.n}문항 중 ${u.c}</span></div>`;
+      }).join('')}</div>
+      ${units.some((u) => u.n < 3) ? '<p class="u-note">흐린 줄은 푼 문항이 적어 참고만 하세요.</p>' : ''}
+    </section>` : ''}
   `;
 }
 
@@ -385,11 +382,8 @@ function renderTutorInsights() {
   const scopeAssign = reportFilterRecords(state.assignments);
   const rows = studentSummaries(state.results, state.assignments, state.students);
   const one = filter === '전체' ? null : rows.find((r) => r.filterKey === filter || r.name === filter);
-  return `
-    ${renderReportTiles(scopeResults, scopeAssign)}
-    ${one ? renderStudentReportPanel(one, scopeResults) : renderRosterTable(rows)}
-    ${renderVocabErrorCard(scopeResults)}
-  `;
+  const sum = reportSummaryHtml(scopeResults, scopeAssign);
+  return one ? renderStudentReportPanel(one, scopeResults, sum) : renderRosterTable(rows, sum);
 }
 
 /** 단어 시험 오답 유형 (철자 · 문맥 결합 · 의미). 문법 시험은 제외한다. */
@@ -398,19 +392,13 @@ function renderVocabErrorCard(scopeResults) {
   if (!vocab.length) return '';
   const diag = diagnoseErrorPatterns(vocab);
   const m = diag.metrics;
-  const bar = (label, pct, note) => `<div><span>${label}</span><b>${pct}%</b><i class="bar"><i style="width:${pct}%"></i></i><small>${note}</small></div>`;
+  const row = (label, pct) => `<div class="vb-rp-kind"><span>${label}</span><b>${pct}%</b><div class="u-progress"><i style="width:${pct}%"></i></div></div>`;
   return `
-    <section class="vb-rp-card">
-      <div class="vb-rp-head row">
-        <div><h3>단어 오답 유형</h3><p>${esc(diag.headline)}</p></div>
-        ${diag.weakWordIds.length ? `<div class="vb-rp-actions"><button id="btn-ai-prescribe-test" type="button" class="vb-g-btn">틀린 단어 + 헷갈리는 단어로 시험</button></div>` : ''}
-      </div>
-      ${m.totalWrong ? `<div class="vb-rp-split">
-        ${bar('철자 · 형태 혼동', m.orthoPct, '스펠링 문제에서 1~2글자 차이')}
-        ${bar('문맥 · 전치사 결합', m.contextPct, '예문 빈칸 · 함께 쓰는 표현 문제')}
-        ${bar('뜻 떠올리기', m.semanticPct, '뜻 고르기 · 듣기 · 동의어')}
-      </div>` : ''}
-      <p class="vb-rp-note">${esc(diag.prescription)}</p>
+    <section class="u-card u-stack">
+      <div><h2 class="u-sub">단어를 틀리는 까닭</h2><p class="u-text">${esc(diag.headline)}</p></div>
+      ${m.totalWrong ? `<div class="u-stack">${row('뜻이 바로 떠오르지 않음', m.semanticPct)}${row('예문 속 쓰임과 전치사', m.contextPct)}${row('철자 한두 글자', m.orthoPct)}</div>` : ''}
+      <p class="u-text">${esc(diag.prescription)}</p>
+      ${diag.weakWordIds.length ? '<div><button id="btn-ai-prescribe-test" type="button" class="u-btn">틀린 단어와 헷갈리는 단어로 시험</button></div>' : ''}
     </section>
   `;
 }
@@ -425,47 +413,56 @@ function reportVisibleResults() {
 }
 function reportMoreButton() {
   const n = reportScopedResults().length - REPORT_PAGE;
-  return !state.reportShowAll && n > 0 ? `<button type="button" class="vb-g-btn vb-rp-more" data-report-more>이전 결과 ${n}개 더 보기</button>` : '';
+  return !state.reportShowAll && n > 0 ? `<button type="button" class="u-btn vb-rp-more" data-report-more>이전 결과 ${n}개 더 보기</button>` : '';
 }
 
-/** 결과 카드의 오답 요약 (단어 시험: 단어 / 문법 시험: 유형, '모름' 선택과 오답 보기 선택을 구분) */
+/** 결과 한 줄의 오답 요약. 단어 시험은 단어로, 문법 시험은 단원으로 묶어 말한다. */
 function renderResultWrongBlock(r) {
-  const sum = summarizeWrongAnswers(r && r.details);
-  const wrong = sum.wrong;
-  if (!wrong.length) return `<p class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">모두 맞혔습니다.</p>`;
-  const dkSummary = sum.dontKnowCount ? `<span class="vb-rp-dk-pill">모름 ${sum.dontKnowCount}</span>` : '';
+  const { wrong } = summarizeWrongAnswers(r && r.details);
+  if (!wrong.length) return '<p class="u-text u-ok">모두 맞혔습니다.</p>';
+  const isDk = (d) => vbIsDontKnow(String(d.userAns || '').trim());
+  let label = '틀린 단어';
+  let items;
   if (isGrammarResult(r)) {
+    label = '틀린 단원';
     const cnt = {};
-    const dkByUnit = {};
     wrong.forEach((d) => {
       const it = getGrammarItem(d.wordId);
       if (!it) return;
-      cnt[it.unit.id] = (cnt[it.unit.id] || 0) + 1;
-      if (vbIsDontKnow(String(d.userAns || '').trim())) dkByUnit[it.unit.id] = (dkByUnit[it.unit.id] || 0) + 1;
+      const x = cnt[it.unit.id] || (cnt[it.unit.id] = { n: 0, dk: 0 });
+      x.n += 1;
+      if (isDk(d)) x.dk += 1;
     });
-    const ids = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
-    return `
-      <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-rose-700">틀린 유형 (${wrong.length}):</span>
-          ${dkSummary}
-          ${ids.map((u) => `<span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-xs font-bold text-rose-800">${esc(GRAMMAR_UNIT_MAP[u].code.slice(-2))} ${esc(GRAMMAR_UNIT_MAP[u].title)}${cnt[u] > 1 ? ` ×${cnt[u]}` : ''}${dkByUnit[u] ? ` <i class="vb-rp-dk-tag">모름 ${dkByUnit[u]}</i>` : ''}</span>`).join('')}
-        </div>
-        <button type="button" data-retest-result="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">틀린 ${wrong.length}문항으로 재시험</button>
-      </div>`;
+    items = Object.keys(cnt).sort((a, b) => cnt[b].n - cnt[a].n).map((u) => `${esc(GRAMMAR_UNIT_MAP[u].title)} ${cnt[u].n}개${cnt[u].dk ? `(모름 ${cnt[u].dk})` : ''}`);
+  } else {
+    items = wrong.map((d) => `${esc(d.word)}${isDk(d) ? '(모름)' : ''}`);
   }
   return `
-    <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span class="text-xs font-bold text-rose-700">오답 ${wrong.length}:</span>
-        ${dkSummary}
-        ${wrong.map((d) => {
-          const isDk = vbIsDontKnow(String(d.userAns || '').trim());
-          return `<span class="px-2 py-0.5 rounded-md bg-white border ${isDk ? 'border-slate-300 text-slate-700' : 'border-rose-200 text-rose-800'} text-xs font-bold">${esc(d.word)}${isDk ? ' <i class="vb-rp-dk-tag">모름</i>' : ''}</span>`;
-        }).join('')}
+    <p class="u-text"><span class="u-note">${label}</span> ${items.join(', ')}</p>
+    <div><button type="button" data-retest-result="${esc(r.id)}" class="u-btn">틀린 ${wrong.length}문제로 다시 시험</button></div>`;
+}
+
+/** '2026-12-24 19:04' 을 '12월 24일 19:04' 로 */
+function reportWhen(v) {
+  const m = /^\d{4}-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/.exec(String(v || ''));
+  return m ? `${Number(m[1])}월 ${Number(m[2])}일${m[3] ? ` ${m[3]}` : ''}` : String(v || '');
+}
+
+/** 채점 결과 한 건 */
+function renderResultRow(r) {
+  const notes = [
+    r.tabLeaveCount > 0 ? `시험 중 다른 화면을 ${r.tabLeaveCount}번 보았습니다.` : '',
+    r.hesitantWordIds && r.hesitantWordIds.length ? `${r.hesitantWordIds.length}문제는 맞혔지만 오래 걸렸습니다.` : ''
+  ].filter(Boolean).join(' ');
+  return `
+    <article class="vb-rp-res">
+      <div class="u-between">
+        <div class="min-w-0"><h3 class="u-sub">${esc(r.title)}</h3><p class="u-note">${esc(r.studentName)}, ${esc(reportWhen(r.submittedAt))}</p></div>
+        <p class="vb-rp-score"><b class="${r.passed ? 'u-ok' : 'u-no'}">${Number(r.score) || 0}점</b><span class="u-note">${r.passed ? '합격' : '불합격'}, ${r.total}개 중 ${r.correctCount}개</span></p>
       </div>
-      <button type="button" data-retest-result="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">오답 단어로 재시험 요청</button>
-    </div>`;
+      ${notes ? `<p class="u-note">${notes}</p>` : ''}
+      ${renderResultWrongBlock(r)}
+    </article>`;
 }
 
 function bindReportEvents() {
@@ -481,14 +478,14 @@ function bindReportEvents() {
   document.querySelectorAll('[data-assign-words]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const ids = String(btn.getAttribute('data-assign-words') || '').split(',').filter((id) => state.words.some((w) => w.id === id));
-      if (!ids.length) { showToast('단어장에 없는 단어라 시험을 만들 수 없어요.', 'error'); return; }
+      if (!ids.length) { showToast('단어장에 없는 단어라 시험을 만들 수 없습니다.', 'error'); return; }
       state.selectedWordIds = ids;
       const stu = btn.getAttribute('data-assign-student');
       if (stu) state.activeStudentName = stu;
-      const labelPrefix = btn.getAttribute('data-assign-label') || '[보강] 자주 틀린 단어';
+      const labelPrefix = btn.getAttribute('data-assign-label') || '자주 틀린 단어 시험';
       const prefMode = btn.getAttribute('data-assign-mode') || '';
       const t = document.getElementById('af-title');
-      if (t) t.value = `${labelPrefix} ${ids.length}개`;
+      if (t) t.value = `${labelPrefix} (${ids.length}개)`;
       const mSel = document.getElementById('af-mode');
       if (mSel && prefMode) mSel.value = prefMode;
       openAssignModal();
@@ -631,16 +628,16 @@ function buildGrammarPrintSheetHtml(a, format) {
 /** 인쇄 창의 제목·형식 목록을 단어 시험지 / 문법 시험지에 맞춘다 */
 const PRINT_FORMATS = {
   words: {
-    title: 'A4 토익 어휘 시험지 미리보기',
+    title: '단어 시험지',
     opts: [
-      ['part5', '토익 Part 5 빈칸 4지선다 문제지'],
-      ['part5_answer', '토익 Part 5 정답 · 해설지'],
-      ['en2ko', '단어 확인용 (영단어 → 뜻 쓰기)'],
-      ['ko2en', '단어 확인용 (뜻 → 영단어 쓰기)'],
-      ['answer', '단어 확인용 정답지']
+      ['part5', 'Part 5 빈칸 문제지'],
+      ['part5_answer', 'Part 5 정답과 해설'],
+      ['en2ko', '영어 보고 뜻 쓰기'],
+      ['ko2en', '뜻 보고 영어 쓰기'],
+      ['answer', '단어 정답지']
     ]
   },
-  grammar: { title: 'A4 문법 시험지 미리보기', opts: [['en2ko', '문제지'], ['answer', '정답 · 해설지']] }
+  grammar: { title: '문법 시험지', opts: [['en2ko', '문제지'], ['answer', '정답과 해설']] }
 };
 function setPrintModalMode(kind) {
   const cfg = PRINT_FORMATS[kind] || PRINT_FORMATS.words;

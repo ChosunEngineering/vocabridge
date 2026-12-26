@@ -694,10 +694,10 @@ test('v11.8.2: 새 SW controllerchange 시 1회 자동 새로고침(무한 루�
 // 9. 버전 · 문서 · 테스트 목록 일관성
 // ---------------------------------------------------------------------------
 test('v11.8.2: 버전·서비스워커·문서·테스트 목록이 일관되게 갱신됐다', () => {
-  assert.equal(pkg.version, '11.8.4');
+  assert.equal(pkg.version, '11.8.5');
   assert.ok(pkg.scripts['test:unit'].includes('tests/unit/v1182_account_isolation.test.mjs'));
-  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.4</footer>'));
-  assert.ok(readme.startsWith('# VocaBridge v11.8.4'));
+  assert.ok(rootHtml.includes('<footer>VocaBridge v11.8.5</footer>'));
+  assert.ok(readme.startsWith('# VocaBridge v11.8.5'));
   assert.ok(readme.includes('v1182_account_isolation.test.mjs'));
   assert.ok(readme.includes('이전 계정'));
   assert.ok(gemini.includes('v11.8.3'));
