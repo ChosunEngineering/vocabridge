@@ -279,9 +279,9 @@ test('L5: 학생 온보딩 모달이 Escape 키로 닫힌다', () => {
 
 test('L6: 시험 요청 모달 마감 기한 입력이 모바일에서 한 줄 전체 폭을 쓴다', () => {
   const modal = sliceBetween(tutorHtml, 'id="assign-modal"', 'id="confirm-modal"');
-  assert.ok(modal.includes('grid grid-cols-2 sm:grid-cols-3 gap-2.5'));
+  assert.ok(modal.includes('grid grid-cols-2 sm:grid-cols-3 gap-3'));
   assert.ok(modal.includes('class="col-span-2 sm:col-span-1"'));
-  assert.ok(modal.includes('id="af-due" type="date" class="w-full min-w-0 px-3 py-2 text-sm'));
+  assert.ok(modal.includes('id="af-due" type="date" class="u-input'));
 });
 
 // ---------- L7: PKCE 없는 ?code= 정리 ----------

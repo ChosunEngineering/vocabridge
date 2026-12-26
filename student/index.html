@@ -204,7 +204,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       border-color: rgba(148, 163, 184, 0.14) !important;
       box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.55);
     }
-    html.dark .bg-slate-50, html.dark .bg-slate-50\/70 { background-color: #0d1424 !important; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/70 { background-color: #101217 !important; }
     html.dark .bg-slate-100 { background-color: #1e293b !important; }
     html.dark .bg-indigo-50, html.dark .bg-indigo-50\/70 { background-color: rgba(49, 46, 129, 0.34) !important; border-color: rgba(99, 102, 241, 0.36) !important; }
     html.dark .bg-amber-50, html.dark .bg-amber-50\/80 { background-color: rgba(120, 53, 15, 0.3) !important; border-color: rgba(245, 158, 11, 0.35) !important; }
@@ -220,8 +220,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #6ee7b7 !important; }
     html.dark .syllable-normal { background-color: #1e293b; color: #cbd5e1; border-color: rgba(148, 163, 184, 0.2); }
     html.dark .vb-kbd { background: #1e293b; border-color: #334155; box-shadow: 0 1px 0 #0f172a; color: #e2e8f0; }
-    html.dark input, html.dark select, html.dark textarea { background-color: #0d1424 !important; color: #f8fafc !important; border-color: #334155 !important; }
-    html.large-text { font-size: 112.5%; }
+    html.dark input, html.dark select, html.dark textarea { background-color: #101217 !important; color: #F0F1F3 !important; border-color: #3E434D !important; }
+    html.large-text #app-main, html.large-text .u-dhead, html.large-text .u-dbody { zoom: 1.15; }
 
     /* LMS App Shell (Canvas / Moodle 4.0 / Frappe LMS Pattern) */
     .vb-shell { display: flex; min-height: 100vh; width: 100%; }
@@ -360,11 +360,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     }
     @media (max-width: 639px) {
       /* Transform centered modals into native slide-up bottom sheets on phones */
-      div[id$="-modal"].fixed.inset-0 {
+      div[id$="-modal"].fixed.inset-0, .vb-g-modal.fixed.inset-0 {
         align-items: flex-end !important;
         padding: 0 !important;
       }
-      div[id$="-modal"].fixed.inset-0 > div {
+      div[id$="-modal"].fixed.inset-0 > div, .vb-g-modal.fixed.inset-0 > div {
         max-width: 100% !important;
         width: 100% !important;
         max-height: 90dvh !important;
@@ -584,7 +584,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     /* @vb-shared-css:base-ui:begin */
     /* VocaBridge 화면 부품. 값은 모두 docs/design-standard.md 의 기준에서 가져온다. */
     :root{--u-ink:#17191E;--u-body:#3E434D;--u-quiet:#5F6672;--u-line:#E4E6EA;--u-fill:#F0F1F3;--u-paper:#fff;--u-act:#3258C4;--u-on:#fff;--u-tint:#E9EEFB;--u-link:#3258C4;--u-ok:#227A54;--u-no:#C23D32}
-    html.dark{--u-ink:#F0F1F3;--u-body:#C4C8CF;--u-quiet:#A3ABB8;--u-line:#2A2D34;--u-fill:#23262D;--u-paper:#17191E;--u-act:#4C70DA;--u-tint:#1E2740;--u-link:#9DB4F5;--u-ok:#82C5A3;--u-no:#F09C94}
+    html.dark{color-scheme:dark;--u-ink:#F0F1F3;--u-body:#C4C8CF;--u-quiet:#A3ABB8;--u-line:#2A2D34;--u-fill:#23262D;--u-paper:#17191E;--u-act:#4C70DA;--u-tint:#1E2740;--u-link:#9DB4F5;--u-ok:#82C5A3;--u-no:#F09C94}
     .u-page{display:flex;flex-direction:column;gap:32px;max-width:640px;margin:0 auto}
     .u-page.wide{max-width:1024px}
     .u-card{padding:20px;border-radius:16px;background:var(--u-paper);color:var(--u-body)}
@@ -700,6 +700,41 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-g-ltab{font-size:15px}
     html.dark .vb-g-ltab{color:#9CA2AC}
     .u-list .grow>b,.u-list .grow>span{display:block}
+    /* 창: 제목, 내용, 아래 버튼의 세 칸. 내용만 스크롤된다. */
+    .u-dialog{display:flex;flex-direction:column;width:100%;max-width:512px;max-height:90vh;max-height:90dvh;border-radius:16px;background:var(--u-paper);color:var(--u-body);overflow:hidden;word-break:keep-all}
+    .u-dialog.narrow{max-width:400px}
+    .u-dialog.wide{max-width:768px}
+    .u-dform{display:flex;flex-direction:column;min-height:0}
+    .u-dhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 8px 8px 20px}
+    .u-dbody{display:flex;flex-direction:column;gap:20px;min-height:0;padding:8px 20px 20px;overflow-y:auto}
+    .u-dbody>*{flex:none}
+    .u-dbody.only{gap:8px;padding:20px 20px 12px}
+    .u-dbar{flex:none;padding:0 20px 12px}
+    .u-dfoot{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--u-line)}
+    .u-dfoot>.u-note{margin-right:auto}
+    .u-dbody.only+.u-dfoot{border-top:0}
+    .u-dialog .u-btn{background:var(--u-fill)}
+    .u-btn.u-btn.danger{background:#C23D32;color:#fff}
+    .u-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .u-inline{display:flex;gap:8px}
+    .u-inline>.u-input{flex:1;min-width:0}
+    .u-inline>.u-btn{flex:none}
+    .u-between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .u-box{padding:16px;border-radius:12px;background:var(--u-fill)}
+    .u-box .u-input,.u-box .u-btn{background:var(--u-paper)}
+    .u-fold>.u-stack{padding:8px 0 12px}
+    select.u-input{min-height:52px;padding-right:32px;text-overflow:ellipsis}
+    .vb-code{font-size:28px;line-height:1.3;font-weight:600;letter-spacing:0;color:var(--u-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .vb-code.big{font-size:40px}
+    .vb-room{text-align:center}
+    .vb-scrollbox{max-height:240px;overflow-y:auto}
+    @media (hover:none){.vb-keys{display:none}}
+    .vb-mark{border-radius:8px;background:var(--u-tint);color:var(--u-link);font-weight:600}
+    [hidden].u-btn,[hidden].u-en,.vb-code[hidden]{display:none}
+    .u-menu [hidden]{display:none!important}
+    .hidden:is(.u-btn,.u-stack,.u-box,.u-progress){display:none}
+    .u-dbody>p:empty{display:none}
+    @media (max-width:639px){.u-two.stack{grid-template-columns:1fr}}
     /* @vb-shared-css:base-ui:end */
     /* @vb-shared-css:grammar-ui:begin */
     /* VocaBridge V8 Shared Styles: grammar tab (synced into both apps by scripts/sync-shared.mjs) */
@@ -709,16 +744,16 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     @media (min-width:1024px){.vb-g-side{display:block;position:sticky;top:96px;max-height:calc(100vh - 112px);overflow:auto;background:#fff;border-radius:16px;padding:16px 12px 12px;scrollbar-width:thin}}
     .vb-g-sidehead{padding:2px 8px 12px}
     .vb-g-sidehead h2{font-size:22px;font-weight:600;color:#17191E}
-    .vb-g-sidehead p{margin-top:2px;font-size:13px;font-weight:600;color:#5F6672;font-variant-numeric:tabular-nums}
+    .vb-g-sidehead p{margin-top:2px;font-size:13px;font-weight:600;color:var(--u-quiet);font-variant-numeric:tabular-nums}
     .vb-g-grp{margin-top:16px}
-    .vb-g-grp>p{padding:0 8px 4px;font-size:13px;font-weight:600;color:#5F6672}
+    .vb-g-grp>p{padding:0 8px 4px;font-size:13px;font-weight:600;color:var(--u-quiet)}
     .vb-g-unit{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 8px;border-radius:12px;color:#3E434D}
     .vb-g-unit:hover{background:#F0F1F3}
     .vb-g-unit.on{background:#E9EEFB;color:#17191E}
-    .vb-g-unit .n{flex:none;width:20px;font-size:13px;font-weight:600;color:#5F6672;font-variant-numeric:tabular-nums}
+    .vb-g-unit .n{flex:none;width:20px;font-size:13px;font-weight:600;color:var(--u-quiet);font-variant-numeric:tabular-nums}
     .vb-g-unit.on .n{color:#3258C4}
     .vb-g-unit .t{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .vb-g-unit .s{flex:none;font-size:13px;font-weight:600;color:#5F6672;font-variant-numeric:tabular-nums}
+    .vb-g-unit .s{flex:none;font-size:13px;font-weight:600;color:var(--u-quiet);font-variant-numeric:tabular-nums}
     .vb-g-unit .s.done{color:#227A54}
     .vb-g-main{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:820px;width:100%}
     .vb-g-mbar{display:flex;gap:8px}
@@ -726,14 +761,14 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-g-select{flex:1;min-width:0;height:44px;padding:0 12px;border:0;border-radius:12px;background:#fff;color:#17191E;font-size:15px;font-weight:600}
     .vb-g-card{background:#fff;border-radius:16px;padding:20px}
     @media (min-width:640px){.vb-g-card{padding:24px 32px}}
-    .vb-g-eyebrow{font-size:13px;font-weight:600;color:#5F6672}
+    .vb-g-eyebrow{font-size:13px;font-weight:600;color:var(--u-quiet)}
     .vb-g-title{margin-top:4px;font-size:28px;line-height:1.3;font-weight:600;color:#17191E}
     .vb-g-headrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
     .vb-g-tabs{margin-top:16px;max-width:320px}
-    .vb-g-tabs button span{margin-left:4px;font-weight:600;color:#5F6672;font-variant-numeric:tabular-nums}
+    .vb-g-tabs button span{margin-left:4px;font-weight:600;color:var(--u-quiet);font-variant-numeric:tabular-nums}
     .vb-g-summary{font-size:15px;line-height:1.5;color:#3E434D}
     .vb-g-formula{margin-top:16px;padding:16px 16px;border-radius:12px;background:#F0F1F3}
-    .vb-g-formula span{display:block;margin-bottom:4px;font-size:13px;font-weight:600;color:#5F6672}
+    .vb-g-formula span{display:block;margin-bottom:4px;font-size:13px;font-weight:600;color:var(--u-quiet)}
     .vb-g-formula p{font-size:15px;line-height:1.5;font-weight:600;color:#17191E;word-break:keep-all}
     .vb-g-formula p+p{margin-top:4px}
     .vb-g-h{margin:32px 0 12px;font-size:13px;font-weight:600;color:#17191E}
@@ -746,12 +781,12 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-g-pair p{display:flex;gap:8px;font-size:15px;line-height:1.5}
     .vb-g-pair i{flex:none;width:12px;font-style:normal;font-weight:600}
     .vb-g-pair .ok{color:#17191E;font-weight:600}.vb-g-pair .ok i{color:#227A54}
-    .vb-g-pair .bad{color:#5F6672}.vb-g-pair .bad i{color:#C23D32}
+    .vb-g-pair .bad{color:var(--u-quiet)}.vb-g-pair .bad i{color:#C23D32}
     .vb-g-pair .bad span{text-decoration:line-through;text-decoration-color:rgba(194,61,50,.55)}
     .vb-g-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
     .vb-g-table{width:100%;border-collapse:collapse;font-size:13px}
-    .vb-g-table th{text-align:left;padding:8px 12px;font-size:13px;font-weight:600;color:#5F6672;border-bottom:1px solid rgba(23,25,30,.1);white-space:nowrap}
-    .vb-g-table td{padding:12px;vertical-align:top;line-height:1.5;color:#5F6672;border-bottom:1px solid rgba(23,25,30,.06)}
+    .vb-g-table th{text-align:left;padding:8px 12px;font-size:13px;font-weight:600;color:var(--u-quiet);border-bottom:1px solid rgba(23,25,30,.1);white-space:nowrap}
+    .vb-g-table td{padding:12px;vertical-align:top;line-height:1.5;color:var(--u-quiet);border-bottom:1px solid rgba(23,25,30,.06)}
     .vb-g-table td:first-child{min-width:150px;font-weight:600;color:#17191E}
     .vb-g-table td:nth-child(2){min-width:110px;font-weight:600;color:#3E434D}
     .vb-g-more{margin-top:24px;padding-top:16px;border-top:1px solid rgba(23,25,30,.07)}
@@ -763,49 +798,49 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-g-more h4{font-size:15px;font-weight:600;color:#17191E}
     .vb-g-more p{margin-top:4px;font-size:15px;line-height:1.5;color:#3E434D}
     .vb-g-words{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px}
-    .vb-g-words>span{width:100%;font-size:13px;font-weight:600;color:#5F6672}
+    .vb-g-words>span{width:100%;font-size:13px;font-weight:600;color:var(--u-quiet)}
     .vb-g-word{height:44px;padding:0 12px;border-radius:999px;background:#F0F1F3;color:#17191E;font-size:13px;font-weight:600}
     .vb-g-word:hover{background:#E4E6EA}
-    .vb-g-word em{margin-left:4px;font-style:normal;font-weight:400;color:#5F6672}
+    .vb-g-word em{margin-left:4px;font-style:normal;font-weight:400;color:var(--u-quiet)}
     .vb-g-cta{margin-top:32px;display:flex;flex-direction:column;gap:8px}
     .vb-g-cta .vb-study-reveal span{font-size:13px;font-weight:600;color:#C7D3F8}
     .vb-g-btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 16px;border-radius:12px;background:#F0F1F3;color:#17191E;font-size:15px;font-weight:600}
     .vb-g-btn:hover:not(:disabled){background:#E4E6EA}
     .vb-g-btn.primary{background:#3258C4;color:#fff}.vb-g-btn.primary:hover:not(:disabled){background:#2947A3}
-    .vb-g-btn:disabled{background:#F0F1F3;color:#5F6672;cursor:default}
+    .vb-g-btn:disabled{background:#F0F1F3;color:var(--u-quiet);cursor:default}
     .vb-g-qtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
-    .vb-g-score{flex:none;font-size:13px;font-weight:600;color:#5F6672;font-variant-numeric:tabular-nums}
+    .vb-g-score{flex:none;font-size:13px;font-weight:600;color:var(--u-quiet);font-variant-numeric:tabular-nums}
     .vb-g-sentence{margin:24px 0 24px;font-size:22px;line-height:1.5;font-weight:600;color:#17191E;letter-spacing:-.01em}
     .vb-g-blank{display:inline-block;min-width:84px;padding:0 8px;line-height:1.3;text-align:center;border-bottom:2px solid #17191E}
     .vb-g-blank.fill{color:#3258C4;border-bottom-color:#3258C4}
     .vb-g-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
     .vb-g-opt{position:relative;display:flex;align-items:center;min-height:52px;padding:12px 12px 12px 32px;border-radius:12px;background:#F0F1F3;color:#17191E;font-size:15px;font-weight:600;text-align:left;line-height:1.3}
-    .vb-g-opt kbd{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-family:inherit;font-size:13px;font-weight:600;color:#5F6672}
+    .vb-g-opt kbd{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-family:inherit;font-size:13px;font-weight:600;color:var(--u-quiet)}
     .vb-g-opt:hover:not(:disabled){background:#E4E6EA}
     .vb-g-opt:disabled{cursor:default}
     .vb-g-opt.is-ans{background:#EEF7F2;color:#227A54;box-shadow:inset 0 0 0 1.5px #227A54}
     .vb-g-opt.is-wrong{background:#FDF2F1;color:#C23D32;box-shadow:inset 0 0 0 1.5px #C23D32}
-    .vb-g-opt.is-dim{color:#5F6672}
+    .vb-g-opt.is-dim{color:var(--u-quiet)}
     .vb-g-fb{margin-top:16px;padding:16px 16px;border-radius:12px;background:#F0F1F3}
     .vb-g-fb strong{display:block;font-size:15px;font-weight:600}
     .vb-g-fb.ok strong{color:#227A54}.vb-g-fb.bad strong{color:#C23D32}
     .vb-g-fb p{margin-top:4px;font-size:15px;line-height:1.5;color:#3E434D}
-    .vb-g-fb p.vb-g-note{font-size:13px;color:#5F6672}
+    .vb-g-fb p.vb-g-note{font-size:13px;color:var(--u-quiet)}
     .vb-g-next{margin-top:12px;height:52px;font-size:15px}
     .vb-g-q .vb-study-dock-hint{margin-top:12px}
     .vb-g-big{margin-top:8px;font-size:40px;line-height:1;font-weight:600;color:#17191E;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-    .vb-g-big span{margin-left:4px;font-size:22px;color:#5F6672;letter-spacing:0}
+    .vb-g-big span{margin-left:4px;font-size:22px;color:var(--u-quiet);letter-spacing:0}
     .vb-g-sum .vb-g-summary{margin-top:8px}
     .vb-g-wlist{border-top:1px solid rgba(23,25,30,.07)}
     .vb-g-witem{padding:12px 0;border-bottom:1px solid rgba(23,25,30,.07)}
     .vb-g-witem .q{font-size:15px;line-height:1.5;font-weight:600;color:#17191E}
     .vb-g-witem .q .vb-g-blank{min-width:0;border-bottom-width:1.5px}
-    .vb-g-witem .a{margin-top:2px;font-size:13px;color:#5F6672}
+    .vb-g-witem .a{margin-top:2px;font-size:13px;color:var(--u-quiet)}
     .vb-g-witem .a b{color:#C23D32}.vb-g-witem .a b.ok{color:#227A54}
     .vb-g-actions{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
     .vb-g-revpanel{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
     .vb-g-revpanel h3{font-size:15px;font-weight:600;color:#17191E}
-    .vb-g-revpanel p{margin-top:2px;font-size:13px;line-height:1.5;color:#5F6672}
+    .vb-g-revpanel p{margin-top:2px;font-size:13px;line-height:1.5;color:var(--u-quiet)}
     html.dark .vb-g-side,html.dark .vb-g-card{background:#17191E}html.dark .vb-g-select{background:#17191E!important;color:#F0F1F3}
     html.dark .vb-g-sidehead h2,html.dark .vb-g-title,html.dark .vb-g-h,html.dark .vb-g-formula p,html.dark .vb-g-more h4,html.dark .vb-g-pair .ok,html.dark .vb-g-table td:first-child,html.dark .vb-g-sentence,html.dark .vb-g-big,html.dark .vb-g-witem .q,html.dark .vb-g-revpanel h3,html.dark .vb-g-select,html.dark .vb-g-unit.on{color:#F0F1F3}
     html.dark .vb-g-summary,html.dark .vb-g-steps li,html.dark .vb-g-fb p,html.dark .vb-g-table td:nth-child(2),html.dark .vb-g-unit{color:#C4C8CF}
@@ -817,7 +852,6 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     html.dark .vb-g-btn.primary{background:#4C70DA;color:#fff}
     html.dark .vb-g-opt.is-ans{background:#0B261B;color:#82C5A3;box-shadow:inset 0 0 0 1.5px #2F9266}
     html.dark .vb-g-opt.is-wrong{background:#3B110E;color:#F09C94;box-shadow:inset 0 0 0 1.5px #D94F43}
-    html.dark .vb-g-opt.is-dim{color:#535965}
     html.dark .vb-g-steps b{background:#F0F1F3;color:#17191E}
     html.dark .vb-g-blank{border-bottom-color:#F0F1F3}html.dark .vb-g-blank.fill{color:#8FA8EE;border-bottom-color:#8FA8EE}
     html.dark .vb-g-more summary{color:#8FA8EE}
@@ -835,43 +869,43 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-g-stats{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .vb-g-stats.tight{margin-top:0}
     .vb-g-stats>div{padding:12px 16px;border-radius:12px;background:#F0F1F3;min-width:0}
-    .vb-g-stats span{display:block;font-size:13px;font-weight:600;color:#5F6672}
+    .vb-g-stats span{display:block;font-size:13px;font-weight:600;color:var(--u-quiet)}
     .vb-g-stats b{display:block;margin-top:2px;font-size:22px;font-weight:600;color:#17191E;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .vb-g-stats b small{margin-left:4px;font-size:13px;font-weight:600;color:#5F6672;letter-spacing:0}
+    .vb-g-stats b small{margin-left:4px;font-size:13px;font-weight:600;color:var(--u-quiet);letter-spacing:0}
     .vb-g-ctas{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
     @media (min-width:720px){.vb-g-ctas{grid-template-columns:repeat(3,minmax(0,1fr))}}
     .vb-g-cta-card{display:flex;flex-direction:column;gap:8px}
     .vb-g-cta-card .k{font-size:13px;font-weight:600;color:#3258C4}
     .vb-g-cta-card h3{font-size:17px;line-height:1.3;font-weight:600;color:#17191E;letter-spacing:-.01em;word-break:keep-all}
-    .vb-g-cta-card p{flex:1;font-size:13px;line-height:1.5;color:#5F6672;word-break:keep-all}
+    .vb-g-cta-card p{flex:1;font-size:13px;line-height:1.5;color:var(--u-quiet);word-break:keep-all}
     .vb-g-cta-card .row{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
     .vb-g-btn.sm{height:44px;padding:0 12px;font-size:13px;border-radius:12px}
     .vb-g-h.first{margin-top:0}
-    .vb-g-muted{margin-top:12px;font-size:13px;line-height:1.5;color:#5F6672}
+    .vb-g-muted{margin-top:12px;font-size:13px;line-height:1.5;color:var(--u-quiet)}
     .vb-g-h.first+.vb-g-muted{margin-top:0}
     .vb-g-byunit{border-top:1px solid rgba(23,25,30,.07)}
     .vb-g-grp2+.vb-g-grp2{margin-top:16px}
-    .vb-g-grp2>p{padding:8px 0;font-size:13px;font-weight:600;color:#5F6672}
+    .vb-g-grp2>p{padding:8px 0;font-size:13px;font-weight:600;color:var(--u-quiet)}
     .vb-g-urow{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 4px;text-align:left;border-bottom:1px solid rgba(23,25,30,.07);color:#17191E}
     button.vb-g-urow:hover{background:#F0F1F3}
-    .vb-g-urow .n{flex:none;width:20px;font-size:13px;font-weight:600;color:#5F6672;font-variant-numeric:tabular-nums}
+    .vb-g-urow .n{flex:none;width:20px;font-size:13px;font-weight:600;color:var(--u-quiet);font-variant-numeric:tabular-nums}
     .vb-g-urow .t{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .vb-g-urow .s{flex:none;font-size:13px;font-weight:600;color:#5F6672;font-variant-numeric:tabular-nums}
+    .vb-g-urow .s{flex:none;font-size:13px;font-weight:600;color:var(--u-quiet);font-variant-numeric:tabular-nums}
     .vb-g-bar{flex:none;position:relative;width:72px;height:6px;border-radius:8px;background:#E4E6EA;overflow:hidden}
     @media (min-width:640px){.vb-g-bar{width:120px}}
     .vb-g-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:#3258C4}
     .vb-g-bar.good i{background:#227A54}.vb-g-bar.bad i{background:#C23D32}
-    .vb-g-lv{flex:none;min-width:52px;text-align:center;padding:4px 8px;border-radius:999px;background:#F0F1F3;color:#5F6672;font-size:13px;font-weight:600}
+    .vb-g-lv{flex:none;min-width:52px;text-align:center;padding:4px 8px;border-radius:999px;background:#F0F1F3;color:var(--u-quiet);font-size:13px;font-weight:600}
     .vb-g-lv.weak{background:#FDF2F1;color:#C23D32}.vb-g-lv.mid{background:#F0F1F3;color:#3E434D}.vb-g-lv.good{background:#EEF7F2;color:#227A54}
     @media (max-width:479px){.vb-g-lv{display:none}}
     .vb-g-mocks{border-top:1px solid rgba(23,25,30,.07)}
-    .vb-g-mocks>div{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(23,25,30,.07);font-size:13px;color:#5F6672;font-variant-numeric:tabular-nums}
+    .vb-g-mocks>div{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(23,25,30,.07);font-size:13px;color:var(--u-quiet);font-variant-numeric:tabular-nums}
     .vb-g-mocks b{flex:1;font-size:15px;font-weight:600;color:#17191E}
     .vb-g-map{margin-top:20px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
-    .vb-g-map .c{display:flex;align-items:center;justify-content:center;height:32px;border-radius:8px;background:#F0F1F3;color:#5F6672;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+    .vb-g-map .c{display:flex;align-items:center;justify-content:center;height:32px;border-radius:8px;background:#F0F1F3;color:var(--u-quiet);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
     .vb-g-map .c.ok{background:#EEF7F2;color:#227A54;box-shadow:inset 0 0 0 1.5px #227A54}
     .vb-g-map .c.bad{background:#FDF2F1;color:#C23D32;box-shadow:inset 0 0 0 1.5px #C23D32}
-    .vb-g-legend{margin-top:12px;display:flex;flex-wrap:wrap;gap:12px;font-size:13px;font-weight:600;color:#5F6672}
+    .vb-g-legend{margin-top:12px;display:flex;flex-wrap:wrap;gap:12px;font-size:13px;font-weight:600;color:var(--u-quiet)}
     .vb-g-legend span{display:inline-flex;align-items:center;gap:4px}
     .vb-g-legend i{width:10px;height:10px;border-radius:8px;background:#F0F1F3}
     .vb-g-legend i.ok{background:#227A54}.vb-g-legend i.bad{background:#C23D32}
@@ -880,31 +914,15 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-g-navrow .vb-g-btn{height:52px;flex:none;padding:0 20px}
     .vb-g-navrow .vb-g-next{margin-top:0;flex:1}
     .vb-g-big em{margin-left:12px;font-style:normal;font-size:22px;font-weight:600;color:#3258C4;letter-spacing:0}
-    .vb-g-mline{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#5F6672}
+    .vb-g-mline{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--u-quiet)}
     .vb-g-mline b{color:#17191E}
     .vb-g-witem .e{margin-top:4px;font-size:13px;line-height:1.5;color:#3E434D}
-    .vb-g-witem .u{color:#5F6672}
-    .vb-g-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(23,25,30,.45)}
-    .vb-g-mbox{width:100%;max-width:620px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 40px -12px rgba(23,25,30,.35)}
-    .vb-g-mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 20px 12px}
-    .vb-g-mhead h2{font-size:17px;font-weight:600;color:#17191E}
-    .vb-g-x{height:34px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:600;color:#3E434D}
-    .vb-g-x:hover{background:#F0F1F3}
-    .vb-g-mbody{flex:1;overflow:auto;padding:4px 20px 12px;display:flex;flex-direction:column;gap:16px}
-    .vb-g-mfoot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 20px 20px;border-top:1px solid rgba(23,25,30,.07)}
-    .vb-g-mfoot .vb-g-muted{flex:1;margin:0}
-    .vb-g-field{display:flex;flex-direction:column;gap:8px;min-width:0}
-    .vb-g-field>span{font-size:13px;font-weight:600;color:#3E434D}
-    .vb-g-field>span em{margin-left:8px;font-style:normal;font-weight:600;color:#3258C4}
-    .vb-g-field input[type=text],.vb-g-field input[type=number],.vb-g-field input[type=date],.vb-g-field select,.vb-g-field textarea{width:100%;min-height:44px;padding:12px 12px;border-radius:12px;border:1px solid #E4E6EA;background:#fff;color:#17191E;font-size:15px}
-    .vb-g-field textarea{min-height:64px;line-height:1.5}
-    .vb-g-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    @media (max-width:479px){.vb-g-grid3{grid-template-columns:minmax(0,1fr)}}
+    .vb-g-witem .u{color:var(--u-quiet)}
     .vb-g-unitpick{max-height:260px;overflow:auto;padding:4px 12px 12px;border-radius:12px;background:#F0F1F3}
     .vb-g-unitpick fieldset{margin-top:8px}
     .vb-g-unitpick legend{font-size:13px;font-weight:600;color:#17191E}
     .vb-g-unitpick label{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;color:#3E434D}
-    .vb-g-unitpick label b{width:18px;font-size:13px;color:#5F6672;font-variant-numeric:tabular-nums}
+    .vb-g-unitpick label b{width:18px;font-size:13px;color:var(--u-quiet);font-variant-numeric:tabular-nums}
     .vb-g-unitpick input,.vb-g-seg3 input{width:16px;height:16px;accent-color:#3258C4}
     .vb-g-seg3{display:flex;gap:8px}
     .vb-g-seg3 label{flex:1}
@@ -914,20 +932,17 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-g-seg3 input:focus-visible+span{outline:2px solid #3258C4;outline-offset:2px}
     html.dark .vb-g-sidebtn,html.dark .vb-g-stats>div,html.dark .vb-g-map .c,html.dark .vb-g-lv,html.dark .vb-g-unitpick,html.dark .vb-g-seg3 span{background:#1C1F25;color:#C4C8CF}
     html.dark .vb-g-sidebtn.on{background:#1E2740;color:#C7D3F8}
-    html.dark .vb-g-stats b,html.dark .vb-g-cta-card h3,html.dark .vb-g-mocks b,html.dark .vb-g-mline b,html.dark .vb-g-mhead h2,html.dark .vb-g-unitpick legend,html.dark .vb-g-urow{color:#F0F1F3}
-    html.dark .vb-g-cta-card p,html.dark .vb-g-muted,html.dark .vb-g-urow .s,html.dark .vb-g-mocks>div,html.dark .vb-g-witem .e,html.dark .vb-g-unitpick label,html.dark .vb-g-field>span{color:#9CA2AC}
-    html.dark .vb-g-cta-card .k,html.dark .vb-g-big em,html.dark .vb-g-field>span em{color:#8FA8EE}
+    html.dark .vb-g-stats b,html.dark .vb-g-cta-card h3,html.dark .vb-g-mocks b,html.dark .vb-g-mline b,html.dark .vb-g-unitpick legend,html.dark .vb-g-urow{color:#F0F1F3}
+    html.dark .vb-g-cta-card p,html.dark .vb-g-muted,html.dark .vb-g-urow .s,html.dark .vb-g-mocks>div,html.dark .vb-g-witem .e,html.dark .vb-g-unitpick label{color:#9CA2AC}
+    html.dark .vb-g-cta-card .k,html.dark .vb-g-big em{color:#8FA8EE}
     html.dark .vb-g-bar{background:#2A2D34}
     html.dark button.vb-g-urow:hover{background:#1C1F25}
-    html.dark .vb-g-urow,html.dark .vb-g-byunit,html.dark .vb-g-mocks,html.dark .vb-g-mocks>div,html.dark .vb-g-mfoot{border-color:rgba(255,255,255,.07)}
+    html.dark .vb-g-urow,html.dark .vb-g-byunit,html.dark .vb-g-mocks,html.dark .vb-g-mocks>div{border-color:rgba(255,255,255,.07)}
     html.dark .vb-g-map .c.ok,html.dark .vb-g-lv.good{background:#0B261B;color:#82C5A3}
     html.dark .vb-g-map .c.bad,html.dark .vb-g-lv.weak{background:#3B110E;color:#F09C94}
     html.dark .vb-g-opt.is-sel{background:#1E2740;color:#C7D3F8;box-shadow:inset 0 0 0 1.5px #4C70DA}
     html.dark .vb-g-timer{background:#F0F1F3;color:#17191E}html.dark .vb-g-timer.low{background:#D94F43;color:#fff}
-    html.dark .vb-g-mbox{background:#17191E}
-    html.dark .vb-g-field input[type=text],html.dark .vb-g-field input[type=number],html.dark .vb-g-field input[type=date],html.dark .vb-g-field select,html.dark .vb-g-field textarea{background:#1C1F25;border-color:#2A2D34;color:#F0F1F3}
     html.dark .vb-g-seg3 input:checked+span{background:#F0F1F3;color:#17191E}
-    html.dark .vb-g-x{color:#C4C8CF}html.dark .vb-g-x:hover{background:#23262D}
     .vb-g-chips{display:flex;flex-wrap:wrap;gap:8px}
     .vb-g-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:999px;background:#FDF2F1;color:#17191E;font-size:13px;font-weight:600}
     .vb-g-chip:hover{background:#FBE5E3}
@@ -936,8 +951,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     html.dark .vb-g-chip{background:#3B110E;color:#F0F1F3}html.dark .vb-g-chip:hover{background:#4A1713}html.dark .vb-g-chip b{color:#F09C94}
     .vb-exam-sentence{margin:12px 0 4px}
     /* v10.6 · 5번째 선지 '모름' (오답 처리) */
-    .vb-g-opt.vb-g-opt-dk{grid-column:1/-1;min-height:44px;background:transparent;color:#5F6672;font-weight:600;box-shadow:inset 0 0 0 1.5px #D5D8DE;border:0}
-    .vb-g-opt.vb-g-opt-dk em{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#5F6672}
+    .vb-g-opt.vb-g-opt-dk{grid-column:1/-1;min-height:44px;background:transparent;color:var(--u-quiet);font-weight:600;box-shadow:inset 0 0 0 1.5px #D5D8DE;border:0}
+    .vb-g-opt.vb-g-opt-dk em{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:var(--u-quiet)}
     .vb-g-opt.vb-g-opt-dk:hover:not(:disabled){background:#F0F1F3}
     .vb-g-opt.vb-g-opt-dk.is-sel{background:#E9EEFB;color:#2947A3;box-shadow:inset 0 0 0 1.5px #3258C4}
     .vb-g-opt.vb-g-opt-dk.is-wrong{background:#FDF2F1;color:#C23D32;box-shadow:inset 0 0 0 1.5px #C23D32}
@@ -987,79 +1002,20 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     /* @vb-shared-css:today-ui:end */
     /* @vb-shared-css:report-ui:begin */
     /* VocaBridge V8 Shared Styles: 선생님 결과 분석 + 문법 시험지 인쇄 (synced into both apps by scripts/sync-shared.mjs) */
-    .vb-rp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    @media (min-width:768px){.vb-rp-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-    .vb-rp-tile{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:16px;background:#fff}
-    .vb-rp-tile span{font-size:13px;font-weight:600;color:#5F6672}
-    .vb-rp-tile b{font-size:28px;line-height:1;font-weight:600;color:#17191E;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-    .vb-rp-tile small{font-size:13px;color:#5F6672;font-variant-numeric:tabular-nums}
-    .vb-rp-card{display:flex;flex-direction:column;gap:16px;padding:20px;border-radius:16px;background:#fff}
-    @media (min-width:640px){.vb-rp-card{padding:24px 32px}}
-    .vb-rp-head h3{font-size:17px;line-height:1.3;font-weight:600;color:#17191E;letter-spacing:-.01em}
-    .vb-rp-head p{margin-top:2px;font-size:13px;color:#5F6672}
-    .vb-rp-head.row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
-    .vb-rp-back{display:inline-flex;align-items:center;gap:4px;margin-bottom:8px;font-size:13px;font-weight:600;color:#3258C4}
-    .vb-rp-back::before{content:'‹';font-size:15px;line-height:1}
-    .vb-rp-back:hover{text-decoration:underline}
-    .vb-rp-actions{display:flex;flex-wrap:wrap;gap:8px}
-    .vb-rp-roster{display:flex;flex-direction:column;border-top:1px solid rgba(23,25,30,.07)}
-    .vb-rp-tr{display:grid;grid-template-columns:minmax(120px,1.3fr) 60px 76px 76px 44px minmax(160px,2fr);align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 8px;border-bottom:1px solid rgba(23,25,30,.07);text-align:left;font-size:15px;color:#17191E;font-variant-numeric:tabular-nums}
-    .vb-rp-tr:not(.th):hover{background:#F0F1F3}
-    .vb-rp-tr.th{min-height:36px;font-size:13px;font-weight:600;color:#5F6672}
-    .vb-rp-tr .nm{display:flex;flex-direction:column;min-width:0}
-    .vb-rp-tr .nm b{font-weight:600;color:#17191E}
-    .vb-rp-tr .nm em{font-style:normal;font-size:13px;color:#5F6672;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .vb-rp-tr .warn{color:#C23D32;font-weight:600}
-    .vb-rp-tr .wk{font-size:13px;color:#3E434D;line-height:1.3}
-    .vb-rp-tr .wk i{font-style:normal;color:#5F6672}
-    @media (max-width:767px){
-      .vb-rp-tr.th{display:none}
-      .vb-rp-tr{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:4px;padding:12px 4px}
-      .vb-rp-tr .nm{grid-column:1 / -1}
-      .vb-rp-tr .wk{grid-column:1 / -1}
-      .vb-rp-tr [data-k]::before{content:attr(data-k) ' ';font-size:13px;font-weight:600;color:#5F6672}
-    }
-    .vb-rp-grid{display:grid;grid-template-columns:1fr;gap:20px}
-    @media (min-width:1024px){.vb-rp-grid{grid-template-columns:1fr 1fr;gap:32px}}
-    .vb-rp-grid h4{margin:4px 0 8px;font-size:15px;font-weight:600;color:#17191E}
-    .vb-rp-grid h4 small{margin-left:8px;font-size:13px;font-weight:600;color:#5F6672}
-    .vb-rp-grid > div > h4:not(:first-child){margin-top:20px}
-    .vb-rp-scores{display:flex;flex-direction:column;gap:8px}
-    .vb-rp-scores > div{display:grid;grid-template-columns:40px minmax(0,1fr) 32px minmax(60px,110px) 32px;align-items:center;gap:8px;font-size:13px;color:#3E434D}
-    .vb-rp-scores .d{color:#5F6672;font-variant-numeric:tabular-nums}
-    .vb-rp-scores .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .vb-rp-scores .k{font-size:13px;font-weight:600;color:#5F6672;text-align:center;padding:2px 0;border-radius:8px;background:#F0F1F3}
-    .vb-rp-scores .bar,.vb-rp-split .bar{display:block;height:6px;border-radius:8px;background:#E4E6EA;overflow:hidden}
-    .vb-rp-scores .bar i,.vb-rp-split .bar i{display:block;height:100%;border-radius:8px;background:#3258C4}
-    .vb-rp-scores .bar i.ok{background:#227A54}.vb-rp-scores .bar i.bad{background:#C23D32}
-    .vb-rp-scores b{text-align:right;font-weight:600;color:#17191E;font-variant-numeric:tabular-nums}
-    .vb-rp-words{display:flex;flex-wrap:wrap;gap:8px}
-    .vb-rp-words span{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:8px;background:#F0F1F3;box-shadow:inset 0 0 0 1px #E4E6EA;font-size:13px;color:#17191E}
-    .vb-rp-words em{font-style:normal;font-size:13px;font-weight:600;color:#C23D32}
-    .vb-rp-dk-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#E9EEFB;border:1px solid #C9D6F5;color:#3258C4;font-size:13px;font-weight:600}
-    .vb-rp-dk-tag{display:inline-block;margin-left:4px;padding:1px 4px;border-radius:8px;background:#F0F2F5;color:#3E434D;font-style:normal;font-size:13px;font-weight:600;vertical-align:1px}
-    html.dark .vb-rp-dk-pill{background:#1E2942;border-color:#324673;color:#8BA7F0}
-    html.dark .vb-rp-dk-tag{background:#2A2E37;color:#CED2D8}
-    .vb-rp-split{display:grid;grid-template-columns:1fr;gap:12px}
-    @media (min-width:640px){.vb-rp-split{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    .vb-rp-split > div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 8px}
-    .vb-rp-split span{font-size:13px;font-weight:600;color:#3E434D}
-    .vb-rp-split b{font-size:22px;font-weight:600;color:#17191E;font-variant-numeric:tabular-nums}
-    .vb-rp-split .bar{grid-column:1 / -1}
-    .vb-rp-split small{grid-column:1 / -1;font-size:13px;color:#5F6672}
-    .vb-rp-note{font-size:13px;line-height:1.5;color:#3E434D}
-    html.dark .vb-rp-tile,html.dark .vb-rp-card{background:#17191E}
-    html.dark .vb-rp-tile b,html.dark .vb-rp-head h3,html.dark .vb-rp-tr .nm b,html.dark .vb-rp-grid h4,html.dark .vb-rp-scores b,html.dark .vb-rp-split b,html.dark .vb-rp-words span{color:#F0F1F3}
-    html.dark .vb-rp-tile span,html.dark .vb-rp-head p,html.dark .vb-rp-note,html.dark .vb-rp-tr .wk,html.dark .vb-rp-split span{color:#9CA2AC}
-    html.dark .vb-rp-tr{color:#E4E6EA;border-color:rgba(255,255,255,.07)}
-    html.dark .vb-rp-roster{border-color:rgba(255,255,255,.07)}
-    html.dark .vb-rp-tr:not(.th):hover{background:#1C1F25}
-    html.dark .vb-rp-tr .warn{color:#E66E63}
-    html.dark .vb-rp-scores > div{color:#CED2D8}
-    html.dark .vb-rp-scores .k{background:#23262D;color:#9CA2AC}
-    html.dark .vb-rp-scores .bar,html.dark .vb-rp-split .bar{background:#2A2D34}
-    html.dark .vb-rp-words span{background:#1C1F25;box-shadow:inset 0 0 0 1px #2A2D34}
-    html.dark .vb-rp-back{color:#7090E6}
+    .vb-rp-avg{text-align:right;white-space:nowrap}
+    .vb-rp-wl{display:grid;grid-template-columns:1fr;column-gap:32px}
+    .vb-rp-wl li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0}
+    @media (min-width:640px){.vb-rp-wl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .vb-rp-kind{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;line-height:1.5;color:var(--u-body)}
+    .vb-rp-kind b{font-weight:600;color:var(--u-ink);font-variant-numeric:tabular-nums}
+    .vb-rp-kind .u-progress{grid-column:1 / -1}
+    .vb-rp-res{display:flex;flex-direction:column;gap:8px;padding:20px 0;border-bottom:1px solid var(--u-line)}
+    .vb-rp-res:last-of-type{border-bottom:0;padding-bottom:0}
+    .vb-rp-res .u-between{align-items:flex-start}
+    .vb-rp-score{flex:none;text-align:right}
+    .vb-rp-score b{display:block;font-size:22px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums}
+    .vb-rp-more{width:100%;margin-top:16px}
+    .u-inline>.grow{flex:1}
     /* 문법 시험지 (인쇄 미리보기와 인쇄 영역 모두 흰 종이 기준) */
     .vb-pr{background:#fff;color:#17191E;padding:24px;border-radius:12px;font-size:13px;line-height:1.5}
     .vb-pr-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:2px solid #17191E}
@@ -1081,23 +1037,6 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-pr-key li span{margin-left:8px;font-size:13px;color:#5F6672}
     .vb-pr-key li em{display:block;font-style:normal;font-size:13px;color:#3E434D}
     .vb-g-urow.thin{opacity:.55}
-    .vb-rp-more{width:100%}
-    .vb-rp-diag-box{display:flex;flex-direction:column;gap:12px;padding:16px 16px;border-radius:12px;background:#F7F8FA;border:1px solid #E4E6EA}
-    .vb-rp-diag-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    @media (min-width:768px){.vb-rp-diag-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
-    .vb-rp-diag-metrics > div{display:flex;flex-direction:column;gap:2px}
-    .vb-rp-diag-metrics span{font-size:13px;font-weight:600;color:#5F6672}
-    .vb-rp-diag-metrics b{font-size:17px;font-weight:600;color:#17191E;font-variant-numeric:tabular-nums}
-    .vb-rp-diag-metrics small{font-size:13px;color:#5F6672}
-    .vb-rp-diag-rx{font-size:13px;line-height:1.5;color:#17191E;padding-top:8px;border-top:1px solid #E4E6EA}
-    .vb-rp-diag-rx b{color:#3258C4;font-weight:600}
-    .vb-rp-trend{font-weight:600}
-    .vb-rp-trend.up{color:#227A54}
-    .vb-rp-trend.down{color:#C23D32}
-    html.dark .vb-rp-diag-box{background:#1C1F25;border-color:#2A2D34}
-    html.dark .vb-rp-diag-metrics b{color:#F0F1F3}
-    html.dark .vb-rp-diag-rx{color:#CED2D8;border-color:#2A2D34}
-    html.dark .vb-rp-diag-rx b{color:#8BA7F0}
     /* @vb-shared-css:report-ui:end */
     /* @vb-shared-css:nav-ui:begin */
     /* v8.1 단어 미리보기 창 + 뒤로가기 안내창 (shared/nav-ui.mjs) — C안: 회색 바탕 위 흰 면, 코발트 단색, 굵은 표제어 */
@@ -1523,7 +1462,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-account-card[data-p="kakao"] .vb-account-avatar { background: #FEE500; color: #191919; }
     .vb-account-card[data-p="google"] .vb-account-avatar { background: #e8f0fe; color: #1a56db; }
     .vb-account-name { font-size: 15px; font-weight: 600; color: #17191e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .vb-account-sub { font-size: 13px; color: #5F6672; margin-top: 2px; }
+    .vb-account-sub { font-size: 13px; color: var(--u-quiet, #5F6672); margin-top: 2px; }
     .vb-account-logout { margin-left: auto; flex: none; min-height: 36px; padding: 0 16px; border-radius: 12px; border: 1px solid #E4E6EA; background: #fff; font-size: 13px; font-weight: 600; color: #3E434D; cursor: pointer; }
     .vb-account-logout:hover { background: #F0F1F3; color: #17191E; }
     .vb-account-logout:focus-visible { outline: 2px solid #3258C4; outline-offset: 2px; }
@@ -1763,14 +1702,14 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     .vb-consent-error { color: #C23D32; font-size: 13px; font-weight: 600; margin: 8px 0 0; }
     .vb-legal-links {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      padding: 8px 0 0; font-size: 13px; color: #5f6672;
+      padding: 8px 0 0; font-size: 13px; color: var(--u-quiet, #5F6672);
     }
     .vb-legal-links button {
-      border: 0; background: none; padding: 0; color: #5f6672;
+      border: 0; background: none; padding: 0; color: var(--u-quiet, #5F6672);
       font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
     }
     .vb-legal-links button:hover { color: #3258C4; }
-    .vb-legal-links .vb-legal-note { flex-basis: 100%; font-size: 13px; color: #5F6672; }
+    .vb-legal-links .vb-legal-note { flex-basis: 100%; font-size: 13px; color: var(--u-quiet, #5F6672); }
     @media (max-width: 480px) {
       .vb-legal-dialog { max-height: 92vh; border-radius: 12px; }
       .vb-legal-head { padding: 16px 16px 12px; }
@@ -2397,19 +2336,14 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
 
   <!-- Confirm Delete Modal -->
   <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
-      <div class="flex items-start gap-3">
-        <div id="confirm-icon" class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-          <i data-lucide="trash-2" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h3 id="confirm-title" class="text-sm font-bold text-slate-900">단어를 삭제할까요?</h3>
-          <p id="confirm-desc" class="text-xs text-slate-500 mt-1">삭제한 단어는 목록에서 제거됩니다.</p>
-        </div>
+    <div class="u-dialog narrow">
+      <div class="u-dbody only">
+        <h3 id="confirm-title" class="u-title">단어를 삭제할까요?</h3>
+        <p id="confirm-desc" class="u-text">삭제한 단어는 목록에서 제거됩니다.</p>
       </div>
-      <div class="flex justify-end gap-2">
-        <button id="confirm-cancel-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">취소</button>
-        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">삭제</button>
+      <div class="u-dfoot">
+        <button id="confirm-cancel-btn" type="button" class="u-btn quiet">취소</button>
+        <button id="confirm-ok-btn" type="button" class="u-btn danger">삭제</button>
       </div>
     </div>
   </div>
@@ -2576,36 +2510,28 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
   </div>
 
   <!-- VocaBridge v11.5.2: 컴팩트 동기화 허브 — 로그인 후에는 선생님 연결 상태와 보조 입력(접힘)만 -->
-  <div id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden" style="word-break:keep-all;">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <h2 id="sync-modal-title" class="text-base font-black text-slate-900">로그인 · 선생님 연결</h2>
-          <p class="text-xs text-slate-500 mt-0.5">로그인하면 받은 시험과 제출한 결과가 자동으로 동기화됩니다. 단어·문법 학습 기록은 이 기기에 저장돼요.</p>
-        </div>
-        <button id="close-sync-modal" type="button" aria-label="닫기" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+  <div id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="u-dialog">
+      <div class="u-dhead">
+        <h2 id="sync-modal-title" class="u-title">계정과 선생님 연결</h2>
+        <button id="close-sync-modal" type="button" aria-label="닫기" class="u-icon"><i data-lucide="x"></i></button>
       </div>
-
-      <form id="sync-form" class="p-5 overflow-y-auto space-y-4">
-        <div id="sync-status-banner" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-between gap-2">
-          <span id="sync-status-label">상태: 로컬 모드 (클라우드 미연동)</span>
-          <button id="btn-flush-sync-queue" type="button" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-600 text-white">대기 재전송</button>
+      <form id="sync-form" class="u-dform">
+      <div class="u-dbody">
+        <div id="sync-status-banner" class="u-between">
+          <p id="sync-status-label" class="u-note"></p>
+          <button id="btn-flush-sync-queue" type="button" class="hidden u-btn tint">다시 보내기</button>
         </div>
-
         <!-- 로그인 전 -->
-        <div id="hub-panel-guest" class="space-y-3">
+        <div id="hub-panel-guest" class="u-stack">
           <div id="hub-inapp-browser-banner" class="vb-inapp-banner" hidden>
-            <div class="vb-inapp-banner-title">앱 안 화면에서는 Google 로그인이 막힐 수 있어요</div>
-            <div><b id="hub-inapp-browser-name">카카오톡</b> 등 앱 안에서는 오른쪽 위 메뉴(<b>⋮</b> 또는 <b>⋯</b>)에서 <b>다른 브라우저로 열기</b>(Safari · Chrome)를 눌러 열어 주세요.</div>
+            <div class="vb-inapp-banner-title">이 화면에서는 Google 로그인이 막힐 수 있습니다</div>
+            <div><b id="hub-inapp-browser-name">카카오톡</b> 안에서 연 화면입니다. 오른쪽 위 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 주세요.</div>
             <div class="vb-inapp-banner-actions">
               <button id="btn-copy-current-url" type="button" class="vb-inapp-copy-btn">현재 링크 복사</button>
             </div>
           </div>
-          <div id="hub-pending-invite-banner" class="hidden p-3 rounded-2xl bg-[#EEF2FB] border border-[#C9D6F5] text-xs font-bold text-[#17191E]">
-            선생님 초대가 도착했어요! 아래 <b>Google</b>로 로그인하면 선생님 반에 바로 연결됩니다.
-          </div>
+          <div id="hub-pending-invite-banner" class="hidden u-box u-text">선생님 초대가 도착했습니다. 아래에서 <b>Google</b>로 로그인하면 선생님 반에 바로 연결됩니다.</div>
           <div data-vb-guest-only class="vb-oauth-grid vb-oauth-single" role="group" aria-label="Google 계정으로 로그인">
             <button id="btn-oauth-google" type="button" data-oauth-provider="google" class="vb-oauth-btn vb-oauth-google">
               <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
@@ -2616,30 +2542,21 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
               <span class="vb-oauth-label">카카오로 계속하기</span>
             </button>
           </div>
-          <p data-vb-guest-only class="vb-oauth-note">Google 계정으로 바로 시작합니다. 처음이면 계정이 자동으로 만들어지고, 비밀번호는 따로 만들 필요가 없습니다.</p>
-
-          <div data-vb-guest-only data-vb-auth-off hidden class="space-y-2">
-            <div class="flex items-center gap-2 py-0.5 text-xs font-bold text-slate-400">
-              <span class="flex-1 h-px bg-slate-200"></span><span>또는 이메일로 로그인 · 가입</span><span class="flex-1 h-px bg-slate-200"></span>
-            </div>
-            <label class="block text-xs font-extrabold text-slate-800" for="sync-email">이메일 계정 로그인 또는 새 계정 만들기</label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="sync-email" aria-label="이메일" type="email" autocomplete="email" placeholder="이메일 주소" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white" />
-              <input id="sync-password" aria-label="비밀번호" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)" class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white" />
-            </div>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button id="btn-auth-login" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#17191E] text-white hover:opacity-90">로그인</button>
-              <button id="btn-auth-signup" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90">회원가입</button>
-              <button id="btn-auth-logout" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-50">로그아웃</button>
+          <p data-vb-guest-only class="vb-oauth-note">처음이면 계정이 자동으로 만들어집니다. 비밀번호는 따로 만들지 않습니다.</p>
+          <div data-vb-guest-only data-vb-auth-off hidden class="u-stack">
+            <label class="u-label" for="sync-email">이메일 계정</label>
+            <input id="sync-email" aria-label="이메일" type="email" autocomplete="email" placeholder="이메일" class="u-input" />
+            <input id="sync-password" aria-label="비밀번호" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)" class="u-input" />
+            <div class="u-btns">
+              <button id="btn-auth-login" type="button" class="u-btn main">로그인</button>
+              <button id="btn-auth-signup" type="button" class="u-btn">가입</button>
+              <button id="btn-auth-logout" type="button" class="u-btn quiet">로그아웃</button>
             </div>
           </div>
-          <div class="flex items-center justify-between pt-1">
-            <span id="sync-auth-user" class="text-xs font-semibold text-slate-500">미로그인</span>
-          </div>
+          <span id="sync-auth-user" class="u-note" hidden>미로그인</span>
         </div>
-
         <!-- 로그인 후 -->
-        <div id="hub-panel-student" class="space-y-3" hidden>
+        <div id="hub-panel-student" class="u-stack" hidden>
           <div id="vb-account-card" class="vb-account-card" hidden>
             <div id="vb-account-avatar" class="vb-account-avatar" aria-hidden="true">?</div>
             <div class="min-w-0">
@@ -2648,123 +2565,64 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
             </div>
             <button type="button" class="vb-account-logout" data-vb-logout>로그아웃</button>
           </div>
-          <div id="hub-invite-ready-banner" class="hidden p-3 rounded-2xl bg-[#EEF2FB] border border-[#3258C4] text-xs font-bold text-[#17191E]">
-            선생님 초대코드가 자동으로 채워졌어요. 아래 <b>연결</b> 버튼을 누르면 바로 연결됩니다.
+          <div id="hub-invite-ready-banner" class="hidden u-box u-text">초대 코드를 채워 두었습니다. 아래 <b>연결</b>을 누르면 선생님과 연결됩니다.</div>
+          <div class="u-box">
+            <div class="u-between"><p class="u-sub">선생님 연결</p><span id="hub-student-link-status" class="u-text">미연결</span></div>
+            <p class="u-note">선생님이 보낸 초대 링크로 들어와 로그인하면 자동으로 연결됩니다.</p>
           </div>
-          <div class="p-3.5 rounded-2xl bg-[#F3F6FC] border border-[#C9D6F5] space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-[#17191E]">선생님 연결</div>
-              <span id="hub-student-link-status" class="text-xs font-extrabold text-slate-600">미연결</span>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed">선생님이 보낸 초대 링크를 열면 로그인 직후 반에 자동으로 연결됩니다.</p>
-          </div>
-          <details id="hub-student-invite-box" class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3">
-            <summary class="cursor-pointer text-xs font-extrabold text-slate-600 select-none">초대코드 직접 입력 (선생님께 받은 12자리 코드)</summary>
-            <div class="mt-2.5 space-y-2">
-              <div class="flex gap-2">
-                <input id="sync-invite-code" type="text" maxlength="200" placeholder="12자리 코드 또는 초대 링크" class="flex-1 min-w-0 px-3 py-2 text-xs font-mono uppercase border border-slate-300 rounded-xl bg-white" />
-                <button id="btn-link-invite-code" type="button" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#3258C4] text-white hover:opacity-90 shrink-0">연결</button>
+          <details id="hub-student-invite-box" class="u-fold">
+            <summary>초대 코드로 연결하기</summary>
+            <div class="u-stack">
+              <div class="u-inline">
+                <input id="sync-invite-code" type="text" maxlength="200" aria-label="초대 코드" placeholder="코드 12자리 또는 초대 링크" class="u-input" />
+                <button id="btn-link-invite-code" type="button" class="u-btn main">연결</button>
               </div>
-              <p class="text-xs text-slate-500">초대 링크를 붙여넣어도 코드만 자동으로 정리됩니다.</p>
             </div>
           </details>
-          <details id="hub-student-group-box" class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3">
-            <summary class="cursor-pointer text-xs font-extrabold text-slate-600 select-none">학습 그룹 코드로 입장 (6자리)</summary>
-            <div class="mt-2.5 space-y-2">
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <input id="modal-group-name-input" type="text" maxlength="24" placeholder="그룹 별칭 (선택)" class="sm:col-span-5 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />
-                <input id="modal-group-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="6자리 코드" class="sm:col-span-4 px-3 py-2 text-xs font-mono tracking-widest border border-slate-300 rounded-xl bg-white" />
-                <button id="btn-modal-join-group" type="button" class="sm:col-span-3 px-3 py-2 rounded-xl text-xs font-extrabold bg-[#17191E] text-white hover:opacity-90">입장</button>
+          <details id="hub-student-group-box" class="u-fold">
+            <summary>실시간 방에 들어가기</summary>
+            <div class="u-stack">
+              <input id="modal-group-name-input" type="text" maxlength="24" aria-label="방 이름" placeholder="방 이름 (비워도 됩니다)" class="u-input" />
+              <div class="u-inline">
+                <input id="modal-group-code-input" type="text" inputmode="numeric" maxlength="6" aria-label="방 번호" placeholder="번호 6자리" class="u-input" />
+                <button id="btn-modal-join-group" type="button" class="u-btn">들어가기</button>
               </div>
-              <div id="hub-student-group-list" class="space-y-1.5"></div>
+              <div id="hub-student-group-list"></div>
             </div>
           </details>
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <button id="btn-sync-now" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F3F6FC] text-[#3258C4] border border-[#C9D6F5] hover:opacity-90">지금 시험·기록 동기화</button>
-          </div>
+          <button id="btn-sync-now" type="button" class="u-btn">시험과 결과 새로 받기</button>
         </div>
-
-        <details id="sync-advanced-box" class="pt-2 border-t border-slate-100">
-          <summary class="cursor-pointer text-xs font-bold text-slate-500 hover:text-slate-800">고급 서버 설정 (관리자 · 최초 1회 키 입력)</summary>
-          <div class="mt-2.5 space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1" for="sync-url">서버 주소 (Project URL)</label>
-                <input id="sync-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-2.5 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1" for="sync-key">클라우드 키 (Anon Key)</label>
-                <input id="sync-key" type="password" placeholder="eyJhbGciOi..." class="w-full px-2.5 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
-              </div>
-            </div>
-            <div class="flex justify-end">
-              <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#17191E] text-white">서버 설정 저장</button>
-            </div>
+        <details id="sync-advanced-box" class="u-fold">
+          <summary>서버 설정 <span>관리자용</span></summary>
+          <div class="u-stack">
+            <div><label class="u-label" for="sync-url">서버 주소</label><input id="sync-url" type="url" placeholder="https://xxxx.supabase.co" class="u-input" /></div>
+            <div><label class="u-label" for="sync-key">서버 공개 키</label><input id="sync-key" type="password" class="u-input" /></div>
+            <button type="submit" class="u-btn">서버 설정 저장</button>
           </div>
         </details>
-
-        <div class="vb-legal-links" style="padding:4px 2px 0;">
+        <div class="vb-legal-links">
           <button type="button" data-vb-legal="terms">이용약관</button><span aria-hidden="true">·</span>
           <button type="button" data-vb-legal="privacy">개인정보처리방침</button>
           <span class="vb-legal-note">만 14세 미만은 법정대리인의 동의가 필요합니다.</span>
         </div>
-        <div class="pt-2 flex justify-end border-t border-slate-100">
-          <button id="cancel-sync-modal" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">닫기</button>
-        </div>
+      </div>
+      <div class="u-dfoot">
+<button id="cancel-sync-modal" type="button" class="u-btn quiet">닫기</button>
+      </div>
       </form>
     </div>
   </div>
 
   <!-- Quick-Start & Keyboard Shortcut Guide Modal -->
-  <div id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4">
-    <div class="vb-modal-panel bg-white rounded-3xl border border-slate-200 max-w-lg w-full overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="compass" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h2 id="guide-modal-title" class="text-sm font-extrabold text-slate-900">학생용 빠른 시작 가이드</h2>
-            <p class="text-xs text-slate-500">집중 학습과 시험 응시를 한눈에 익히세요</p>
-          </div>
-        </div>
-        <button id="close-guide-modal" type="button" aria-label="닫기" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+  <div id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="u-dialog">
+      <div class="u-dhead">
+        <h2 id="guide-modal-title" class="u-title">사용 방법</h2>
+        <button id="close-guide-modal" type="button" aria-label="닫기" class="u-icon"><i data-lucide="x"></i></button>
       </div>
-      <div class="p-6 space-y-4 text-xs text-slate-700">
-        <div class="grid gap-2.5">
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex gap-3 items-start">
-            <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0">1</span>
-            <div>
-              <p class="font-bold text-slate-900">선생님 12자리 초대 코드 연결</p>
-              <p class="text-slate-500 mt-0.5 leading-relaxed">오른쪽 위 계정 메뉴에서 로그인한 뒤 선생님이 주신 12자리 코드를 입력하면 시험이 자동 도착합니다.</p>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex gap-3 items-start">
-            <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0">2</span>
-            <div>
-              <p class="font-bold text-slate-900">+ 31단원 문법 학습</p>
-              <p class="text-slate-500 mt-0.5 leading-relaxed">강세·음성·어근·혼동어휘를 한 화면에서 학습하고, 기억 정도 버튼(미숙·불확실·완전 숙지)을 누르면 다음 복습일이 자동으로 정해집니다.</p>
-            </div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex gap-3 items-start">
-            <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white font-extrabold flex items-center justify-center shrink-0">3</span>
-            <div>
-              <p class="font-bold text-slate-900">오프라인 자동 임시저장 & 시험 제출</p>
-              <p class="text-slate-500 mt-0.5 leading-relaxed">시험 도중 네트워크가 끊겨도 답안이 자동 저장되며, 제출 시 오답과 망설인 단어가 자동 정리됩니다.</p>
-            </div>
-          </div>
-        </div>
-        <div class="pt-2 border-t border-slate-100">
-          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">학습 화면 키보드 단축키 & 제스처</p>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50"><span>이전 / 다음 단어</span><span class="flex gap-1"><kbd class="vb-kbd">←</kbd><kbd class="vb-kbd">→</kbd></span></div>
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50"><span>발음 재생</span><kbd class="vb-kbd">Space</kbd></div>
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50"><span>모바일 이동</span><span class="font-bold text-slate-600">좌우 스와이프</span></div>
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50"><span>가이드 / 닫기</span><span class="flex gap-1"><kbd class="vb-kbd">?</kbd><kbd class="vb-kbd">Esc</kbd></span></div>
-          </div>
-        </div>
+      <div class="u-dbody">
+        <ol class="u-list"><li><div class="grow"><p class="u-sub">선생님과 연결하기</p><p class="u-text">선생님이 보낸 초대 링크로 들어와 Google로 로그인하면 시험이 자동으로 도착합니다. 혼자 공부할 때는 연결하지 않아도 됩니다.</p></div></li><li><div class="grow"><p class="u-sub">단어를 익히고 복습하기</p><p class="u-text">단어 화면에서 20개씩 익힙니다. 복습에서 모름, 헷갈림, 앎, 쉬움을 고르면 다음 복습 날짜가 정해집니다.</p></div></li><li><div class="grow"><p class="u-sub">시험 보기</p><p class="u-text">답안은 고르는 대로 저장되어 연결이 끊겨도 이어서 볼 수 있습니다. 제출하면 틀린 단어가 복습에 모입니다.</p></div></li></ol>
+        <div class="vb-keys"><h3 class="u-sub">단축키</h3><dl><div class="u-pair"><dt>이전 단어, 다음 단어</dt><dd><kbd class="vb-kbd">←</kbd> <kbd class="vb-kbd">→</kbd></dd></div><div class="u-pair"><dt>뜻 보기, 발음 듣기</dt><dd><kbd class="vb-kbd">Space</kbd></dd></div><div class="u-pair"><dt>사용 방법 열기</dt><dd><kbd class="vb-kbd">?</kbd></dd></div><div class="u-pair"><dt>창 닫기</dt><dd><kbd class="vb-kbd">Esc</kbd></dd></div></dl></div>
       </div>
     </div>
   </div>
@@ -7376,11 +7234,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     }
     function vbAssignScopeMeta(scope) {
       const s = String(scope || 'selection');
-      if (s === 'filtered') return { label: '단어장 필터 결과', prefix: '단어장 필터 어휘 테스트' };
-      if (s === 'core-all') return { label: '기본 핵심 TOEIC 어휘 전체', prefix: '기본 핵심 어휘 테스트' };
-      if (s.indexOf('core:') === 0) { const c = s.slice(5); const l = c.replace(/^TOEIC /, ''); return { label: l, prefix: l + ' 테스트' }; }
-      if (s === 't122-all') return { label: '토익 영단어 122p 전체', prefix: '토익 영단어 122p 전체 테스트' };
-      if (s === 't122-idioms') return { label: '토익 영단어 122p 관용표현', prefix: '토익 영단어 122p 관용표현 테스트' };
+      if (s === 'filtered') return { label: '찾은 단어', prefix: '단어 시험' };
+      if (s === 'core-all') return { label: '기본 핵심 TOEIC 어휘 전체', prefix: '핵심 단어 시험' };
+      if (s.indexOf('core:') === 0) { const c = s.slice(5); const l = c.replace(/^TOEIC /, ''); return { label: l, prefix: l + ' 시험' }; }
+      if (s === 't122-all') return { label: '토익 영단어 122p 전체', prefix: '토익 영단어 122p 전체 시험' };
+      if (s === 't122-idioms') return { label: '토익 영단어 122p 관용표현', prefix: '토익 영단어 122p 관용표현 시험' };
       if (s.indexOf('t122-') === 0) {
         const noIdioms = /\|v$/.test(s);
         const core = noIdioms ? s.slice(0, -2) : s;
@@ -7393,16 +7251,16 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
           const info = TOEIC122_SECTIONS.find(x => x.id === sec);
           label = '토익 영단어 122p ' + (info ? info.label + ' · ' : '') + sub;
         }
-        return { label: label + (noIdioms ? ' (어휘만)' : ''), prefix: label + (noIdioms ? ' 어휘만' : '') + ' 테스트' };
+        return { label: label + (noIdioms ? ' (어휘만)' : ''), prefix: label + (noIdioms ? ' 어휘만' : '') + ' 시험' };
       }
-      if (s === 'wordbook-all') return { label: '교재 워드북 전체', prefix: '교재 워드북 전체 테스트' };
-      if (s.indexOf('vol:') === 0) { const v = s.slice(4); return { label: '교재 워드북 ' + v, prefix: '교재 워드북 ' + v + ' 테스트' }; }
+      if (s === 'wordbook-all') return { label: '교재 워드북 전체', prefix: '교재 워드북 전체 시험' };
+      if (s.indexOf('vol:') === 0) { const v = s.slice(4); return { label: '교재 워드북 ' + v, prefix: '교재 워드북 ' + v + ' 시험' }; }
       if (s.indexOf('unit:') === 0) {
         const u = s.slice(5);
         const info = WORDBOOK_UNITS.find(x => x.unit === u);
-        return { label: info ? '교재 워드북 ' + info.unitTitle : '교재 워드북 ' + u, prefix: info ? '교재 워드북 ' + info.unitTitle + ' 테스트' : '교재 워드북 테스트' };
+        return { label: info ? '교재 워드북 ' + info.unitTitle : '교재 워드북 ' + u, prefix: info ? '교재 워드북 ' + info.unitTitle + ' 시험' : '교재 워드북 시험' };
       }
-      return { label: '선택한 단어', prefix: '맞춤 토익 어휘 테스트' };
+      return { label: '선택한 단어', prefix: '단어 시험' };
     }
     function vbAssignFilteredLabel() {
       let flabel = state.filterCategory;
@@ -7424,9 +7282,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       const wbAll = vbWordbookScopeIds(state.words, 'wordbook-all').length;
       const filtered = getFilteredWords();
       const filterActive = state.filterCategory !== '전체' || state.filterDifficulty !== '전체' || state.filterDay !== '전체' || state.searchQuery.trim() !== '';
-      const parts = [`<option value="selection">현재 선택한 단어 (${selCount}개)</option>`];
+      const parts = [`<option value="selection">직접 고른 단어 (${selCount}개)</option>`];
       if (filterActive && filtered.length > 0 && filtered.length < state.words.length) {
-        parts.push(`<option value="filtered">단어장 필터 결과 (${filtered.length}개 · ${esc(vbAssignFilteredLabel())})</option>`);
+        parts.push(`<option value="filtered">찾은 단어 (${filtered.length}개, ${esc(vbAssignFilteredLabel())})</option>`);
       }
       // v11.8: 기본 핵심 카테고리
       let coreAll = 0;
@@ -7493,9 +7351,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       const filterActive = state.filterCategory !== '전체' || state.filterDifficulty !== '전체' || state.filterDay !== '전체' || state.searchQuery.trim() !== '';
       const parts = [];
       if (group === 'auto') {
-        parts.push(`<option value="selection">현재 선택한 단어 (${selCount}개)</option>`);
+        parts.push(`<option value="selection">직접 고른 단어 (${selCount}개)</option>`);
         if (filterActive && filtered.length > 0 && filtered.length < state.words.length) {
-          parts.push(`<option value="filtered">단어장 필터 결과 (${filtered.length}개 · ${esc(vbAssignFilteredLabel())})</option>`);
+          parts.push(`<option value="filtered">찾은 단어 (${filtered.length}개, ${esc(vbAssignFilteredLabel())})</option>`);
         }
         return parts.join('');
       }
@@ -7678,21 +7536,10 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       // v11.5: 확인 버튼 문구를 상황에 맞춘다. (시험 제출인데 '삭제'로 보이던 문제)
       const okBtn = document.getElementById('confirm-ok-btn');
       const o = opts || {};
-      const iconBox = document.getElementById('confirm-icon');
-      if (iconBox) {
-        const danger = o.tone !== 'primary';
-        iconBox.className = `w-10 h-10 rounded-full ${danger ? 'bg-rose-100 text-rose-600' : 'bg-indigo-50 text-indigo-600'} flex items-center justify-center shrink-0`;
-        iconBox.innerHTML = `<i data-lucide="${danger ? 'trash-2' : (o.icon || 'check-circle-2')}" class="w-5 h-5"></i>`;
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          try { window.lucide.createIcons({ nodes: [iconBox] }); } catch (e) {}
-        }
-      }
       if (okBtn) {
         const danger = o.tone !== 'primary';
         okBtn.textContent = o.okLabel || (danger ? '삭제' : '확인');
-        okBtn.className = danger
-          ? 'px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700'
-          : 'px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700';
+        okBtn.className = danger ? 'u-btn danger' : 'u-btn main';
       }
       const modal = document.getElementById('confirm-modal');
       modal.classList.remove('hidden');
@@ -9409,7 +9256,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       const statusEl = document.getElementById('hub-student-link-status');
       if (statusEl) {
         statusEl.textContent = linked ? '연결됨' : '미연결';
-        statusEl.className = linked ? 'text-xs font-extrabold text-emerald-700' : 'text-xs font-extrabold text-slate-600';
+        statusEl.className = linked ? 'u-text u-ok' : 'u-text';
       }
       const inAppBanner = document.getElementById('hub-inapp-browser-banner');
       if (inAppBanner) {
@@ -9426,17 +9273,14 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
         const box = document.getElementById('hub-student-group-list');
         if (box) {
           box.innerHTML = groups.length ? groups.map((g, idx) => `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900 truncate">${esc(g.name)}</div>
-                <div class="text-xs font-mono text-slate-500">코드 ${esc(g.code)}</div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-hub-join-saved="${esc(g.code)}" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#3258C4] text-white">바로 입장</button>
-                <button type="button" data-hub-del-group="${idx}" class="px-2 py-1 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-200">삭제</button>
+            <div class="u-between">
+              <p class="u-text">${esc(g.name)} <span class="u-note">${esc(g.code)}</span></p>
+              <div class="u-inline">
+                <button type="button" data-hub-join-saved="${esc(g.code)}" class="u-btn">들어가기</button>
+                <button type="button" data-hub-del-group="${idx}" class="u-btn quiet">삭제</button>
               </div>
             </div>
-          `).join('') : '<p class="text-xs text-slate-400 p-2">아직 참여한 학습 그룹이 없습니다. 위에서 6자리 코드를 입력해 입장해 보세요.</p>';
+          `).join('') : '';
         }
       } else {
         const sBox = document.getElementById('hub-tutor-student-list');
@@ -13686,15 +13530,24 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       }
     } catch (e) {}
 
+    /** 서버 동기화 상태를 화면에 보일 말로 바꾼다. 안쪽 기록(currentSyncState)은 그대로 둔다. */
+    function vbSyncStateText(label) {
+      const t = String(label || '');
+      if (/미로그인/.test(t)) return '이 기기에 저장했습니다. 로그인하면 서버에도 보냅니다.';
+      if (/로컬 모드|미연동/.test(t)) return '로그인하지 않아 이 기기에만 저장합니다.';
+      if (/오프라인 모드/.test(t)) return '인터넷이 끊겨 이 기기에 저장하고 있습니다.';
+      if (/Realtime/.test(t)) return '서버와 연결되어 있습니다.';
+      return t.replace('소셜 로그인', '로그인').replace(/\s*·\s*/g, ', ').replace('재로그인 필요', '다시 로그인해 주세요').replace(/\(HTTP (\d+)\)/, '(오류 $1)');
+    }
     function setSyncState(label) {
       currentSyncState = label;
       const el = document.getElementById('sync-status-label');
-      if (el) el.textContent = '상태: ' + label;
+      if (el) el.textContent = vbSyncStateText(label);
       const flushBtn = document.getElementById('btn-flush-sync-queue');
       if (flushBtn) {
         const q = readSyncQueue();
         if (q.length > 0) {
-          flushBtn.textContent = `대기 ${q.length}건 재전송`;
+          flushBtn.textContent = `못 보낸 ${q.length}건 다시 보내기`;
           flushBtn.classList.remove('hidden');
         } else {
           flushBtn.classList.add('hidden');
@@ -26895,7 +26748,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
           </div>
           <button type="button" class="u-btn main big" data-grammar-start="practice" data-unit="${next.id}">10문항 풀기</button>
           <button type="button" class="u-btn big" data-select-grammar="${next.id}">개념 먼저 보기</button>
-          ${isTutor ? '<button type="button" class="u-btn big" data-grammar-assign="">문법 시험 출제</button>' : ''}
+          ${isTutor ? '<button type="button" class="u-btn big" data-grammar-assign="">문법 시험 보내기</button>' : ''}
         </section>
 
         <section class="vb-g-card"><div class="u-list">
@@ -27141,8 +26994,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
 
           <div class="vb-g-cta">
             <button type="button" class="vb-study-reveal" data-grammar-start="practice" data-unit="${unit.id}">연습 문제 풀기</button>
-            ${state.role === 'tutor' ? `<button type="button" class="vb-g-btn" data-grammar-assign="${unit.id}">이 단원으로 문법 시험 출제</button>` : ''}
-            ${state.role === 'tutor' && linkedObjs.length ? `<button type="button" id="btn-grammar-assign-words" class="vb-g-btn">연계 단어 시험 출제 (${linkedObjs.length})</button>` : ''}
+            ${state.role === 'tutor' ? `<button type="button" class="vb-g-btn" data-grammar-assign="${unit.id}">이 단원으로 시험 보내기</button>` : ''}
+            ${state.role === 'tutor' && linkedObjs.length ? `<button type="button" id="btn-grammar-assign-words" class="vb-g-btn">관련 단어 ${linkedObjs.length}개로 시험 보내기</button>` : ''}
           </div>
         </div>
       `;
@@ -27160,7 +27013,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
           <div class="vb-g-actions">
             <button type="button" class="vb-g-btn primary" data-grammar-start="practice" data-unit="${unit.id}">10문항 풀기</button>
             ${wrong ? `<button type="button" class="vb-g-btn" data-grammar-start="practice" data-unit="${unit.id}" data-wrong-only="1">틀린 문제만 (${wrong})</button>` : ''}
-            ${state.role === 'tutor' ? `<button type="button" class="vb-g-btn" data-grammar-assign="${unit.id}">이 단원으로 시험 출제</button>` : ''}
+            ${state.role === 'tutor' ? `<button type="button" class="vb-g-btn" data-grammar-assign="${unit.id}">이 단원으로 시험 보내기</button>` : ''}
           </div>
         </div>
       `;
@@ -27281,22 +27134,23 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       const due = planDayKey(Date.now() + 3 * 86400000);
       const wrap = document.createElement('div');
       wrap.id = 'vb-g-assign';
-      wrap.className = 'vb-g-modal';
+      wrap.className = 'vb-g-modal fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4';
       wrap.setAttribute('role', 'dialog');
       wrap.setAttribute('aria-modal', 'true');
       wrap.setAttribute('aria-labelledby', 'vb-g-assign-title');
       wrap.innerHTML = `
-        <form class="vb-g-mbox" id="vb-g-assign-form">
-          <div class="vb-g-mhead">
-            <h2 id="vb-g-assign-title">${presetKeys.length ? '틀린 문법 문제로 재시험' : '문법 시험 출제'}</h2>
-            <button type="button" class="vb-g-x" data-ga-close aria-label="닫기">닫기</button>
+        <div class="u-dialog">
+          <div class="u-dhead">
+            <h2 id="vb-g-assign-title" class="u-title">${presetKeys.length ? '틀린 문법 다시 시험' : '문법 시험 보내기'}</h2>
+            <button type="button" class="u-icon" data-ga-close aria-label="닫기"><i data-lucide="x"></i></button>
           </div>
-          <div class="vb-g-mbody">
-            <label class="vb-g-field"><span>대상 학생</span>
-              <select id="ga-student">${students.map((s) => `<option value="${esc(s.name)}" ${s.name === (opts.studentName || state.activeStudentName) ? 'selected' : ''}>${esc(s.name)}${s.target ? ` (${esc(s.target)})` : ''}</option>`).join('')}</select>
-            </label>
-            ${presetKeys.length ? `<p class="vb-g-muted">이전 시험에서 틀린 ${presetKeys.length}문항을 보기 순서를 바꿔 다시 냅니다.</p>` : `
-              <div class="vb-g-field"><span>출제 범위 <em id="ga-unit-count"></em></span>
+          <form class="u-dform" id="vb-g-assign-form">
+          <div class="u-dbody">
+            <div><label class="u-label" for="ga-student">받을 학생</label>
+              <select id="ga-student" class="u-input">${students.map((s) => `<option value="${esc(s.name)}" ${s.name === (opts.studentName || state.activeStudentName) ? 'selected' : ''}>${esc(s.name)}${s.target ? ` (${esc(s.target)})` : ''}</option>`).join('')}</select>
+            </div>
+            ${presetKeys.length ? `<p class="u-text">지난 시험에서 틀린 ${presetKeys.length}문항을 보기 순서를 바꿔 다시 냅니다.</p>` : `
+              <div role="group" aria-labelledby="ga-unit-label"><div class="u-between"><span class="u-label" id="ga-unit-label">단원</span><span class="u-note" id="ga-unit-count"></span></div>
                 <div class="vb-g-unitpick">
                   ${GRAMMAR_GROUPS.map((g) => `
                     <fieldset>
@@ -27306,26 +27160,28 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
                   `).join('')}
                 </div>
               </div>
-              <div class="vb-g-field"><span>문항 수</span>
+              <div role="group" aria-labelledby="ga-size-label"><span class="u-label" id="ga-size-label">문항 수</span>
                 <div class="vb-g-seg3">${[10, 20, 30].map((n) => `<label><input type="radio" name="ga-size" value="${n}" ${n === (preset.size === 1 ? 10 : 20) ? 'checked' : ''}><span>${n}문항</span></label>`).join('')}</div>
               </div>
             `}
-            <label class="vb-g-field"><span>시험지 제목</span><input id="ga-title" type="text" required maxlength="80"></label>
-            <div class="vb-g-grid3">
-              <label class="vb-g-field"><span>제한 시간 (분)</span><input id="ga-time" type="number" min="1" max="60"></label>
-              <label class="vb-g-field"><span>합격 점수</span><input id="ga-pass" type="number" min="50" max="100" value="80"></label>
-              <label class="vb-g-field"><span>마감일</span><input id="ga-due" type="date" value="${due}"></label>
+            <div><label class="u-label" for="ga-title">시험 이름</label><input id="ga-title" type="text" required maxlength="80" class="u-input"></div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div><label class="u-label" for="ga-time">제한 시간(분)</label><input id="ga-time" type="number" min="1" max="60" class="u-input"></div>
+              <div><label class="u-label" for="ga-pass">합격 점수</label><input id="ga-pass" type="number" min="50" max="100" value="80" class="u-input"></div>
+              <div class="col-span-2 sm:col-span-1"><label class="u-label" for="ga-due">마감일</label><input id="ga-due" type="date" value="${due}" class="u-input"></div>
             </div>
-            <label class="vb-g-field"><span>선생님 메모</span><textarea id="ga-note" rows="2">문제당 20초 안에 푸는 연습을 하세요. 해설은 채점 후 결과 화면에서 볼 수 있어요.</textarea></label>
+            <div><label class="u-label" for="ga-note">학생에게 남길 말</label><textarea id="ga-note" rows="2" class="u-input">한 문제를 20초 안에 풀어 보세요. 해설은 채점 뒤에 볼 수 있습니다.</textarea></div>
           </div>
-          <div class="vb-g-mfoot">
-            <span class="vb-g-muted" id="ga-summary"></span>
-            <button type="button" class="vb-g-btn" data-ga-close>취소</button>
-            <button type="submit" class="vb-g-btn primary">시험 보내기</button>
+          <div class="u-dfoot">
+            <span class="u-note" id="ga-summary"></span>
+            <button type="button" class="u-btn quiet" data-ga-close>취소</button>
+            <button type="submit" class="u-btn main">시험 보내기</button>
           </div>
-        </form>
+          </form>
+        </div>
       `;
       document.body.appendChild(wrap);
+      if (window.lucide) window.lucide.createIcons();
       const form = wrap.querySelector('#vb-g-assign-form');
       const titleInp = wrap.querySelector('#ga-title');
       const timeInp = wrap.querySelector('#ga-time');
@@ -27345,7 +27201,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
         const units = chosenUnits();
         const size = chosenSize();
         const cnt = wrap.querySelector('#ga-unit-count');
-        if (cnt) cnt.textContent = units.length ? `${units.length}단원 선택` : '단원을 골라 주세요';
+        if (cnt) cnt.textContent = units.length ? `${units.length}개 고름` : '단원을 고르세요';
         GRAMMAR_GROUPS.forEach((g) => {
           const box = wrap.querySelector(`[data-ga-group="${g.id}"]`);
           if (!box) return;
@@ -27357,11 +27213,11 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
         if (!titleTouched) {
           const names = units.map((id) => GRAMMAR_UNIT_MAP[id]);
           titleInp.value = presetKeys.length
-            ? `[문법 재시험] ${opts.title || '틀린 문제'} (${size}문항)`
-            : (names.length === 1 ? `[문법] ${names[0].code} ${names[0].title} (${size}문항)` : `[문법] Part 5 ${names.length ? `${names.length}단원` : ''} 종합 (${size}문항)`);
+            ? `${opts.title || '틀린 문법'} 다시 시험 (${size}문항)`
+            : (names.length === 1 ? `문법 ${names[0].code.slice(-2)} ${names[0].title} (${size}문항)` : `문법 ${names.length ? `${names.length}단원 ` : ''}시험 (${size}문항)`);
         }
         const sum = wrap.querySelector('#ga-summary');
-        if (sum) sum.textContent = presetKeys.length ? `${size}문항` : (units.length ? `${size}문항 · 출제 비중대로 고르게 섞음` : '');
+        if (sum) sum.textContent = presetKeys.length ? `${size}문항` : (units.length ? `${size}문항` : '');
       };
       wrap.addEventListener('change', (e) => {
         const t = e.target;
@@ -27377,7 +27233,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const units = chosenUnits();
-        if (!presetKeys.length && !units.length) { showToast('출제할 단원을 1개 이상 골라 주세요.', 'error'); return; }
+        if (!presetKeys.length && !units.length) { showToast('단원을 하나 이상 고르세요.', 'error'); return; }
         const size = chosenSize();
         const seed = `gx-${Date.now().toString(36)}`;
         const keys = presetKeys.length ? presetKeys.slice() : buildGrammarMockSet({}, { size, seed, units });
@@ -27385,7 +27241,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
         const stu = students.find((s) => s.name === stuName);
         const assignment = {
           id: 'test-' + Date.now(),
-          title: titleInp.value.trim() || `[문법] ${size}문항`,
+          title: titleInp.value.trim() || `문법 시험 (${size}문항)`,
           studentName: stuName,
           studentCloudId: (stu && stu.cloudId) || null,
           wordIds: [],
@@ -28402,20 +28258,20 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       const trapPct = totalWrong > 0 ? Math.max(0, 100 - unlearnedPct) : 0;
       const avgLatencySec = latN > 0 ? Math.round((latSum / latN) * 10) / 10 : null;
 
-      let headline = '아직 오답 행동 패턴을 분석할 시험 기록이 없습니다.';
-      let prescription = '학생이 시험을 제출하면 기본 암기 부족(모름 선택)과 함정 보기 혼동을 나누어 맞춤 지도법을 제안합니다.';
+      let headline = '아직 제출한 시험이 없습니다.';
+      let prescription = '시험을 제출하면 몰라서 틀린 문제와 헷갈려서 틀린 문제를 나누어 보여 드립니다.';
       if (totalItems > 0 && totalWrong === 0) {
-        headline = hesitantCount > 0 ? `전 문항 정답이나 ${hesitantCount}문항에서 풀이 망설임(8초 이상)이 감지됨` : '오답 없이 정확하고 빠르게 풀이했습니다.';
+        headline = hesitantCount > 0 ? `모두 맞혔지만 ${hesitantCount}문항은 8초 넘게 걸렸습니다.` : '틀린 문제 없이 모두 맞혔습니다.';
         prescription = hesitantCount > 0
-          ? '정답은 맞혔지만 즉시 떠올리지 못한 단어가 있습니다. 망설인 단어 보강 시험으로 실전 Part 5 풀이 속도를 15초 이내로 줄여 주세요.'
-          : '현재 난이도를 완전히 소화했습니다. 다음 단계 범위나 Part 5 예문 빈칸 실전 모드로 난이도를 높여 출제하세요.';
+          ? '늦게 답한 단어만 모아 한 번 더 시험을 보내면 푸는 속도가 빨라집니다.'
+          : '다음 범위로 넘어가거나 예문 빈칸처럼 더 어려운 유형을 보내 보세요.';
       } else if (totalWrong > 0) {
         if (unlearnedPct >= 50) {
-          headline = `기본 뜻 미암기 비중 높음 (오답 중 '모름·미응답' ${unlearnedPct}% vs 함정 오선택 ${trapPct}%)`;
-          prescription = '모르는 단어를 짐작하지 않고 표시하고 있습니다. 예문 빈칸보다 먼저 [모름 단어만 보강 시험]으로 기본 뜻부터 10~15개씩 끊어 외우게 지도하세요.';
+          headline = `틀린 문제의 ${unlearnedPct}%는 모름을 고르거나 답을 비운 문제입니다.`;
+          prescription = '뜻을 익히는 것이 먼저입니다. 모름을 고른 단어로 뜻 고르기 시험을 보내 보세요.';
         } else {
-          headline = `유사 보기 · 품사 함정 혼동 비중 높음 (함정 오선택 ${trapPct}% vs '모름' ${unlearnedPct}%)`;
-          prescription = '단어의 대략적인 인상은 알지만 비슷한 철자·품사 파생어·함께 쓰는 전치사 함정에서 자주 틀립니다. 단어 학습창의 품사별 파생어 대조표와 [Part 5 예문 빈칸] 재시험이 효과적입니다.';
+          headline = `틀린 문제의 ${trapPct}%는 비슷한 보기를 잘못 고른 문제입니다.`;
+          prescription = '뜻은 대략 알지만 철자, 품사, 전치사가 비슷한 보기에서 헷갈립니다. 예문 빈칸 시험이 도움이 됩니다.';
         }
       }
 
@@ -28451,9 +28307,9 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       let trendLabel = `최근 평균 ${recentAvg}점`;
       let tone = 'neutral';
       if (delta !== null) {
-        if (delta >= 4) { trendLabel = `이전 대비 +${delta}점 상승`; tone = 'up'; }
-        else if (delta <= -4) { trendLabel = `이전 대비 ${delta}점 하락 주의`; tone = 'down'; }
-        else { trendLabel = `이전과 비슷 (${delta >= 0 ? `+${delta}` : delta}점)`; tone = 'neutral'; }
+        if (delta >= 4) { trendLabel = `이전보다 ${delta}점 올랐습니다`; tone = 'up'; }
+        else if (delta <= -4) { trendLabel = `이전보다 ${-delta}점 내렸습니다`; tone = 'down'; }
+        else { trendLabel = '이전과 비슷합니다'; tone = 'neutral'; }
       }
       return { count: list.length, recentAvg, prevAvg, delta, passRatePct, trendLabel, tone };
     }
@@ -28495,41 +28351,39 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       return n ? Math.round((c / n) * 100) : 0;
     }
 
-    function renderReportTiles(scopeResults, scopeAssign) {
-      const gram = scopeResults.filter(isGrammarResult);
-      const vocab = scopeResults.filter((r) => !isGrammarResult(r));
+    /** 숫자는 상자로 늘어놓지 않고 문장으로 말한다. */
+    function reportSummaryHtml(scopeResults, scopeAssign) {
+      if (!scopeAssign.length && !scopeResults.length) return { title: '아직 보낸 시험이 없습니다', text: '단어장이나 문법에서 시험을 만들어 보내면 결과가 여기에 모입니다.' };
+      const va = avgScore(scopeResults.filter((r) => !isGrammarResult(r)));
+      const ga = avgScore(scopeResults.filter(isGrammarResult));
       const pending = scopeAssign.filter((a) => a.status === 'pending').length;
-      const tile = (label, value, sub) => `<div class="vb-rp-tile"><span>${label}</span><b>${value}</b><small>${sub}</small></div>`;
-      const va = avgScore(vocab);
-      const ga = avgScore(gram);
-      return `
-        <section class="vb-rp-tiles">
-          ${tile('보낸 시험', `${scopeAssign.length}`, pending ? `응시 대기 ${pending}` : (scopeAssign.length ? '모두 응시함' : '아직 없음'))}
-          ${tile('제출된 결과', `${scopeResults.length}`, scopeResults[0] ? `최근 ${esc(String(scopeResults[0].submittedAt || '').slice(5, 16))}` : '아직 없음')}
-          ${tile('단어 시험 평균', va == null ? '-' : `${va}점`, `${vocab.length}회`)}
-          ${tile('문법 시험 평균', ga == null ? '-' : `${ga}점`, `${gram.length}회`)}
-        </section>
-      `;
+      const avg = [va == null ? '' : `단어 시험 평균은 ${va}점`, ga == null ? '' : `문법 시험 평균은 ${ga}점`].filter(Boolean).join(', ');
+      return {
+        title: pending ? `아직 보지 않은 시험이 ${pending}개 있습니다` : (scopeResults.length ? '보낸 시험을 모두 보았습니다' : '제출된 결과가 없습니다'),
+        text: `시험 ${scopeAssign.length}개를 보냈고 결과 ${scopeResults.length}개를 받았습니다.${avg ? ` ${avg}입니다.` : ''}`
+      };
     }
 
-    function renderRosterTable(rows) {
-      if (!rows.length) return '';
+    function renderRosterTable(rows, sum) {
       return `
-        <section class="vb-rp-card">
-          <div class="vb-rp-head"><h3>학생별 현황</h3><p>이름을 누르면 학생 리포트를 봅니다.</p></div>
-          <div class="vb-rp-roster">
-            <div class="vb-rp-tr th"><span>학생</span><span>응시</span><span>단어 평균</span><span>문법 평균</span><span>대기</span><span>약한 문법 유형 · 성적 흐름</span></div>
-            ${rows.map((s) => `
-              <button type="button" class="vb-rp-tr" data-report-stu="${esc(s.filterKey || s.name)}">
-                <span class="nm"><b>${esc(s.name)}</b>${s.target ? `<em>${esc(s.target)}</em>` : ''}</span>
-                <span data-k="응시">${s.count}회</span>
-                <span data-k="단어">${s.vocabAvg == null ? '-' : `${s.vocabAvg}점`}</span>
-                <span data-k="문법">${s.grammarAvg == null ? '-' : `${s.grammarAvg}점`}</span>
-                <span data-k="대기" class="${s.pending ? 'warn' : ''}">${s.pending}</span>
-                <span class="wk">${s.trend && s.trend.delta !== null ? `<b class="vb-rp-trend ${s.trend.tone}">${esc(s.trend.trendLabel)}</b> · ` : ''}${s.weak.length ? s.weak.map((w) => `${esc(GRAMMAR_UNIT_MAP[w.unitId].code.slice(-2))} ${esc(GRAMMAR_UNIT_MAP[w.unitId].title)} ${reportPct(w.c, w.n)}%`).join(' · ') : '<i>문법 근거 수집 중</i>'}</span>
-              </button>
-            `).join('')}
-          </div>
+        <section class="u-card u-stack">
+          <div><h2 class="u-title">${sum.title}</h2><p class="u-text">${sum.text}</p></div>
+          ${rows.length ? `<div class="u-list">
+            ${rows.map((s) => {
+              const avg = [s.vocabAvg == null ? '' : `단어 ${s.vocabAvg}점`, s.grammarAvg == null ? '' : `문법 ${s.grammarAvg}점`].filter(Boolean).join(', ');
+              const more = [
+                s.pending ? `안 본 시험 ${s.pending}개` : '',
+                s.trend && s.trend.delta !== null ? s.trend.trendLabel : '',
+                s.weak.length ? `약한 문법은 ${s.weak.slice(0, 2).map((w) => `${GRAMMAR_UNIT_MAP[w.unitId].title}(${reportPct(w.c, w.n)}%)`).join(', ')}` : ''
+              ].filter(Boolean).map((t) => esc(t)).join('. ');
+              return `
+              <button type="button" data-report-stu="${esc(s.filterKey || s.name)}">
+                <span class="grow"><b class="u-sub">${esc(s.name)}</b><span class="u-note">${more || esc(s.target || '아직 특별한 점이 없습니다')}</span></span>
+                <span class="u-text vb-rp-avg">${avg || '결과 없음'}</span>
+                <i data-lucide="chevron-right" class="w-5 h-5 shrink-0 text-slate-500"></i>
+              </button>`;
+            }).join('')}
+          </div>` : ''}
         </section>
       `;
     }
@@ -28541,7 +28395,7 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
         .sort((a, b) => (a.n < minN) - (b.n < minN) || sm(a) - sm(b) || b.n - a.n);
     }
 
-    function renderStudentReportPanel(s, scopeResults) {
+    function renderStudentReportPanel(s, scopeResults, sum) {
       const units = sortUnitsByWeakness(s.gAcc);
       const words = frequentWrongWords(scopeResults, 10);
       const dkWords = frequentDontKnowWords(scopeResults, 15);
@@ -28549,54 +28403,53 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       const mixIds = [...new Set([...words.map((w) => w.wordId).filter(Boolean), ...hesitantIds])].slice(0, 20);
       const beh = s.behavior || diagnoseWrongBehavior(scopeResults);
       const tr = s.trend || computeScoreTrend(scopeResults);
-      const recent = scopeResults.slice(0, 10);
       const weakIds = s.weak.map((w) => w.unitId);
+      const stu = esc(s.name);
+      const wordsAttr = (ids, label, mode) => `data-assign-words="${esc(ids.filter(Boolean).join(','))}" data-assign-label="${label}" data-assign-mode="${mode}" data-assign-student="${stu}"`;
+      // 이 학생에게 가장 필요한 시험 하나만 진한 버튼으로 두고, 나머지는 메뉴에 둔다.
+      const acts = [];
+      const dkAct = dkWords.length ? { label: '모름을 고른 단어로 시험', attr: wordsAttr(dkWords.map((w) => w.wordId), '모른다고 답한 단어 시험', 'meaning') } : null;
+      const wrongAct = words.length ? { label: '자주 틀린 단어로 시험', attr: wordsAttr(words.map((w) => w.wordId), '자주 틀린 단어 시험', 'collocation') } : null;
+      if (dkAct && beh.unlearnedPct >= 50) acts.push(dkAct, wrongAct); else acts.push(wrongAct, dkAct);
+      acts.push({ label: weakIds.length ? '약한 문법으로 시험' : '문법 시험 보내기', attr: `data-assign-units="${esc(weakIds.join(','))}" data-assign-student="${stu}"` });
+      if (hesitantIds.length && mixIds.length) acts.push({ label: '틀리거나 늦게 답한 단어로 시험', attr: wordsAttr(mixIds, '틀리거나 늦게 답한 단어 시험', 'collocation') });
+      const [first, ...others] = acts.filter(Boolean);
+      const unanswered = beh.dontKnowCount + beh.blankCount;
       return `
-        <section class="vb-rp-card">
-          <div class="vb-rp-head row">
-            <div>
-              <button type="button" class="vb-rp-back" data-report-stu="전체">전체 학생</button>
-              <h3>${esc(s.name)} 리포트</h3>
-              <p>${esc([s.target, s.memo].filter(Boolean).join(' · ') || '학생 관리에서 목표 점수와 메모를 적어 두면 여기에 함께 표시됩니다.')}</p>
-            </div>
-            <div class="vb-rp-actions">
-              <button type="button" class="vb-g-btn${weakIds.length ? ' primary' : ''}" data-assign-units="${esc(weakIds.join(','))}" data-assign-student="${esc(s.name)}">${weakIds.length ? '약한 문법 유형으로 시험' : '문법 시험 보내기'}</button>
-              ${words.length ? `<button type="button" class="vb-g-btn" data-assign-words="${esc(words.map((w) => w.wordId).filter(Boolean).join(','))}" data-assign-label="[보강] 자주 틀린 단어" data-assign-mode="collocation" data-assign-student="${esc(s.name)}">자주 틀린 단어로 시험</button>` : ''}
-              ${dkWords.length ? `<button type="button" class="vb-g-btn" data-assign-words="${esc(dkWords.map((w) => w.wordId).filter(Boolean).join(','))}" data-assign-label="[기초 보강] 모름 선택 단어" data-assign-mode="meaning" data-assign-student="${esc(s.name)}">'모름' 단어만 보강 시험 (${dkWords.length})</button>` : ''}
-              ${hesitantIds.length && mixIds.length ? `<button type="button" class="vb-g-btn" data-assign-words="${esc(mixIds.join(','))}" data-assign-label="[속도·약점 보강] 망설인 단어+오답" data-assign-mode="collocation" data-assign-student="${esc(s.name)}">망설인 단어+오답 시험</button>` : ''}
-            </div>
+        <section class="u-card u-stack">
+          <div>
+            <h2 class="u-title">${stu}</h2>
+            ${s.target || s.memo ? `<p class="u-note">${esc([s.target, s.memo].filter(Boolean).join(', '))}</p>` : ''}
           </div>
-
-          <div class="vb-rp-diag-box">
-            <div class="vb-rp-diag-metrics">
-              <div><span>성적 추이</span><b class="vb-rp-trend ${tr.tone}">${esc(tr.trendLabel)}</b><small>${tr.passRatePct !== null ? `통과율 ${tr.passRatePct}% (${tr.count}회)` : '제출 대기'}</small></div>
-              <div><span>모름 · 미응답 비중</span><b>${beh.totalWrong ? `${beh.unlearnedPct}%` : '-'}</b><small>기본 암기 부족 ${beh.dontKnowCount + beh.blankCount}건</small></div>
-              <div><span>함정 오선택 비중</span><b>${beh.totalWrong ? `${beh.trapPct}%` : '-'}</b><small>유사 보기 혼동 ${beh.mispickedCount}건</small></div>
-              <div><span>평균 풀이 속도</span><b>${beh.avgLatencySec !== null ? `${beh.avgLatencySec}초` : '-'}</b><small>망설인 정답 ${beh.hesitantCount}건</small></div>
-            </div>
-            <p class="vb-rp-diag-rx"><b>맞춤 지도 처방:</b> ${esc(beh.headline)} — ${esc(beh.prescription)}</p>
-          </div>
-
-          <div class="vb-rp-grid">
-            <div>
-              <h4>점수 기록</h4>
-              ${recent.length ? `<div class="vb-rp-scores">${recent.map((r) => `
-                <div><span class="d">${esc(String(r.submittedAt || '').slice(5, 10))}</span><span class="t">${esc(r.title)}</span><span class="k">${isGrammarResult(r) ? '문법' : '단어'}</span><i class="bar"><i style="width:${Math.max(2, Number(r.score) || 0)}%" class="${r.passed ? 'ok' : 'bad'}"></i></i><b>${Number(r.score) || 0}</b></div>
-              `).join('')}</div>` : '<p class="vb-g-muted">아직 제출한 시험이 없어요.</p>'}
-              <h4>자주 틀린 단어</h4>
-              ${words.length ? `<div class="vb-rp-words">${words.map((w) => `<span><b>${esc(w.word)}</b>${w.n > 1 ? `<em>${w.n}회</em>` : ''}${w.dontKnow ? `<i class="vb-rp-dk-tag">모름${w.dontKnow > 1 ? ` ${w.dontKnow}` : ''}</i>` : ''}</span>`).join('')}</div>` : '<p class="vb-g-muted">틀린 단어가 없어요.</p>'}
-            </div>
-            <div>
-              <h4>문법 유형별 정답률 <small>선생님이 낸 시험</small></h4>
-              ${units.length ? `<div class="vb-g-byunit">${units.slice(0, 8).map((u) => {
-                const unit = GRAMMAR_UNIT_MAP[u.unitId];
-                const pct = reportPct(u.c, u.n);
-                return `<div class="vb-g-urow static${u.n < 3 ? ' thin' : ''}"><span class="n">${esc(unit.code.slice(-2))}</span><span class="t">${esc(unit.title)}</span><span class="vb-g-bar ${pct >= 85 ? 'good' : (pct < 60 ? 'bad' : '')}"><i style="width:${pct}%"></i></span><span class="s">${pct}% · ${u.n}문항</span></div>`;
-              }).join('')}</div>${units.some((u) => u.n < 3) ? '<p class="vb-g-muted">흐린 줄은 3문항 미만이라 아직 참고용입니다.</p>' : ''}` : '<p class="vb-g-muted">문법 시험 결과가 오면 유형별 정답률을 보여 드려요.</p>'}
-              <p class="vb-g-muted">선생님이 낸 시험의 결과만 보여 드려요. 학생이 혼자 공부한 기록은 학생만 봅니다.</p>
-            </div>
+          <p class="u-text">${sum.title}. ${sum.text}</p>
+          ${scopeResults.length ? `
+          <div><p class="u-sub">${esc(beh.headline)}</p><p class="u-text">${esc(beh.prescription)}</p></div>
+          <dl>
+            <div class="u-pair"><dt>최근 점수</dt><dd class="${tr.tone === 'up' ? 'u-ok' : (tr.tone === 'down' ? 'u-no' : '')}">${esc(tr.trendLabel)}</dd></div>
+            <div class="u-pair"><dt>합격한 시험</dt><dd>${tr.count}개 중 ${scopeResults.filter((r) => r.passed).length}개</dd></div>
+            ${beh.totalWrong ? `<div class="u-pair"><dt>틀린 문제</dt><dd>${beh.totalWrong}개 중 모름 ${unanswered}개</dd></div>` : ''}
+            ${beh.avgLatencySec !== null ? `<div class="u-pair"><dt>한 문제에 걸린 시간</dt><dd>평균 ${beh.avgLatencySec}초</dd></div>` : ''}
+          </dl>` : ''}
+          <div class="u-inline">
+            <button type="button" class="u-btn main grow" ${first.attr}>${first.label}</button>
+            ${others.length ? `<details class="u-menu"><summary class="u-btn" aria-label="다른 시험 보내기" title="다른 시험 보내기"><i data-lucide="ellipsis"></i></summary><div>${others.map((a) => `<button type="button" ${a.attr}>${a.label}</button>`).join('')}</div></details>` : ''}
           </div>
         </section>
+        ${words.length ? `
+        <section class="u-card">
+          <h3 class="u-sub">자주 틀린 단어</h3>
+          <ul class="vb-rp-wl">${words.map((w) => `<li><b class="u-en">${esc(w.word)}</b><span class="u-note">${w.n}번 틀림${w.dontKnow ? `, 모름 ${w.dontKnow}번` : ''}</span></li>`).join('')}</ul>
+        </section>` : ''}
+        ${units.length ? `
+        <section class="u-card u-stack">
+          <h3 class="u-sub">문법 단원별 정답률</h3>
+          <div class="vb-g-byunit">${units.slice(0, 8).map((u) => {
+            const unit = GRAMMAR_UNIT_MAP[u.unitId];
+            const pct = reportPct(u.c, u.n);
+            return `<div class="vb-g-urow static${u.n < 3 ? ' thin' : ''}"><span class="n">${esc(unit.code.slice(-2))}</span><span class="t">${esc(unit.title)}</span><span class="vb-g-bar ${pct >= 85 ? 'good' : (pct < 60 ? 'bad' : '')}"><i style="width:${pct}%"></i></span><span class="s">${u.n}문항 중 ${u.c}</span></div>`;
+          }).join('')}</div>
+          ${units.some((u) => u.n < 3) ? '<p class="u-note">흐린 줄은 푼 문항이 적어 참고만 하세요.</p>' : ''}
+        </section>` : ''}
       `;
     }
 
@@ -28614,11 +28467,8 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       const scopeAssign = reportFilterRecords(state.assignments);
       const rows = studentSummaries(state.results, state.assignments, state.students);
       const one = filter === '전체' ? null : rows.find((r) => r.filterKey === filter || r.name === filter);
-      return `
-        ${renderReportTiles(scopeResults, scopeAssign)}
-        ${one ? renderStudentReportPanel(one, scopeResults) : renderRosterTable(rows)}
-        ${renderVocabErrorCard(scopeResults)}
-      `;
+      const sum = reportSummaryHtml(scopeResults, scopeAssign);
+      return one ? renderStudentReportPanel(one, scopeResults, sum) : renderRosterTable(rows, sum);
     }
 
     /** 단어 시험 오답 유형 (철자 · 문맥 결합 · 의미). 문법 시험은 제외한다. */
@@ -28627,19 +28477,13 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       if (!vocab.length) return '';
       const diag = diagnoseErrorPatterns(vocab);
       const m = diag.metrics;
-      const bar = (label, pct, note) => `<div><span>${label}</span><b>${pct}%</b><i class="bar"><i style="width:${pct}%"></i></i><small>${note}</small></div>`;
+      const row = (label, pct) => `<div class="vb-rp-kind"><span>${label}</span><b>${pct}%</b><div class="u-progress"><i style="width:${pct}%"></i></div></div>`;
       return `
-        <section class="vb-rp-card">
-          <div class="vb-rp-head row">
-            <div><h3>단어 오답 유형</h3><p>${esc(diag.headline)}</p></div>
-            ${diag.weakWordIds.length ? `<div class="vb-rp-actions"><button id="btn-ai-prescribe-test" type="button" class="vb-g-btn">틀린 단어 + 헷갈리는 단어로 시험</button></div>` : ''}
-          </div>
-          ${m.totalWrong ? `<div class="vb-rp-split">
-            ${bar('철자 · 형태 혼동', m.orthoPct, '스펠링 문제에서 1~2글자 차이')}
-            ${bar('문맥 · 전치사 결합', m.contextPct, '예문 빈칸 · 함께 쓰는 표현 문제')}
-            ${bar('뜻 떠올리기', m.semanticPct, '뜻 고르기 · 듣기 · 동의어')}
-          </div>` : ''}
-          <p class="vb-rp-note">${esc(diag.prescription)}</p>
+        <section class="u-card u-stack">
+          <div><h2 class="u-sub">단어를 틀리는 까닭</h2><p class="u-text">${esc(diag.headline)}</p></div>
+          ${m.totalWrong ? `<div class="u-stack">${row('뜻이 바로 떠오르지 않음', m.semanticPct)}${row('예문 속 쓰임과 전치사', m.contextPct)}${row('철자 한두 글자', m.orthoPct)}</div>` : ''}
+          <p class="u-text">${esc(diag.prescription)}</p>
+          ${diag.weakWordIds.length ? '<div><button id="btn-ai-prescribe-test" type="button" class="u-btn">틀린 단어와 헷갈리는 단어로 시험</button></div>' : ''}
         </section>
       `;
     }
@@ -28654,47 +28498,56 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     }
     function reportMoreButton() {
       const n = reportScopedResults().length - REPORT_PAGE;
-      return !state.reportShowAll && n > 0 ? `<button type="button" class="vb-g-btn vb-rp-more" data-report-more>이전 결과 ${n}개 더 보기</button>` : '';
+      return !state.reportShowAll && n > 0 ? `<button type="button" class="u-btn vb-rp-more" data-report-more>이전 결과 ${n}개 더 보기</button>` : '';
     }
 
-    /** 결과 카드의 오답 요약 (단어 시험: 단어 / 문법 시험: 유형, '모름' 선택과 오답 보기 선택을 구분) */
+    /** 결과 한 줄의 오답 요약. 단어 시험은 단어로, 문법 시험은 단원으로 묶어 말한다. */
     function renderResultWrongBlock(r) {
-      const sum = summarizeWrongAnswers(r && r.details);
-      const wrong = sum.wrong;
-      if (!wrong.length) return `<p class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">모두 맞혔습니다.</p>`;
-      const dkSummary = sum.dontKnowCount ? `<span class="vb-rp-dk-pill">모름 ${sum.dontKnowCount}</span>` : '';
+      const { wrong } = summarizeWrongAnswers(r && r.details);
+      if (!wrong.length) return '<p class="u-text u-ok">모두 맞혔습니다.</p>';
+      const isDk = (d) => vbIsDontKnow(String(d.userAns || '').trim());
+      let label = '틀린 단어';
+      let items;
       if (isGrammarResult(r)) {
+        label = '틀린 단원';
         const cnt = {};
-        const dkByUnit = {};
         wrong.forEach((d) => {
           const it = getGrammarItem(d.wordId);
           if (!it) return;
-          cnt[it.unit.id] = (cnt[it.unit.id] || 0) + 1;
-          if (vbIsDontKnow(String(d.userAns || '').trim())) dkByUnit[it.unit.id] = (dkByUnit[it.unit.id] || 0) + 1;
+          const x = cnt[it.unit.id] || (cnt[it.unit.id] = { n: 0, dk: 0 });
+          x.n += 1;
+          if (isDk(d)) x.dk += 1;
         });
-        const ids = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
-        return `
-          <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-bold text-rose-700">틀린 유형 (${wrong.length}):</span>
-              ${dkSummary}
-              ${ids.map((u) => `<span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-xs font-bold text-rose-800">${esc(GRAMMAR_UNIT_MAP[u].code.slice(-2))} ${esc(GRAMMAR_UNIT_MAP[u].title)}${cnt[u] > 1 ? ` ×${cnt[u]}` : ''}${dkByUnit[u] ? ` <i class="vb-rp-dk-tag">모름 ${dkByUnit[u]}</i>` : ''}</span>`).join('')}
-            </div>
-            <button type="button" data-retest-result="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">틀린 ${wrong.length}문항으로 재시험</button>
-          </div>`;
+        items = Object.keys(cnt).sort((a, b) => cnt[b].n - cnt[a].n).map((u) => `${esc(GRAMMAR_UNIT_MAP[u].title)} ${cnt[u].n}개${cnt[u].dk ? `(모름 ${cnt[u].dk})` : ''}`);
+      } else {
+        items = wrong.map((d) => `${esc(d.word)}${isDk(d) ? '(모름)' : ''}`);
       }
       return `
-        <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-bold text-rose-700">오답 ${wrong.length}:</span>
-            ${dkSummary}
-            ${wrong.map((d) => {
-              const isDk = vbIsDontKnow(String(d.userAns || '').trim());
-              return `<span class="px-2 py-0.5 rounded-md bg-white border ${isDk ? 'border-slate-300 text-slate-700' : 'border-rose-200 text-rose-800'} text-xs font-bold">${esc(d.word)}${isDk ? ' <i class="vb-rp-dk-tag">모름</i>' : ''}</span>`;
-            }).join('')}
+        <p class="u-text"><span class="u-note">${label}</span> ${items.join(', ')}</p>
+        <div><button type="button" data-retest-result="${esc(r.id)}" class="u-btn">틀린 ${wrong.length}문제로 다시 시험</button></div>`;
+    }
+
+    /** '2026-12-24 19:04' 을 '12월 24일 19:04' 로 */
+    function reportWhen(v) {
+      const m = /^\d{4}-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/.exec(String(v || ''));
+      return m ? `${Number(m[1])}월 ${Number(m[2])}일${m[3] ? ` ${m[3]}` : ''}` : String(v || '');
+    }
+
+    /** 채점 결과 한 건 */
+    function renderResultRow(r) {
+      const notes = [
+        r.tabLeaveCount > 0 ? `시험 중 다른 화면을 ${r.tabLeaveCount}번 보았습니다.` : '',
+        r.hesitantWordIds && r.hesitantWordIds.length ? `${r.hesitantWordIds.length}문제는 맞혔지만 오래 걸렸습니다.` : ''
+      ].filter(Boolean).join(' ');
+      return `
+        <article class="vb-rp-res">
+          <div class="u-between">
+            <div class="min-w-0"><h3 class="u-sub">${esc(r.title)}</h3><p class="u-note">${esc(r.studentName)}, ${esc(reportWhen(r.submittedAt))}</p></div>
+            <p class="vb-rp-score"><b class="${r.passed ? 'u-ok' : 'u-no'}">${Number(r.score) || 0}점</b><span class="u-note">${r.passed ? '합격' : '불합격'}, ${r.total}개 중 ${r.correctCount}개</span></p>
           </div>
-          <button type="button" data-retest-result="${esc(r.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700">오답 단어로 재시험 요청</button>
-        </div>`;
+          ${notes ? `<p class="u-note">${notes}</p>` : ''}
+          ${renderResultWrongBlock(r)}
+        </article>`;
     }
 
     function bindReportEvents() {
@@ -28710,14 +28563,14 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
       document.querySelectorAll('[data-assign-words]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const ids = String(btn.getAttribute('data-assign-words') || '').split(',').filter((id) => state.words.some((w) => w.id === id));
-          if (!ids.length) { showToast('단어장에 없는 단어라 시험을 만들 수 없어요.', 'error'); return; }
+          if (!ids.length) { showToast('단어장에 없는 단어라 시험을 만들 수 없습니다.', 'error'); return; }
           state.selectedWordIds = ids;
           const stu = btn.getAttribute('data-assign-student');
           if (stu) state.activeStudentName = stu;
-          const labelPrefix = btn.getAttribute('data-assign-label') || '[보강] 자주 틀린 단어';
+          const labelPrefix = btn.getAttribute('data-assign-label') || '자주 틀린 단어 시험';
           const prefMode = btn.getAttribute('data-assign-mode') || '';
           const t = document.getElementById('af-title');
-          if (t) t.value = `${labelPrefix} ${ids.length}개`;
+          if (t) t.value = `${labelPrefix} (${ids.length}개)`;
           const mSel = document.getElementById('af-mode');
           if (mSel && prefMode) mSel.value = prefMode;
           openAssignModal();
@@ -28860,16 +28713,16 @@ slate:{50:'#F7F8F9',100:'#F0F1F3',200:'#E4E6EA',300:'#CED2D8',400:'#5F6672',500:
     /** 인쇄 창의 제목·형식 목록을 단어 시험지 / 문법 시험지에 맞춘다 */
     const PRINT_FORMATS = {
       words: {
-        title: 'A4 토익 어휘 시험지 미리보기',
+        title: '단어 시험지',
         opts: [
-          ['part5', '토익 Part 5 빈칸 4지선다 문제지'],
-          ['part5_answer', '토익 Part 5 정답 · 해설지'],
-          ['en2ko', '단어 확인용 (영단어 → 뜻 쓰기)'],
-          ['ko2en', '단어 확인용 (뜻 → 영단어 쓰기)'],
-          ['answer', '단어 확인용 정답지']
+          ['part5', 'Part 5 빈칸 문제지'],
+          ['part5_answer', 'Part 5 정답과 해설'],
+          ['en2ko', '영어 보고 뜻 쓰기'],
+          ['ko2en', '뜻 보고 영어 쓰기'],
+          ['answer', '단어 정답지']
         ]
       },
-      grammar: { title: 'A4 문법 시험지 미리보기', opts: [['en2ko', '문제지'], ['answer', '정답 · 해설지']] }
+      grammar: { title: '문법 시험지', opts: [['en2ko', '문제지'], ['answer', '정답과 해설']] }
     };
     function setPrintModalMode(kind) {
       const cfg = PRINT_FORMATS[kind] || PRINT_FORMATS.words;

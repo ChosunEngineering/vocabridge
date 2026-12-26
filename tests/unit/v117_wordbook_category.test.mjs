@@ -325,8 +325,8 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
 
     const htmlOpts = logic.vbAssignScopeOptionsHtml(1);
     for (const needle of [
-      '<option value="selection">현재 선택한 단어 (1개)</option>',
-      '<option value="filtered">단어장 필터 결과 (32개 · Vol.1 U03 품사 2 · 형용사)</option>',
+      '<option value="selection">직접 고른 단어 (1개)</option>',
+      '<option value="filtered">찾은 단어 (32개, Vol.1 U03 품사 2 · 형용사)</option>',
       '<option value="wordbook-all">교재 워드북 전체 (446개)</option>',
       'value="vol:Vol.1">Vol.1 전체 (128개)</option>',
       'value="vol:Vol.4">Vol.4 전체 (94개)</option>',
@@ -336,7 +336,7 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
       assert.ok(htmlOpts.includes(needle), `옵션 누락: ${needle}`);
     }
     assert.equal(logic.vbAssignScopeMeta('unit:Unit 06').label, '교재 워드북 U06 전치사 · 접속사 · 접속부사');
-    assert.equal(logic.vbAssignScopeMeta('unit:Unit 06').prefix, '교재 워드북 U06 전치사 · 접속사 · 접속부사 테스트');
+    assert.equal(logic.vbAssignScopeMeta('unit:Unit 06').prefix, '교재 워드북 U06 전치사 · 접속사 · 접속부사 시험');
     assert.equal(logic.vbAssignScopeMeta('wordbook-all').label, '교재 워드북 전체');
     assert.equal(logic.vbAssignScopeMeta('selection').label, '선택한 단어');
   });
@@ -377,9 +377,9 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
     assert.ok(html.includes('id="btn-select-all-filtered"'));
     assert.ok(html.includes('id="af-scope"'));
     assert.ok(html.includes('id="af-scope-preview"'));
-    assert.ok(html.includes('출제 단어 범위 · 카테고리'));
-    assert.ok(html.includes('max-h-[92vh] flex flex-col'));
-    assert.ok(html.includes('class="p-5 space-y-4 overflow-y-auto"'));
+    assert.ok(html.includes('id="af-scope-group"'));
+    // 창은 머리말과 버튼 줄을 고정하고 가운데만 넘긴다
+    assert.match(html, /\.u-dbody\{[^}]*overflow-y:auto/);
     // getFilteredWords 가 카테고리 + Vol/Unit 필터를 적용한다
     assert.ok(html.includes("state.filterCategory === WORDBOOK_CATEGORY && !vbWordbookMatches(w, state.filterBookVol || '전체', state.filterBookUnit || '전체')"));
     // 모달 제출은 모달의 범위 선택을 따른다

@@ -334,7 +334,7 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
     assert.ok(gCore.includes('value="core:TOEIC Part 5·6 (문법·어휘)">Part 5·6 (문법·어휘) (2개)</option>'));
     // 전체 옵션 목록에도 새 그룹이 들어가고 기존 옵션이 유지된다
     const allOpts = logic.vbAssignScopeOptionsHtml(1);
-    assert.ok(allOpts.includes('<option value="selection">현재 선택한 단어 (1개)</option>'));
+    assert.ok(allOpts.includes('<option value="selection">직접 고른 단어 (1개)</option>'));
     assert.ok(allOpts.includes('<optgroup label="기본 핵심 TOEIC 어휘">'));
     assert.ok(allOpts.includes('<optgroup label="토익 영단어 122p">'));
     assert.ok(allOpts.includes('value="t122-all">토익 영단어 122p 전체 (4346개)</option>'));

@@ -102,7 +102,6 @@ test('#2 tutor: 동기화 허브에서 중복 ③ 학습 그룹 UI 를 없애고
   assert.ok(!modal.includes('modal-tutor-group-name'), '동기화 허브에 학습 그룹 입력이 남아 있음');
   assert.ok(!modal.includes('btn-hub-open-group'), '동기화 허브에 그룹 방 열기 버튼이 남아 있음');
   assert.ok(!modal.includes('data-hub-tab="group"'), '동기화 허브에 ③ 학습 그룹 탭이 남아 있음');
-  assert.ok(modal.includes('실시간 방'), '상단 실시간 방 버튼 안내가 없음');
   assert.match(tutor, /<button id="btn-open-peer-modal" type="button" aria-label="실시간 방"/);
 });
 

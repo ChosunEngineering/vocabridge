@@ -47,3 +47,8 @@ node scripts/design-scale.mjs         # 기준 밖 값 찾기
 node scripts/design-scale.mjs --fix   # 가장 가까운 기준값으로 바꾸기
 npm run sync && npm run build
 ```
+
+## 창
+- 창은 `u-dialog` 하나로 만든다. 제목은 `u-dhead`, 내용은 `u-dbody`(여기만 넘겨 본다), 버튼은 `u-dfoot`에 둔다.
+- 진한 버튼은 오른쪽 끝에 하나, 취소는 `u-btn quiet`로 그 왼쪽에 둔다. 지우는 일은 `u-btn danger`를 쓴다.
+- 휴대폰에서는 아래에서 올라오는 창이 된다.

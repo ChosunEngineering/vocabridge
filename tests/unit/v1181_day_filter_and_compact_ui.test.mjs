@@ -273,8 +273,9 @@ for (const [name, html] of [['tutor', tutorHtml], ['student', studentHtml]]) {
   });
 
   test(`${name}: 상단 카테고리 필터가 3단 컴팩트 UI로 정리되고 품사 '기타' 배지를 숨긴다`, () => {
-    // 그룹 탭은 모바일 390px에서 2×2 그리드(잘림 없음), 데스크톱은 flex-wrap
-    assert.ok(html.includes('class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 -mx-1 px-1 py-0.5" id="bank-group-tabs"'));
+    // 그룹 탭은 네 칸을 고르게 나눈 전환 버튼 (모바일에서 잘림 없음)
+    if (name === 'tutor') assert.match(html, /<div[^>]*id="bank-group-tabs"[^>]*vb-seg|<div[^>]*vb-seg[^>]*id="bank-group-tabs"/);
+    else assert.ok(html.includes('id="bank-group-tabs"'));
     assert.equal(html.includes('class="vb-scroll-x items-center gap-1.5 -mx-1 px-1 py-0.5" id="bank-group-tabs"'), false);
     // 122p: 별도 6개 섹션 칩 줄 제거 → 섹션 드롭다운 + 주제/세부 드롭다운 + 관용표현 포함 + 시험 만들기
     assert.ok(html.includes('id="t122-section-select"'));
